@@ -78,6 +78,16 @@ Facts were lost at three separate points. Each needed its own fix.
 
 The general lesson: the cheap structural fixes (better model, more passages, clean source text) beat every prompt or verification trick. Check those levers first.
 
+### Follow-up on unsupported specifics (2026-11-26)
+
+Of the 21 unsupported details in the two saved deployment runs, 12 came from four hypothetical social-app questions, four from the Object Lock comparison, four from SLA answers, and one from expiring chat messages. Twenty of the 21 details appeared in answers that met every essential claim for the question. Better retrieval can help when similar products or unrelated documents get mixed in. The Object Lock answers already had enough evidence for both requested mode definitions and still added unsupported behavior.
+
+Restricting the full product search to catalog questions, with the passage limits held fixed, moved unsupported details from 23 to 21 across two freshly blind-graded runs. It also lost the distinction between transient dispatch and expiring storage in the chat follow-up. Removing earlier assistant replies with the same model and host increased unsupported details to 29. Neither change was retained.
+
+A second search combining the current and preceding user questions retrieved the custom frames explainer on the fourth incident turn in a production-corpus probe. The answer still assigned content types to fixed paths. The explainer was deliberately hidden in the comparable hard-set harness, so inspect production-corpus probes separately when testing retrieval of that document. See the linked ticket for the test conditions, cost and raw results.
+
+A second model pass that rewrote the draft from the retrieved passages cut unsupported details from **39 to 17** and contradicted claims from **12 to 5** across 50 answers in a separate blind comparison. It also cut essential facts from **70/78 to 63/78**, including both Object Lock mode definitions on both runs. Generation alone rose from roughly **$0.00033 to $0.00122 per answer**, with about two extra seconds. A deletion-only version also removed parts of a correct answer. Both editors were rejected. Counts from separate grading batches can differ even for the same answers. Compare arms scored within the same batch.
+
 ## How to measure a change
 
 Run every benchmark on the old and the new code, against the same database. A temporary worktree at the old commit works well. Junction its `node_modules` to an existing install, and remove the junction with `cmd /c rmdir` before `git worktree remove`, or the removal follows the link.
