@@ -92,6 +92,8 @@ A shorter instruction block reduced unsupported details from **43 to 33** and co
 
 The compact run omitted both Object Lock definitions when the context lacked the relevant QStorage passage. Both prompts correctly answered fresh Object Lock and frame-settlement paraphrases when their respective passages were supplied manually. These small probes diagnose evidence gaps. To validate a general retrieval change, test it on unseen questions across several products and topic types. Check that it preserves essential facts, and report whether gains survive excluding the largest-improving case.
 
+Giving the user's original search more slots before reranking recovered the Object Lock definitions and the evidence for expiring records versus transient messages. The rule took slots from the product searches to stay within the same budget. Across the nine-question follow-up set it gave complete answers on **9/9 instead of 7/9**, with more unsupported details. On the blind-graded hard set it reduced unsupported details from **22 to 17** but reduced essential facts from **37/39 to 32/39**, including facts about app messaging. The variant was rejected. The original search is a source of evidence that the current quota can discard. Treat improving its coverage and preserving useful product passages as separate checks in the next test.
+
 ## How to measure a change
 
 Run every benchmark on the old and the new code, against the same database. A temporary worktree at the old commit works well. Junction its `node_modules` to an existing install, and remove the junction with `cmd /c rmdir` before `git worktree remove`, or the removal follows the link.
