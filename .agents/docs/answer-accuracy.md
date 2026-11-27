@@ -98,6 +98,12 @@ An additive variant kept every existing reranker candidate and appended up to 20
 
 A fixed-size variant replaced one fused candidate with a direct-query passage whose API operation or heading literally matched the question within one named product. It recovered the official Object Lock definitions on the original question and a fresh paraphrase without losing a labelled retrieval target. The fresh blind sample had **11/13 versus 12/13 complete answers** and eight unsupported extras in each arm. Only the Object Lock comparison changed on the hard set. It kept both essential facts, now supported by its passages, and went from two unsupported extras to zero. That sample establishes an Object Lock retrieval win. A broader reduction in unsupported specifics remains unproven. The eval flag was reverted and the run cost **$0.04895** in reported OpenRouter usage.
 
+### Answer technique tests with the model held fixed (2026-11-27)
+
+Keep DeepSeek V4.1 Flash fixed for this line of work. A condition-first answer format for design questions reduced unsupported details from 17 to nine in a blind pilot, but lost two essential facts. With the existing prompt, removing a nearby design table also removed all seven unsupported details in a smaller test. It lost two essential facts and introduced two contradictions about when expiring data uses frames. Both variants failed the completeness check.
+
+The design table repeatedly led the model to apply a timing estimate for retained posts and comments to reactions, revisions, and other workloads. Moving the estimate into a separate sentence with its scope explicit, while preserving the rest of the table, reduced unsupported details from 12 to six on five new questions sampled twice. Essential claims rose from 26/30 to 28/30, and both arms still gave the estimate when explicitly asked. With four saved 20-passage retrieval contexts and conversation histories, the same technique went from 19 to 21 unsupported details and from 16/16 to 12/16 essential facts. Other passages still supplied general finality figures, and the replies still made categorical design claims. The scoped edit was rejected. The four paired tests used one model and host and cost $0.03509 in reported OpenRouter usage.
+
 ## How to measure a change
 
 Run every benchmark on the old and the new code, against the same database. A temporary worktree at the old commit works well. Junction its `node_modules` to an existing install, and remove the junction with `cmd /c rmdir` before `git worktree remove`, or the removal follows the link.
