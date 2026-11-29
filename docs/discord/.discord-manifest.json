@@ -1,16 +1,16 @@
 {
   "version": 1,
-  "lastRun": "2026-11-28T14:44:43.606Z",
+  "lastRun": "2026-11-29T14:44:58.829Z",
   "channels": {
     "1212447064861184060": {
-      "lastMessageId": "1576148547810889811",
+      "lastMessageId": "1576396090960379905",
       "name": "announcements",
-      "lastScraped": "2026-11-28T14:44:37.599Z"
+      "lastScraped": "2026-11-29T14:44:48.063Z"
     },
     "1421639566841876510": {
-      "lastMessageId": "1575836021185314877",
+      "lastMessageId": "1576395675871092909",
       "name": "dev-updates",
-      "lastScraped": "2026-11-27T15:49:15.339Z"
+      "lastScraped": "2026-11-29T14:44:48.963Z"
     },
     "1212815856418164737": {
       "lastMessageId": "1564356102995443774",
@@ -18,9 +18,9 @@
       "lastScraped": "2026-10-27T11:15:25.772Z"
     },
     "1212446222367985726": {
-      "lastMessageId": "1576240460731781193",
+      "lastMessageId": "1576606437164195911",
       "name": "🌐︱general",
-      "lastScraped": "2026-11-28T14:44:43.606Z"
+      "lastScraped": "2026-11-29T14:44:58.829Z"
     }
   }
 }
