@@ -375,6 +375,12 @@ db:
     - "/mnt/ssd2/worker-store/1"
 ```
 
+### Storage Proof Label Cache on Linux
+
+On Quilibrium 2.1 nodes that use a persistent storage proof label cache, keep the cache on a disk-backed filesystem if it needs to survive a reboot or remount. Linux `tmpfs` keeps files in virtual memory and discards them when unmounted. If the cache is lost, regenerating the labels can add to sealing time. The impact depends on the node's storage profile and hardware. Recheck this guidance when upgrading to a release that changes the cache or sealing behavior.
+
+[Operator note (2026-11-27 UTC)](https://discord.com/channels/1212446221395042335/1212804347759427654/1575794847032283177) · [Quilibrium storage profiles](https://github.com/QuilibriumNetwork/monorepo/blob/v2.1.0.26/README.md#experimental-storage-startup-profiles) · [Linux kernel tmpfs documentation](https://www.kernel.org/doc/html/latest/filesystems/tmpfs.html)
+
 ---
 
 ## Port Configuration
@@ -686,6 +692,12 @@ This usually means the firewall rules do not match the ports the node is using.
 2. Verify port forwarding rules (if behind a router) match the node's ports.
 3. Ensure the OS ephemeral port range does not overlap with node ports. If using the old `50000`/`60000` range, set `net.ipv4.ip_local_port_range` to exclude them.
 
+### Worker certificate participation drops with a consensus journal access error
+
+On Linux, if a worker participates in fewer consensus certificates and its logs show a permissions error for the node's consensus journal, check which user the affected process runs as. For a systemd-managed node, check the service's configured user and verify the worker's actual user and group. Use the journal path reported in the error. Check that the account can traverse each parent directory and has the access it needs to the journal file and its containing directory. After fixing access, check whether the error clears and participation recovers.
+
+[Operator note (2026-11-23 UTC)](https://discord.com/channels/1212446221395042335/1212446222367985726/1574498375355596853) · [Quilibrium Linux service configuration](https://docs.quilibrium.com/docs/run-node/linux_configuration/)
+
 ### Node terminates unexpectedly with storage warning
 
 The node terminates when disk utilization on the partition containing the store reaches the `terminatePercentage` (default 95%).
@@ -827,4 +839,4 @@ qclient node prover status
 
 This shows worker statuses, shard assignments, and storage availability for each worker.
 
-*Last updated: 2026-11-23*
+*Last updated: 2026-11-30*
