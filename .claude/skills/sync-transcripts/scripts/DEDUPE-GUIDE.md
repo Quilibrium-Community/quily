@@ -148,7 +148,7 @@ Livestream transcripts often contain version-specific content that becomes obsol
 
 ### What Makes Content Obsolete?
 
-**Current Version Reference:** Quilibrium is currently at version **2.1.0.18**. Update this reference as new versions release.
+**Current Version Reference:** As of 2026-12-01, Quilibrium is at version **2.1.0.25** (the post-quantum release), with **2.1.0.26** (recursive STARK proofs for global frames) announced as the next patch. Update this reference as new versions release.
 
 Content is obsolete if it:
 1. Discusses a past version as "upcoming" or "future"
@@ -472,4 +472,4 @@ Every 3-6 months, review:
 
 ---
 
-*Last updated: 2026-02-01*
+*Last updated: 2026-12-01*
