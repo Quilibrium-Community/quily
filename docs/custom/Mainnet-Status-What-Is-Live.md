@@ -116,7 +116,7 @@ The core team's own order of work is: all app shards operational, keep them oper
 | **The Bridge (QUIL and wQUIL)** | **Not open yet.** Expected to return after the network has settled. It will support **two-way transfers from the start**, between Ethereum and Quilibrium. The page at `quilibrium.com/bridge` was not published as of 2026-11-02. See [Bridge](gap-analysis/Bridge-QUIL-wQUIL-Cross-Chain.md) |
 | **Token applications** | The team described "approaching re-trying the token app" in late October. Not released as of 2026-11-02 |
 | **Apps from external developers** | Permissionless third-party deployment on the network follows the stabilisation work. Quilibrium Inc. services run on an alt-fee basis in the meantime |
-| **Official `2.1.0.25` release** | Sub-patches `.103` to `.113` are distributed to operators and archives, and Quilscan keeps nodes updated, but there is no official signed `2.1.0.25` binary yet; the latest signed release is `2.1.0.24`. To use `.25` features such as shielding, build from the release branch or use the Quilscan node console |
+| **Official `2.1.0.25` release** | Done: `v2.1.0.25` was officially released on 2026-11-18, and operators should upgrade. As of December 1, 2026, `2.1.0.26.0` binaries were published on 2026-11-29 as an early build ahead of the 2.1.0.26 patch |
 
 Do not give step-by-step bridging instructions as though the bridge were open. Documentation for it describes how it works when running.
 
