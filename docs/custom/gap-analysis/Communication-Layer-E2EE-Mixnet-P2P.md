@@ -1,7 +1,7 @@
 ---
 title: "Communication Layer — E2EE, Mixnet Routing, and P2P Networking"
 source: official_docs_synthesis
-date: 2026-02-11
+date: 2026-12-01
 type: technical_reference
 topics:
   - communication
@@ -59,6 +59,8 @@ This "break-and-recover" property means that even if an attacker compromises a s
 
 ### Triple Ratchet (Group Encryption)
 
+> **Update (December 1, 2026):** Coppice, released in late November 2026, replaces Triple Ratchet and the Channels SDK, per Cassandra Heart. The Quorum release using Coppice was not yet out as of December 1, 2026. The description below covers the earlier design. See [Coppice Client](../Coppice-Client.md).
+
 For group communication, Quilibrium invented the **Triple Ratchet** protocol — an original cryptographic construction designed specifically for decentralized group messaging. It was created to solve the problems with existing group encryption approaches.
 
 #### Why Not Existing Approaches?
@@ -95,6 +97,8 @@ The `channel` crate in the Quilibrium codebase implements these secure E2EE comm
 ### Coppice group encryption research
 
 Coppice has an experimental Rust implementation of a group end-to-end encryption design described in the HyperSnap specification. The repository documents a research wire format and reports that the complete composition has no security audit or proof. Cassie's announcement concerns the research repository. It establishes no deployment status for Quorum or Quilibrium mainnet. [Coppice research repository](https://github.com/QuilibriumNetwork/coppice-research) · [Cassie's announcement](https://discord.com/channels/1212446221395042335/1212446222367985726/1567119839980552232)
+
+As of December 1, 2026, Coppice was released (late November 2026) and integrated into Quorum, but the Quorum release using it was not yet out. It replaces Triple Ratchet. Per Cassandra Heart, it signs with Falcon-512, encrypts all messages with NTRU and uses no classical cryptography. Quorum can deliver over the network's onion routing through the Quorum proxy.
 
 ## Mixnet Routing: Metadata Privacy
 
@@ -347,4 +351,4 @@ A: Quorum is a peer-to-peer encrypted messenger built on Quilibrium. It uses Tri
 
 ---
 
-*Last updated: 2026-11-23*
+*Last updated: 2026-12-01*

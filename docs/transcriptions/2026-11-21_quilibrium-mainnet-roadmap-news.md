@@ -79,6 +79,8 @@ There is better tooling for wallet transaction history. The confidential token p
 
 ## Mainnet Status
 
+> **Update (2026-12-01):** As of 2026-12-01, the network has 364 unique provers and 165 unique shards, and frame times are back at the 10-second cadence, per the 2026-12-01 livestream.
+
 There has been some back and forth about the status of mainnet, mostly from detractors, and people who troll on Twitter will always troll on Twitter. But many people were not even aware that mainnet was fully live under any reasonable definition of liveness. Cassie stated that mainnet has been fully live for a while.
 
 For version 2.1.0.25 specifically, stability of the network was achieved in late October 2026. As of that point all primitives are unlocked. The network already completed shard-out, and the actual splitting and merging of shards works without interruption. New things are deployed to the network all the time.
@@ -119,6 +121,8 @@ Cassie said that buying QUIL falls under crypto asset speculation, which is not 
 
 ## Roadmap: Version 2.1.0.26
 
+> **Update (2026-12-01):** 2.1.0.26 is the next release. It will introduce recursive STARK infrastructure to make the overall proof size on global frames much smaller, which keeps it manageable as more shards are added, per the 2026-12-01 livestream.
+
 > **Note (Review Required):** This roadmap information was accurate as of 2026-11-21. Verify current status in the official documentation.
 
 The big three focuses for the 2.1.0.26 sub-patch are improving frame time and helping node operators who have fallen into edge cases. The biggest items are lowering bandwidth use and improving memory usage, especially on Macs.
@@ -129,6 +133,8 @@ The last item, specifically around frame times, is something the team is working
 
 ## Roadmap: MegaRPC
 
+> **Update (2026-12-01):** MegaRPC was not yet publicly available as of 2026-12-01 and was expected within days (planned for the week of 2026-12-01). It follows the Alchemy pattern, with projects that choose networks, allowed origins and a project name and receive an API key, and it supports proxied calls through an app's own backend, per the 2026-12-01 livestream.
+
 > **Note (Review Required):** This roadmap information was accurate as of 2026-11-21. Verify current status in the official documentation.
 
 MegaRPC will launch both as a public service that wallets can use and as a public service for people who build against it. Almost always, a wallet developer or Web3 app developer ends up relying on a provider such as Alchemy or Infura. Cassie pointed out that these services log everything. A simple wallet that makes calls directly to Alchemy gives away its users' wallet addresses and IP addresses. A backend integration at least gives away the wallet addresses of its users. That can be very bad for privacy.
@@ -138,6 +144,8 @@ MegaRPC is built differently. It performs oblivious RAM (ORAM) lookups for data 
 The launch is planned to support Quilibrium mainnet and basically any standard EVM chain (some oddball EVM chains cannot be supported), plus Bitcoin, Solana, Bittensor and Kaspa.
 
 ## Roadmap: Coppice
+
+> **Update (2026-12-01):** Coppice was released in late November 2026 and replaces Triple Ratchet and the Channels SDK. It is integrated into Quorum, but the Quorum release using it was not yet out as of 2026-12-01, per the 2026-12-01 livestream.
 
 > **Note (Review Required):** This roadmap information was accurate as of 2026-11-21. Verify current status in the official documentation.
 
@@ -150,6 +158,8 @@ Coppice is also much more amenable to low-bandwidth situations. With the Channel
 As of 2026-11-21, the VDF (verifiable delay function) is only at the global level. The team removed it from the application level, because at this point the time it takes to produce the data availability proofs is plenty long enough, and the VDF did not fit in that well. The frame time targets 10 seconds, and moving away from it by increasing the speed would require changing the difficulty. Difficulty scaling is something every proof-of-work protocol has. Bitcoin, for example, uses a hashcash basis, and changes the number of leading zero bits that dictate how much work on average must go into producing a valid hash. In Quilibrium's case, it is a raw number, from zero toward infinity, that dictates the number of squaring steps the VDF performs. The 10-second target is part of the logic that scales the difficulty back and forth.
 
 ## Question: When Will the Bridge Open?
+
+> **Update (2026-12-01):** In the 2026-12-01 livestream, Cassandra Heart listed the bridge among the services that depend on the MegaRPC release, and the maintainers confirmed that the bridge depends on MegaRPC. This supersedes the statement in this section that the bridge is unrelated to MegaRPC; the bridge timing therefore depends on the MegaRPC release.
 
 Cassie said the Quilibrium team does not give ETAs anymore, having learned its lesson, so there is no date. In the context of the roadmap, the bridge is in parallel to the other items. The bridge opening is not related to the release of MegaRPC, Coppice, QNS, or any of the other roadmap items. It is something independent, and it is probably going to happen before 2.1.0.26. Cassie said that as of 2026-11-21, she expected 2.1.0.26 to take a little longer than the bridge. Network stability was the primary concern for the bridge, and that stability has now been achieved.
 
@@ -198,6 +208,8 @@ Cassie answered that there are always trade-offs depending on the type of model.
 MetaVM is Quilibrium's zero-knowledge and MPC-based virtualization library. The primary targets have been RISC-V, EVM, and the Solana runtime (eBPF, or SVM). The purpose of MetaVM is to provide generalized, confidential and verifiable compute, and it is what will enable the release of FFX on the QWeb services side. The team has been running MetaVM for RISC-V purposes for a while, and it is very stable. Cassie said it is also really cool to be able to run multi-party Doom as a demo, but the goal is to turn it into practical usage and bring it to the network. Klearu and MetaVM are both targeted for the 2.1.1 release.
 
 ## Roadmap: QConsole, Relational and Quorum Mobile
+
+> **Update (2026-12-01):** As of 2026-12-01, the QConsole dev preview shows FFX, Relational (MySQL first, with Postgres and Amazon Keyspaces, Apache Cassandra and ScyllaDB to follow) and QClient (connected to devnet only). FFX, MegaRPC and QClient in QConsole were planned for the week of 2026-12-01, and Relational was expected somewhat later, per the 2026-12-01 livestream.
 
 > **Note (Review Required):** This roadmap information was accurate as of 2026-11-21. Verify current status in the official documentation.
 

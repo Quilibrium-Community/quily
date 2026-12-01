@@ -2,7 +2,7 @@
 title: "MegaRPC: Privacy-Preserving RPC Service"
 source: livestream + discord
 author: Cassandra Heart
-date: 2026-11-27
+date: 2026-12-01
 type: technical_reference
 topics:
   - MegaRPC
@@ -40,6 +40,18 @@ MegaRPC speaks an ORAM query format. The planned SDK shim presents familiar inte
 
 ## Planned public launch networks
 
-The March announcement discussed Ethereum and Solana. The November public launch plan includes Quilibrium mainnet, most standard EVM chains, Bitcoin, Solana, Bittensor and Kaspa. The list describes planned launch coverage. Current public endpoints and per-network method support remain unconfirmed. The November roadmap also describes the bidirectional QUIL/wQUIL bridge opening as independent of the MegaRPC release.
+The March announcement discussed Ethereum and Solana. The November public launch plan includes Quilibrium mainnet, most standard EVM chains, Bitcoin, Solana, Bittensor and Kaspa. The list describes planned launch coverage. Current public endpoints and per-network method support remain unconfirmed. The November 21, 2026 roadmap described the bidirectional QUIL/wQUIL bridge opening as independent of the MegaRPC release. That statement is superseded: as of December 1, 2026, the maintainers confirmed that the QUIL/wQUIL bridge does depend on MegaRPC. Cassandra Heart also said in the December 1 livestream that a few services, including the bridge, depend on MegaRPC's release.
 
-*Last updated: 2026-11-27*
+## December 1, 2026 update
+
+As of December 1, 2026, MegaRPC was not yet publicly available. Cassandra Heart said it was coming that week, and the maintainers described the expected release as within days. Many people were waiting for it because some services depend on it.
+
+**Alchemy-style projects.** She said MegaRPC follows the pattern of Alchemy. A developer adds the SDK wherever the app interacts with RPCs today, plugs in familiar values and queries it like any other RPC, while the shim reorients the calls behind the scenes. When creating a project, the developer chooses which networks to use (she named Quilibrium, Solana, Bitcoin, Bittensor, Kaspa and Ethereum, among many other chains), specifies allowed origins and a project name, and receives an API key.
+
+**Multi-chain indexer with ORAM.** She described MegaRPC as multi-chain infrastructure that pulls in all supported chains as an indexer and answers queries through ORAM. The shim turns the RPC calls into those ORAM queries. Her stated motivation is that conventional RPC operators see the connector's IP address and, for wallet queries, the associated wallet addresses.
+
+**Proxied calls.** Many applications route RPC calls through their own backend proxy so that the Alchemy or Infura key is not exposed to the app. She said MegaRPC supports proxied calls too: the ORAM query and the API keys can be forwarded through such a proxy to MegaRPC.
+
+**QConsole.** As of December 1, 2026, MegaRPC and QClient in QConsole were planned for that week, and QClient in QConsole was connected only to devnet. See [Quilibrium Service Classification](Quilibrium-Service-Classification.md).
+
+*Last updated: 2026-12-01*

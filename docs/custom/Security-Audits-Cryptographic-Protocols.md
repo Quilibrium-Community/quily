@@ -45,6 +45,10 @@ While individual components are well-audited, their integration into Quilibrium'
 
 The wrapped QUIL token contract received a successful audit. The report is publicly accessible through IPFS.
 
+## Coppice and Triple Ratchet (December 2026)
+
+This note was added on 2026-12-01; the rest of this document dates from 2025-02-05. As of December 1, 2026, Cassandra Heart said Coppice, released in late November 2026, replaces Triple Ratchet and the Channels SDK. The Quorum release using Coppice was not yet out as of December 1, 2026. References to Triple-Ratchet above describe the earlier design. See [Coppice Client](Coppice-Client.md) for Coppice details.
+
 ## Summary
 
 | Component | Audit Status |
@@ -56,4 +60,4 @@ The wrapped QUIL token contract received a successful audit. The report is publi
 | Full protocol integration | Pending (deferred until stabilization) |
 
 ---
-*Source: [Quilibrium Wiki](https://github.com/lamat1111/Quilibrium_Wiki) - Last updated: 2025-02-05*
+*Source: [Quilibrium Wiki](https://github.com/lamat1111/Quilibrium_Wiki) - Source last updated 2025-02-05; Coppice note added 2026-12-01*

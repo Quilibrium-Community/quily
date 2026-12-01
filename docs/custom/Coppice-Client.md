@@ -2,7 +2,7 @@
 title: "Coppice Client: Post-Quantum End-to-End Encrypted Messaging SDK"
 source: github
 source_url: https://github.com/QuilibriumNetwork/coppice-client/tree/af46f04547471926586cda20706bb0f470243fc6
-date: 2026-11-27
+date: 2026-12-01
 type: technical_reference
 topics:
   - Coppice
@@ -18,7 +18,7 @@ topics:
 
 # Coppice Client
 
-Coppice Client is a public Rust SDK for post-quantum end-to-end encrypted direct and group messaging. Applications can use it with their own account namespace, delivery infrastructure and message formats. It packages a pinned Coppice research engine with account and device management, durable message retries, protected storage, native bindings and a browser worker build. As of November 27, 2026, the SDK and integration tests are public and the coordinated migration of production Quorum apps is still pending. The underlying protocol composition is experimental.
+Coppice Client is a public Rust SDK for post-quantum end-to-end encrypted direct and group messaging. Applications can use it with their own account namespace, delivery infrastructure and message formats. It packages a pinned Coppice research engine with account and device management, durable message retries, protected storage, native bindings and a browser worker build. As of November 27, 2026, the SDK and integration tests are public and the coordinated migration of production Quorum apps is still pending. As of December 1, 2026, Coppice is integrated into Quorum; the Quorum release using it was not yet out, so production Quorum did not yet run Coppice. The maintainers expected the Quorum release using Coppice very soon after December 1, 2026. The underlying protocol composition is experimental.
 
 ## Coppice Client, Coppice Research and Quorum
 
@@ -56,4 +56,31 @@ Coppice uses NTRU-HPS-2048-677, Falcon-padded-512, SHAKE256 and ChaCha20-Poly130
 
 The November 27 upstream verification report records native/browser interoperability, exact retry after tab-leader loss, paged history and owner hosting through a relay while a page is open. The report describes local testing, with production cutover, device and deployment qualification, and browser owner availability after all pages close still open. The public client repository alone provides no evidence that production Quorum traffic or Quilibrium mainnet uses Coppice. [Verification record](https://github.com/QuilibriumNetwork/coppice-client/blob/af46f04547471926586cda20706bb0f470243fc6/docs/verification.md)
 
-*Last updated: 2026-11-27*
+## Coppice design and Quorum integration (December 1, 2026 livestream)
+
+As of December 1, 2026, Cassandra Heart described Coppice, released in late November 2026, as the replacement for Triple Ratchet and the Channels SDK. She said Triple Ratchet needed very complicated multi-party computation arithmetic to keep a group managed, which caused many of the bugs seen on Quorum, and that Coppice uses a much simpler structure. The December 1 livestream covered how integrators use the SDK and how the Quilibrium team integrated it into Quorum. Coppice is integrated into Quorum; the Quorum release using it was not yet out as of December 1, 2026.
+
+### Cryptography
+
+As of December 1, 2026, Cassandra Heart said Coppice signs messages with Falcon-512 keys and uses NTRU for all messages, not only for sealed-sender-style hiding. All messages are encrypted with post-quantum primitives. She said Coppice uses no classical cryptography and none of the post-quantum options implicated by the Cryptography Incident Review Group (CIRG). She added that, as far as anyone knew on December 1, 2026, ML-KEM is not in danger. See [Post-Quantum Cryptography Migration](Post-Quantum-Cryptography-Migration.md) for the CIRG statement.
+
+### Identity, groups and audiences
+
+- **Accounts and keys:** the SDK groups objects by account and is meant to work with seed derivation. It produces a root key that is shared across every device under the account and can sign additional devices. The identity key and the device keys are Falcon-512 keys. Reproducing the identity key restores the ability to be contacted wherever the user goes, though not necessarily the chats.
+- **Groups:** each group has a single owner. Applications can add moderators or other roles on top. Cassandra Heart said single-tree ratchet approaches such as MLS (with ECC) do not scale very well and have limitations for peer-to-peer or distributed applications, and that Coppice mitigates this by using multiple ratchet trees (the name refers to a group of trees). Groups can create invites, and membership signing corresponds to accepting and validating invites.
+- **Audiences:** there are three types, a group audience, a direct audience (account to account) and an account sync audience (an account talking to itself to synchronize messages and data across its own devices).
+- **History:** history is an explicit, consented grant of earlier eras of the chat, and it can be enabled or disabled at the protocol level. History messages, for example when joining a group with history enabled or during account sync, are atomic operations.
+
+### Sends, privacy and storage
+
+- **One send per group:** a sender sends a single message to the group instead of encrypting a separate copy for each member. Cassandra Heart contrasted this with Signal group chats, where each copy is sent individually, a failed send gives no confirmation, and a modified client can send different messages to different members. The SDK handles failed sends and confirms that the message was sent and that everyone received it. It still supports out-of-order messages, as Double Ratchet does.
+- **Hiding who talks to whom:** like Signal's sealed sender, a message is encrypted to a participant without revealing the sender. Cassandra Heart said neither the API nor someone watching peer-to-peer traffic can determine who is talking to whom.
+- **Storage:** the SDK includes encrypted SQLite storage that fails closed if any keys are missing.
+- **Recovery:** recovery uses the seed phrase plus an app namespace. Importing a seed phrase into a different application that also uses Coppice does not conflict with or overrun the other application's namespace.
+- **Bindings:** the SDK has bindings for the C ABI, Swift, Kotlin and Wasm for browsers (or Electron and similar).
+
+### Inside Quorum
+
+As of December 1, 2026, Cassandra Heart said Quorum and other Hypersnap-based applications share the same namespace, so a seed phrase taken to another Hypersnap app keeps the user's groups and messages. In Quorum a chat can be a plain group chat, a space (similar to a Discord server) or a fully public chat. A fully public space loses many privacy features by choice. Quorum embeds the SDK and adds application layers on top: spaces, posts, edits, reactions and receipts if enabled. Delivery can use Noise or the network's onion routing, which gives greater defense in depth. Cassandra Heart said that using the broader network directly could let someone running many nodes de-anonymize users from traffic, and that onion routing through the Quorum proxy removes that concern.
+
+*Last updated: 2026-12-01*

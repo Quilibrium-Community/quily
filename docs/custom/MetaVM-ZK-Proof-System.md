@@ -1,7 +1,7 @@
 ---
 title: "MetaVM — Zero-Knowledge Proof System for VM Execution"
 source: MetaVM GitHub repo (QuilibriumNetwork/metavm) + transcripts + dev updates
-date: 2026-11-27
+date: 2026-12-01
 type: technical_reference
 topics:
   - MetaVM
@@ -28,6 +28,8 @@ topics:
 ## Availability and target runtimes
 
 MetaVM is Quilibrium's public Rust library for proving VM execution. The repository contains RV64IMAC RISC-V execution and Linux boot tooling, an Ethereum EVM executor and prover, and Solana BPF (SBF) execution tracing and proof constraints. The November 21, 2026 roadmap reports extensive RISC-V use by the team and a multiparty Doom demo. It targets MetaVM as a Quilibrium mainnet intrinsic in 2.1.1 and identifies it as a prerequisite for the planned FFX serverless service. The demo and public library establish experimentation and implementation. Network execution, FFX and managed Q Console access remain roadmap work. [November roadmap livestream](https://www.youtube.com/watch?v=OppCHV3tsHw)
+
+As of December 1, 2026, FFX (the Lambda-like serverless service) was running on MetaVM in the QConsole dev preview, with a planned release the week of December 1, 2026. Cassandra Heart said MetaVM performance is now very good: competitive with QEMU and at times faster. FFX runs functions on RISC-V through MetaVM. This is a dev preview, not a public launch. See [Quilibrium Service Classification](Quilibrium-Service-Classification.md).
 
 MetaVM's workspace has five crates. `core` supplies field arithmetic, Shamir secret sharing and transcripts. `zkp` handles proving, verification, KZG commitments and recursive folding. `riscv` includes the emulator, ELF loading, Linux boot and proof constraints. `evm` traces execution through revm and defines EVM proof constraints. `sbf` traces Solana BPF execution through solana-rbpf and defines SBF constraints. [MetaVM source](https://github.com/QuilibriumNetwork/metavm)
 
@@ -72,4 +74,4 @@ BLS12-381 uses NTT-based (Number Theoretic Transform) polynomial multiplication 
 
 The public MetaVM prover still uses KZG over BLS48-581 and BLS12-381. Quilibrium's v2.1.0.25 node cryptography migration concerns separate state, consensus and storage mechanisms. MetaVM's publicly visible KZG proof implementation is therefore distinct from the node's post-quantum storage proofs.
 
-*Last updated: 2026-11-27*
+*Last updated: 2026-12-01*

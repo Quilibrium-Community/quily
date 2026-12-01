@@ -1,7 +1,7 @@
 ---
 title: Hypersnap
 source: GitHub Repository
-date: 2026-06-20
+date: 2026-12-01
 type: technical_reference
 topics: [snapchain, farcaster, hyper-mode, rust, data-availability]
 ---
@@ -157,7 +157,22 @@ Hypersnap uses Protocol Buffers for all inter-node communication:
 - **`replication.proto`**: State replication protocol
 - **`sync_trie.proto`**: Merkle trie synchronization
 
+## Ecosystem growth and Snap Compute (December 2026)
+
+As of December 1, 2026, Cassandra Heart said there were over 30 Hypersnap clients, most of them (though not all) using self-sovereign signers, with usage trending upward. QConsole's Hypersnap panel shows network statistics (total users, daily active users and a seven-day average).
+
+**Snap Compute** is a new primitive meant to revive a Turing-complete social network. As of December 1, 2026, per Cassandra Heart:
+
+- There is an open FIP (Farcaster Improvement Proposal) for it, and an open PR to integrate it into the standard. She was implementing it on the Quorum side.
+- It is a shared interactive virtual machine that several people can use at the same time. The network confirms the resolved state and reconciles it if someone performs actions that do not follow the VM's code, such as cheating in a game.
+- Game state and the executable runtime live on Hypersnap. Sprites are imported by reference, including sprites stored on QStorage or loaded into Quark.
+- A snap can interact with other networks, for example performing a wallet interaction on another chain.
+- QConsole includes a mobile previewer for testing how a snap runs on mobile.
+- Snaps are meant to be accessible in the Hypersnap feed, on Quorum and on any other Hypersnap client that supports them.
+
 ## Web Console (Coming Soon)
+
+This planned node web console (node health, diff UI, block explorer) is a different product from the QConsole Hypersnap statistics panel described above.
 
 A web-based console is under development with planned features:
 

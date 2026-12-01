@@ -1,7 +1,7 @@
 ---
 title: "Quilibrium Service Classification — Protocol vs Q Console vs Ecosystem"
 source: Community Contribution (Issues #109, #113) + Q Console service registry + Tech Tree + quilibrium.com/ecosystem
-date: 2026-08-23
+date: 2026-12-01
 type: technical_reference
 topics:
   - Q services
@@ -77,10 +77,24 @@ These, and only these, appear under **Services** in Q Console.
 
 | Service | AWS equivalent | Status |
 |---|---|---|
-| **f(x)** ("F of X") | Lambda | In development. Depends on MetaVM mainnet integration, arriving with the Equinox phase |
-| **Relational** | RDS / Keyspaces / DynamoDB / Redis | In development |
+| **f(x)** ("F of X") | Lambda | In development. Depends on MetaVM mainnet integration, arriving with the Equinox phase. As of December 1, 2026, it is in the QConsole dev preview as FFX and not yet publicly released (see the dev preview section below) |
+| **Relational** | RDS / Keyspaces / DynamoDB / Redis | In development. As of December 1, 2026, it is in the QConsole dev preview with MySQL first and not yet publicly released (see the dev preview section below) |
 | **QName** | Route 53 | Tracked as shipped in the Tech Tree. See the QNS note below |
 | API Gateway, ElastiCache, and ~200 further entries | various | Planned, mostly under internal codenames |
+
+---
+
+## QConsole dev preview (December 1, 2026 livestream)
+
+As of December 1, 2026, Cassandra Heart showed a dev preview of QConsole listing more services than the active list above. The items below are dev preview or planned, not generally released.
+
+**FFX (the Lambda-like service, called f(x) in older material).** It follows the closest API compatibility to AWS Lambda that the team can provide, and it runs on MetaVM. The dev preview supports a Python 3.12 runtime, a Node.js 24 runtime and custom Linux images. Functions run on RISC-V (via MetaVM), so developers building for other architectures need to retarget. A function can be created by uploading JavaScript, a Python script or a custom image, or with the built-in code editor. It supports environment variables, an allowlist of outbound hosts (an asterisk allows the broader web) and warm instances that stay hot while they keep receiving calls. As of December 1, 2026, the release was planned for the week of December 1, 2026.
+
+**Relational.** It is the SQL database service. As of December 1, 2026, the dev preview supported MySQL first, with Postgres and Amazon Keyspaces, Apache Cassandra and ScyllaDB support to follow. It is a shim over the hypergraph rather than a real SQL instance: creating a database means naming it and choosing an instance size, and the database is available immediately. As of December 1, 2026, Cassandra Heart expected the release to come somewhat later than FFX because she wanted to smooth out a few edge cases.
+
+**QClient and MegaRPC in QConsole.** QClient is coming into QConsole, with a wallet, reward claims, prover allocations, keys and aliases, hypergraph deploy and compute options, messaging and a node RPC setting. As of December 1, 2026, QClient in QConsole was connected to devnet only. MegaRPC is also coming into QConsole. QClient in QConsole and MegaRPC were planned for the week of December 1, 2026.
+
+**Hypersnap panel.** QConsole's Hypersnap tab previously only said "coming soon". As of December 1, 2026, it shows network statistics for the Hypersnap network: total users, daily active users and a seven-day average, grouped by UTC day, with a look-back of up to six months or custom time frames. This does not change the classification above: Hypersnap remains an independent open-source project.
 
 ---
 
@@ -114,7 +128,7 @@ Built on Quilibrium, accessed on their own sites, **not** provisioned through Q 
 | **Hypersnap** | A fork of Farcaster's Snapchain, running as an alt-fee-basis shard on Quilibrium. A separate protocol that runs *on* Q, not a capability *of* Q. | **Not Quilibrium Inc.** An independent open-source group of ~15 contributors, only one of whom (Cassie) is from Q |
 | Quilscan, ZapMe, Quilibrium Dashboard and others | Community-built tools. | Community |
 
-**On MegaRPC specifically:** it has been described in livestreams as "a managed service being exposed on Q Console", and Q Console access for external teams wanting API keys has been discussed since March 2026. That access has not landed: MegaRPC is not in the Q Console service registry. Treat it as a live Quilibrium-operated service that is **not currently a Q Console managed service**.
+**On MegaRPC specifically:** it has been described in livestreams as "a managed service being exposed on Q Console", and Q Console access for external teams wanting API keys has been discussed since March 2026. That access has not landed: MegaRPC is not in the Q Console service registry. Treat it as an announced Quilibrium-operated service that was not yet publicly available as of December 1, 2026, and is not currently a Q Console managed service. As of December 1, 2026, Cassandra Heart said MegaRPC was coming into QConsole, planned for the week of December 1, 2026, and it was not yet publicly available.
 
 **On QNS vs QName:** the Tech Tree tracks a Route 53 equivalent called **QName** under Web Services, marked shipped. The user-facing product is **QNS**, a web app at names.quilibrium.com with its own API and multi-chain wallet payment flow, backed by network-level naming. QNS is **not accessible through Q Console**. When asked, describe QNS as the naming service and its website, and do not list it under Q Console services.
 
@@ -130,7 +144,7 @@ Built on Quilibrium, accessed on their own sites, **not** provisioned through Q 
 | **MetaVM** | **No** | Protocol layer. Foundation for f(x) |
 | **Klearu** | **No** | Protocol layer. Available on the network as a library, not a managed service |
 | **Bridge** | **No** | Protocol layer. Used at quilibrium.com/bridge or via `qclient` |
-| **MegaRPC** | **No** | Live Quilibrium-operated service, accessed outside Q Console |
+| **MegaRPC** | **No** | Quilibrium-operated service, not yet publicly released as of December 1, 2026, accessed outside Q Console |
 | **Streaming data primitives** | **No** | Planned protocol primitives, not a service |
 | **QNS** | **No** | Ecosystem app at names.quilibrium.com |
 | **Quorum** | **No** | Consumer product |
@@ -155,4 +169,4 @@ And the reverse also holds: **appearing in Q Console does not make something a Q
 
 ---
 
-*Last updated: 2026-11-05*
+*Last updated: 2026-12-01*

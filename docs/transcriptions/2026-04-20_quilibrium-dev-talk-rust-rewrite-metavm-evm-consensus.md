@@ -107,6 +107,8 @@ The LLM model has also been expanded to support multimodal modes, so you can sub
 
 ## MetaVM: FFX (Lambda Equivalent) and EVM-to-Consensus Proofs
 
+> **Update (2026-12-01):** FFX was still in the QConsole dev preview as of 2026-12-01 and was planned for release the week of 2026-12-01, per the 2026-12-01 livestream.
+
 MetaVM has gone through a few smaller updates. This week we're going to be launching public access to FFX, which is our equivalent to AWS Lambda. It will support being able to run Node.js applications. The next update will support full EVM-to-consensus proofs.
 
 Currently at layer one, we support execution proofs. The next update is going to take it all the way up to the consensus layer where you can actually have a full proof of finality, where the overall economic security is factored in.

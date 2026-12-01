@@ -1,7 +1,7 @@
 ---
 title: "Post-Quantum Cryptography Migration: What Quilibrium Actually Uses Now"
 source: QuilibriumNetwork/monorepo branch v2.1.0.25 (crate manifests, source headers, merged PRs, read 2026-11-03), Cassie's .25 branch announcement (Discord, 2026-07-20), Discord node-updates and recaps (October 2026)
-date: 2026-11-22
+date: 2026-12-01
 type: technical_reference
 topics:
   - what cryptography does quilibrium use
@@ -107,6 +107,7 @@ Not everything classical is gone. See "What Is Still Classical" below, chiefly *
 - **Epoch 1342 (frame 966,240):** a missing storage epoch proof stops costing the prover its seat.
 
 - **2026-11-18:** Cassie announced that `v2.1.0.25` is officially released and asked operators to upgrade at their earliest convenience. Until then (from 2026-10-19) `.25.x` sub-patches had been distributed to operators and archives while the latest official release was still `2.1.0.24`.
+- **2026-12-01:** Cassie said the next release is the 2.1.0.26 patch of the 2.1.0 release. It will introduce recursive STARK infrastructure to make the overall proof size on global frames much smaller, which keeps proofs manageable as more shards are added to the network (December 1, 2026 livestream).
 
 ---
 
@@ -251,6 +252,18 @@ Pre-2.1 (2.0-era) coins were verifiable-encryption blobs under a hard-coded publ
 
 ---
 
+## CIRG Statement and Cassandra Heart's Assessment of Quilibrium's Own Cryptosystem Choices (December 2026)
+
+As of December 1, 2026, Cassandra Heart addressed a statement from the Cryptography Incident Review Group (CIRG), a newly announced group of cryptographers, assessing lattice papers that Anthropic published on 2026-11-30. She drew two points from the statement alone. First, it describes a quantum attack, which is concerning because it is a post-quantum attack on post-quantum cryptosystems. Second, it targets Ring-LWE and Module-LWE (Learning with Errors), the basis of ML-KEM and ML-DSA, also known as Kyber and Dilithium. She said it was not about the shortest vector problem, which she called good news. She advised treating hyperbolic social media statements with a grain of salt.
+
+**Why Quilibrium is not affected, per Cassandra Heart.** Quilibrium uses NTRU Prime (sntrup761) and Falcon, which is based on NTRU lattices, not the Ring- and Module-LWE constructions behind ML-KEM and ML-DSA. Asked how the news affects Quilibrium, she answered that it does not, and that this attack does not affect Quilibrium at all. On the Module-SIS side, someone who had read the paper noted that it also implicates Module-SIS. She answered that Falcon is fine: even under the very improbable "galactic" algorithm, the parameters a Module-SIS construction needs for the attack to apply are not ones Falcon has. She also said that Coppice, the new end-to-end encryption SDK, uses no classical cryptography and none of the post-quantum options implicated by the CIRG. See [Coppice Client](Coppice-Client.md). This assessment covers the protocol's NTRU Prime and Falcon choices only and makes no claim about other components, such as the confidential token suite.
+
+**Why the team avoided NIST standards, per Cassandra Heart.** When the team chose cryptosystems to replace Ed448 and BLS48-581, its very first criterion was not to use NIST standards. She cited the history of Dual_EC_DRBG, the elliptic-curve-based deterministic random number generator. Some cryptographers suspected that arbitrary values in its construction could be a backdoor. After the Snowden leaks it was revealed that the NSA had pushed NIST to move forward on it and had paid RSA (the company) to adopt it widely. She said this history should not be ignored and that the team looks skeptically at standards bodies promoting certain options over others. She credited Daniel J. Bernstein, a vocal opponent of the NIST post-quantum selection process who has contributed attacks on some of the standards and has his own proposals that NIST did not choose. Quilibrium chose NTRU Prime and Falcon.
+
+**Caution about newer constructions.** Cassandra Heart said the additional algebraic structure of Ring- and Module-LWE is somewhat shaky, since these constructions are newer than the plain lattices known since the 1990s. She said that as of December 1, 2026, nobody had broken trustworthy classical cryptography and that ML-KEM was, as far as anyone knew, not in danger, but that once a quantum algorithm exists it can be chipped away and sped up. Her advice was to stay open to new attacks without reacting early to pure speculation. She expected the CIRG to publish more and said it needs more members from the broader crypto ecosystem and security research community.
+
+---
+
 ## What Is Still Classical
 
 Be precise when someone asks "is everything post-quantum". These classical pieces remain:
@@ -278,4 +291,4 @@ This document was compiled on 2026-11-03 by reading the Quilibrium monorepo dire
 
 ---
 
-*Last updated: 2026-11-03*
+*Last updated: 2026-12-01*
