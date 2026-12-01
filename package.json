@@ -20,6 +20,7 @@
     "sync-docs:force": "tsx scripts/sync-docs/index.ts sync --force",
     "sync-docs:ingest": "tsx scripts/sync-docs/index.ts sync --ingest",
     "sync-docs:status": "tsx scripts/sync-docs/index.ts status",
+    "review-mainnet-status": "tsx scripts/review-mainnet-status.ts",
     "sync-discord": "tsx scripts/sync-discord/index.ts",
     "sync-discord:run": "tsx scripts/sync-discord/index.ts sync",
     "sync-discord:dry": "tsx scripts/sync-discord/index.ts sync --dry-run",
@@ -55,7 +56,7 @@
     "sync-ecosystem": "tsx scripts/sync-ecosystem.ts",
     "retrieval:check": "tsx scripts/retrieval-regression.ts",
     "doc:lint": "tsx scripts/doc-lint.ts",
-    "test": "node --import tsx --test --test-force-exit scripts/eval/regression/presentation.test.ts bot/src/formatter.test.ts scripts/ingest/mdx.test.ts",
+    "test": "node --import tsx --test --test-force-exit scripts/eval/regression/presentation.test.ts bot/src/formatter.test.ts scripts/ingest/mdx.test.ts scripts/review-mainnet-status.test.ts",
     "test:live": "tsx scripts/eval/regression/live.ts",
     "typecheck:regression": "tsc --noEmit -p scripts/eval/regression"
   },

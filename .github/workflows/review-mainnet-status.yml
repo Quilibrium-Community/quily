@@ -1,0 +1,64 @@
+name: Weekly Mainnet Status Review
+
+# Keeps docs/custom/Mainnet-Status-What-Is-Live.md current between livestreams.
+# Reads the official Discord announcements since the doc's last update (synced
+# daily by sync-docs.yml) and opens a PR with proposed edits for a maintainer to merge.
+on:
+  schedule:
+    # Mondays 10:17 UTC, after the 06:00 daily sync has pulled the latest announcements
+    - cron: '17 10 * * 1'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Open a PR (otherwise only print the proposed edits)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mainnet-status-review
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    if: github.event_name == 'workflow_dispatch' && !inputs.publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: corepack enable
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: 'yarn'
+      - run: yarn install --immutable
+      - run: yarn review-mainnet-status
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+
+  publish:
+    # Default branch only, so a manual run from another branch cannot open a PR carrying its commits.
+    if: github.event.repository.fork == false && github.ref_name == github.event.repository.default_branch && (github.event_name == 'schedule' || inputs.publish)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # No token left in .git/config while dependencies install; the script pushes with it explicitly.
+          persist-credentials: false
+      - run: corepack enable
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: 'yarn'
+      - run: yarn install --immutable
+      - run: yarn review-mainnet-status --publish
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          # GITHUB_TOKEN cannot open PRs in this repo, so push and open the PR with the PAT.
+          GH_TOKEN: ${{ secrets.PAT_TOKEN }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
