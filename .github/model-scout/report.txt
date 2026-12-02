@@ -4,8 +4,8 @@ Model Scout — LLM Discovery (openrouter)
 
 Phase 1: OpenRouter Discovery
   Fetching OpenRouter models...
-  Found 452 total models
-  122 open-source candidates within price range
+  Found 469 total models
+  121 open-source candidates within price range
 
 ==============================================================================================================
   MODEL SCOUT REPORT — OpenRouter LLM Models
@@ -23,40 +23,35 @@ Phase 1: OpenRouter Discovery
   Mistral Small 3.2                   fallback     mistralai/mistral-small-3.2-24b-instruct
   Hermes 4 70B                        fallback     nousresearch/hermes-4-70b
 
-  OPENROUTER CANDIDATES — ranked by capability (size, then context) (117 found)
+  OPENROUTER CANDIDATES — ranked by capability (size, then context) (116 found)
   Pricing is pay-as-you-go on OpenRouter ($/M tokens).
-  Current primary on OpenRouter: ~deepseek/deepseek-v4-flash-latest ($0.043/M in, $0.300/M out)
+  Current primary on OpenRouter: ~deepseek/deepseek-v4-flash-latest ($0.046/M in, $0.270/M out)
   ----------------------------------------------------------------------------------------------------------
   Model                                           Size    Ctx     $/M In     $/M Out  vs Primary
   ----------------------------------------------------------------------------------------------------------
-  MoonshotAI: Kimi K2 Thinking                   1000B   262k $   0.600 $    2.500  PRICIER
   MoonshotAI: Kimi K2 0905                       1000B   262k $   0.600 $    2.500  PRICIER
-  MoonshotAI: Kimi K2.7 Code                     1000B   262k $   0.600 $    3.500  PRICIER
+  MoonshotAI: Kimi K2.7 Code                     1000B   262k $   0.630 $    3.500  PRICIER
   MoonshotAI: Kimi K2.6                          1000B   262k $   0.650 $    3.410  PRICIER
-  MoonshotAI: Kimi K2 0711                       1000B   131k $   0.570 $    2.300  PRICIER
   DeepSeek: DeepSeek V3.1                         685B   163k $   0.250 $    0.950  PRICIER
+  DeepSeek: DeepSeek V3 0324                      685B   163k $   0.250 $    1.000  PRICIER
   DeepSeek: DeepSeek V3                           685B   163k $   0.257 $    1.029  PRICIER
   DeepSeek: DeepSeek V3.2                         685B   163k $   0.260 $    0.380  PRICIER
   DeepSeek: DeepSeek V3.2 Exp                     685B   163k $   0.270 $    0.410  PRICIER
   DeepSeek: DeepSeek V3.1 Terminus                685B   163k $   0.270 $    1.000  PRICIER
-  DeepSeek: DeepSeek V3 0324                      685B   163k $   0.290 $    1.140  PRICIER
-  DeepSeek: R1 0528                               685B   163k $   0.500 $    2.150  PRICIER
+  DeepSeek: R1 0528                               685B   163k $   0.500 $    2.180  PRICIER
   Qwen: Qwen3 Coder Next                          480B   262k $   0.120 $    0.800  PRICIER
   Qwen: Qwen3 Coder 480B A35B                     480B   262k $   0.300 $    1.000  PRICIER
-  Nous: Hermes 3 405B Instruct                    405B   131k $   1.000 $    1.000  PRICIER
   Nous: Hermes 4 405B                             405B   131k $   1.000 $    3.000  PRICIER
   Qwen: Qwen3.5 397B A17B                         397B   262k $   0.500 $    3.600  PRICIER
-  Qwen: Qwen3 235B A22B Instruct 2507             235B   262k $   0.090 $    0.550  PRICIER
+  Qwen: Qwen3 235B A22B Instruct 2507             235B   262k $   0.140 $    0.800  PRICIER
   Qwen: Qwen3 VL 235B A22B Instruct               235B   262k $   0.210 $    1.900  PRICIER
-  Qwen: Qwen3 235B A22B Thinking 2507             235B   128k $   0.450 $    3.500  PRICIER
   Qwen: Qwen3.5-122B-A10B                         122B   262k $   0.260 $    2.080  PRICIER
-  Qwen: Qwen3.8 2.4T A95B                          95B  1048k $   2.000 $    6.000  PRICIER
-  Qwen: Qwen3 Next 80B A3B Instruct                80B   262k $   0.090 $    1.100  PRICIER
+  Qwen: Qwen3.8 2.4T A95B                          95B  1000k $   2.000 $    6.000  PRICIER
+  Qwen: Qwen3 Next 80B A3B Instruct                80B   262k $   0.100 $    1.100  PRICIER
   Qwen: Qwen2.5 VL 72B Instruct                    72B   128k $   0.800 $    1.000  PRICIER
-  Meta: Llama 3.3 70B Instruct                     70B   131k $   0.100 $    0.320  PRICIER
-  Meta: Llama 3.1 70B Instruct                     70B   131k $   0.400 $    0.400  PRICIER
-  Nous: Hermes 3 70B Instruct                      70B   131k $   0.700 $    0.700  PRICIER
-  Qwen: Qwen3.6 35B A3B                            35B   262k $   0.100 $    0.900  PRICIER
+  Meta: Llama 3.3 70B Instruct                     70B   131k $   0.590 $    0.790  PRICIER
+  Meta: Llama 3.1 70B Instruct                     70B   131k $   0.720 $    0.720  PRICIER
+  Qwen: Qwen3.6 35B A3B                            35B   262k $   0.100 $    0.890  PRICIER
   Qwen: Qwen3.5-35B-A3B                            35B   262k $   0.140 $    1.000  PRICIER
   Qwen2.5 Coder 32B Instruct                       32B    32k $   0.660 $    1.000  PRICIER
   Google: Gemma 4 31B                              31B   262k $   0.200 $    0.400  PRICIER
@@ -64,14 +59,14 @@ Phase 1: OpenRouter Discovery
   Qwen: Qwen3 Coder 30B A3B Instruct               30B   262k $   0.070 $    0.280  PRICIER
   Qwen: Qwen3 30B A3B Instruct 2507                30B   262k $   0.100 $    0.300  PRICIER
   Qwen: Qwen3 VL 30B A3B Instruct                  30B   262k $   0.150 $    0.600  PRICIER
-  Qwen: Qwen3 VL 30B A3B Thinking                  30B   262k $   0.290 $    1.000  PRICIER
   Qwen: Qwen3 30B A3B                              30B    40k $   0.120 $    0.500  PRICIER
-  Qwen: Qwen3.8 27B                                27B  1000k $   0.150 $    1.875  PRICIER
+  Qwen: Qwen3.8 27B                                27B  1024k $   0.060 $    1.960  PRICIER
+  Qwen: Qwen3.8 27B (batch)                        27B   262k $   0.160 $    2.000  PRICIER
+  Qwen: Qwen3.6 27B                                27B   262k $   0.250 $    2.000  PRICIER
   Qwen: Qwen3.5-27B                                27B   262k $   0.260 $    2.600  PRICIER
-  Qwen: Qwen3.6 27B                                27B   262k $   0.450 $    2.700  PRICIER
-  Google: Gemma 3 27B                              27B   131k $   0.080 $    0.350  PRICIER
+  Google: Gemma 3 27B                              27B   131k $   0.080 $    0.450  PRICIER
   Google: Gemma 2 27B                              27B     8k $   0.650 $    0.650  PRICIER
-  Google: Gemma 4 26B A4B                          26B   262k $   0.068 $    0.225  PRICIER
+  Google: Gemma 4 26B A4B                          26B   262k $   0.076 $    0.255  PRICIER
   Mistral: Mistral Small 3.1 24B                   24B   128k $   0.351 $    0.555  PRICIER
   Mistral: Mistral Small 3                         24B    32k $   0.050 $    0.080  SIMILAR COST
   Mistral: Voxtral Small 24B 2507                  24B    32k $   0.100 $    0.300  PRICIER
@@ -81,35 +76,36 @@ Phase 1: OpenRouter Discovery
   Meta: Llama Guard 4 12B                          12B   163k $   0.180 $    0.180  PRICIER
   Mistral: Mistral Nemo                            12B   131k $   0.029 $    0.030  CHEAPER
   Google: Gemma 3 12B                              12B   131k $   0.050 $    0.150  SIMILAR COST
-  Qwen: Qwen3.5-9B                                  9B   262k $   0.170 $    0.250  PRICIER
+  Qwen: Qwen3.5-9B                                  9B   262k $   0.085 $    0.125  PRICIER
+  Mistral: Ministral 3 8B 2512 (batch)              8B   262k $   0.075 $    0.075  PRICIER
   Mistral: Ministral 3 8B 2512                      8B   262k $   0.150 $    0.150  PRICIER
   Qwen: Qwen3 VL 8B Instruct                        8B   262k $   0.250 $    0.750  PRICIER
   Meta: Llama 3.1 8B Instruct                       8B   131k $   0.050 $    0.080  SIMILAR COST
   ByteDance: UI-TARS 7B                             7B   128k $   0.100 $    0.200  PRICIER
-  Qwen: Qwen2.5 7B Instruct                         7B    32k $   0.100 $    0.200  PRICIER
   Google: Gemma 3 4B                                4B   131k $   0.050 $    0.100  SIMILAR COST
   Meta: Llama 3.2 3B Instruct                       3B   131k $   0.050 $    0.330  SIMILAR COST
   Mistral: Ministral 3 3B 2512                      3B   131k $   0.100 $    0.100  PRICIER
-  Meta: Llama 3.2 1B Instruct                       1B    60k $   0.027 $    0.201  CHEAPER
   Meta: Llama 4 Scout                                —  1310k $   0.100 $    0.300  PRICIER
-  Xiaomi: MiMo-V2.6-Flash                            —  1050k $   0.140 $    0.280  PRICIER
-  Xiaomi: MiMo-V2.5                                  —  1050k $   0.400 $    2.000  PRICIER
-  Xiaomi: MiMo-V2.6-Pro                              —  1050k $   0.435 $    0.870  PRICIER
-  Xiaomi: MiMo-V2.5-Pro                              —  1050k $   0.480 $    1.800  PRICIER
-  DeepSeek: DeepSeek Flash Latest                    —  1048k $   0.035 $    0.500  SIMILAR COST
-  DeepSeek: DeepSeek V4.1 Flash                      —  1048k $   0.045 $    0.500  SIMILAR COST
+  DeepSeek: DeepSeek V4.1 Flash 1017                 —  1048k $   0.020 $    0.200  CHEAPER
+  DeepSeek: DeepSeek Flash Latest                    —  1048k $   0.020 $    0.200  CHEAPER
+  DeepSeek: DeepSeek V4.1 Flash 1017 (batch)         —  1048k $   0.035 $    0.149  CHEAPER
+  DeepSeek: DeepSeek V4 Flash 0731                   —  1048k $   0.046 $    0.270  SIMILAR COST
+  DeepSeek: DeepSeek V4 Flash 0731 (batch)           —  1048k $   0.048 $    0.144  SIMILAR COST
   DeepSeek: DeepSeek V4.1 Flash (batch)              —  1048k $   0.050 $    0.150  SIMILAR COST
-  DeepSeek: DeepSeek V4 Flash 0423                   —  1048k $   0.091 $    0.182  PRICIER
-  DeepSeek: DeepSeek Pro Latest                      —  1048k $   0.103 $    8.000  PRICIER
-  DeepSeek: DeepSeek V4 Pro 0813                     —  1048k $   0.115 $    4.000  PRICIER
-  DeepSeek: DeepSeek V4 Flash 0731                   —  1048k $   0.119 $    0.238  PRICIER
-  MoonshotAI: Kimi Latest                            —  1048k $   0.150 $    7.150  PRICIER
-  NVIDIA: Nemotron 3.5 Super VL                      —  1048k $   0.150 $    0.500  PRICIER
-  DeepSeek: DeepSeek V4.1 Flash 1017                 —  1048k $   0.150 $    0.600  PRICIER
+  NVIDIA: Nemotron 3.5 Lightning                     —  1048k $   0.050 $    0.160  SIMILAR COST
+  DeepSeek: DeepSeek V4.1 Flash                      —  1048k $   0.051 $    0.567  SIMILAR COST
+  DeepSeek: DeepSeek Pro Latest                      —  1048k $   0.100 $    4.400  PRICIER
+  DeepSeek: DeepSeek V4 Pro 0813                     —  1048k $   0.111 $    4.300  PRICIER
+  DeepSeek: DeepSeek V4 Flash 0423                   —  1048k $   0.120 $    0.170  PRICIER
+  Xiaomi: MiMo-V2.6-Flash                            —  1048k $   0.140 $    0.280  PRICIER
+  NVIDIA: Nemotron 3.5 Super VL                      —  1048k $   0.150 $    0.470  PRICIER
   DeepSeek: DeepSeek V4 Flash Vision Exp             —  1048k $   0.216 $    0.647  PRICIER
-  NVIDIA: Nemotron 3 Super                           —  1048k $   0.300 $    2.400  PRICIER
+  MoonshotAI: Kimi K3.1 Pro (batch)                  —  1048k $   0.372 $    5.583  PRICIER
+  Xiaomi: MiMo-V2.6-Pro                              —  1048k $   0.435 $    0.870  PRICIER
+  Xiaomi: MiMo-V2.6-Flash-MOPD                       —  1048k $   0.500 $    1.000  PRICIER
   Mistral: Mistral Large 4                           —  1048k $   0.700 $    2.100  PRICIER
-  DeepSeek: DeepSeek V4 Pro 0423                     —  1048k $   1.600 $    3.200  PRICIER
+  DeepSeek: DeepSeek V4 Pro 0423                     —  1048k $   0.888 $    1.508  PRICIER
+  Amazon Ergo                                        —  1048k $   1.000 $    3.000  PRICIER
   NVIDIA: Switchyard                                 —  1000k $-1000000.000 $-1000000.000  CHEAPER
   Qwen: Qwen3.7 Flash                                —  1000k $   0.030 $    0.130  CHEAPER
   Qwen: Qwen3.5-Flash                                —  1000k $   0.065 $    0.260  PRICIER
@@ -123,26 +119,29 @@ Phase 1: OpenRouter Discovery
   Amazon: Nova 2 Lite                                —  1000k $   0.300 $    2.500  PRICIER
   Qwen: Qwen3.7 Plus                                 —  1000k $   0.320 $    1.280  PRICIER
   Qwen: Qwen3.6 Plus                                 —  1000k $   0.325 $    1.950  PRICIER
+  Qwen: Qwen4 Max                                    —  1000k $   1.425 $    4.275  PRICIER
   Qwen: Qwen3.7 Max                                  —  1000k $   1.475 $    4.425  PRICIER
   Qwen: Qwen3.8 Max (0902)                           —  1000k $   2.000 $    6.000  PRICIER
-  Meta: Llama 4 Maverick                             —   524k $   0.188 $    0.652  PRICIER
+  Meta: Llama 4 Maverick                             —   524k $   0.350 $    1.000  PRICIER
   Amazon: Nova Lite 1.0                              —   300k $   0.060 $    0.240  PRICIER
   Amazon: Nova Pro 1.0                               —   300k $   0.800 $    3.200  PRICIER
-  NVIDIA: Nemotron 3.5 Lightning                     —   262k $   0.070 $    0.200  PRICIER
+  Mistral: Mistral Small 4 (batch)                   —   262k $   0.075 $    0.300  PRICIER
+  NVIDIA: Nemotron 3 Super                           —   262k $   0.075 $    0.400  PRICIER
   Mistral: Mistral Small 4                           —   262k $   0.150 $    0.600  PRICIER
   Qwen: Qwen3.7 Plus (batch)                         —   262k $   0.230 $    0.920  PRICIER
+  Mistral: Mistral Large 3 2512 (batch)              —   262k $   0.250 $    0.750  PRICIER
   Mistral: Devstral 2 2512                           —   262k $   0.400 $    2.000  PRICIER
   Mistral: Mistral Large 3 2512                      —   262k $   0.500 $    1.500  PRICIER
-  NVIDIA: Nemotron 3 Ultra                           —   262k $   0.600 $    2.400  PRICIER
+  NVIDIA: Nemotron 3 Ultra                           —   262k $   0.500 $    2.150  PRICIER
   Mistral: Mistral Medium 3.5 (batch)                —   262k $   0.750 $    3.750  PRICIER
+  Qwen: Qwen3.8 Max (0902) (batch)                   —   262k $   1.150 $    3.450  PRICIER
   Mistral: Mistral Medium 3.5                        —   262k $   1.500 $    7.500  PRICIER
+  Mistral: Codestral 2508 (batch)                    —   256k $   0.150 $    0.450  PRICIER
   Mistral: Codestral 2508                            —   256k $   0.300 $    0.900  PRICIER
-  NVIDIA: Nemotron 3.5 Content Safety                —   131k $   0.200 $    0.200  PRICIER
-  Mistral: Mistral Medium 3.1                        —   131k $   0.400 $    2.000  PRICIER
-  Mistral: Mistral Medium 3                          —   131k $   0.400 $    2.000  PRICIER
   Mistral Large 2407                                 —   131k $   2.000 $    6.000  PRICIER
-  Amazon: Nova Micro 1.0                             —   128k $   0.035 $    0.140  SIMILAR COST
+  Amazon: Nova Micro 1.0                             —   128k $   0.035 $    0.140  CHEAPER
   Venice: Uncensored                                 —   128k $   0.200 $    0.900  PRICIER
+  Mistral: Pixtral Large 2502                        —   128k $   2.000 $    6.000  PRICIER
   Mistral Large                                      —   128k $   2.000 $    6.000  PRICIER
   Mistral: Saba                                      —    32k $   0.200 $    0.600  PRICIER
   Microsoft: Phi 4                                   —    16k $   0.070 $    0.140  PRICIER
