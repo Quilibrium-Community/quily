@@ -20,7 +20,8 @@
     1209462641,
     1253882296,
     1425045081,
-    1474093658
+    1474093658,
+    1486462509
   ],
   "watches": {
     "coppice-client": {
@@ -54,7 +55,7 @@
     "quorum-desktop": {
       "id": 918890322,
       "branch": "main",
-      "head": "cb1614726edacf000809d711984d951d0f54d2d2",
+      "head": "8e258b61f167d7ed680b0bb0d431b330f53dd211",
       "public": true,
       "releases": [
         338732532,
@@ -70,7 +71,7 @@
     "quorum-mobile": {
       "id": 1126087603,
       "branch": "master",
-      "head": "d70c7cf751427e3f3fc73fde1f190cebf07449c1",
+      "head": "0275f444c8ef00677d81b10551d297b579818188",
       "public": true,
       "releases": []
     },
