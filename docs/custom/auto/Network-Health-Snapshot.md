@@ -26,7 +26,7 @@ topics:
 |---|---|
 | World Size | 81.44 GB |
 | Total Shards | 165 |
-| Peers | 126 |
+| Peers | 124 |
 | Total Workers | 3,476 |
 
 ## Shard Health
@@ -61,6 +61,6 @@ A shard is considered "healthy" when it has 6 or more active provers. Explorer c
 
 ## Summary
 
-As of December 10, 2026, the Quilibrium network has 165 total shards. Of these, 165 (100.0%) are healthy, 0 (0.0%) need more coverage, and 0 (0.0%) are at halt risk. The network has 126 peers and 3,476 total workers.
+As of December 10, 2026, the Quilibrium network has 165 total shards. Of these, 165 (100.0%) are healthy, 0 (0.0%) need more coverage, and 0 (0.0%) are at halt risk. The network has 124 peers and 3,476 total workers.
 
 This snapshot is updated daily from the Quilibrium Explorer API.
