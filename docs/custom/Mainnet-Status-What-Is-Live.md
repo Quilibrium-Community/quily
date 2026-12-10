@@ -29,6 +29,8 @@ topics:
   - are node rewards being paid
   - shard-out
   - shard out
+  - full decentralization
+  - fully decentralized
   - token shards
   - coverage halt
   - shield-all
@@ -53,9 +55,11 @@ topics:
 
 ## The short answer
 
-**Mainnet is live.** The token shard-out is finished, the QUIL token shards are running, mining rewards are being issued to provers, and QUIL moves on the network. Alongside that, a large amount of product (Quorum, the Q Console services, QNS, Klearu, MetaVM) has been usable for months. MegaRPC runs internally but, as of December 1, 2026, was not yet publicly available.
+**Mainnet is live across multiple shards.** The QUIL token shard-out finished in October 2026, enabling native QUIL transfers and prover rewards. For questions about full decentralization, permissionless third-party app deployment is a separate milestone. The December 1, 2026 status update still listed it as pending and gave no firm date.
 
-The network is in a **stabilisation phase**, not a pre-launch phase. Nodes run the `2.1.0.25.x` sub-patch series, which the team has been hardening in public. The things that are **still to come** are the next steps built on a stable network: **re-opening the bridge**, **opening the token to applications**, and **applications from other developers**.
+Quorum, the Q Console services, QNS, Klearu and MetaVM have been usable for months. MegaRPC runs internally but, as of December 1, 2026, was not yet publicly available.
+
+The December 2026 update described the network as being in a **stabilisation phase**. See the [official release server](https://releases.quilibrium.com/release) for the published node version. The next steps in that update were **re-opening the bridge**, **opening the token to applications**, and **applications from other developers**.
 
 | ✅ Live today | ⏳ Still to come |
 |---|---|
@@ -63,7 +67,6 @@ The network is in a **stabilisation phase**, not a pre-launch phase. Nodes run t
 | **Mining rewards** issued to provers | **Token applications** (the "token app" is being re-tried) |
 | **QUIL transfers** on the Quilibrium network, including confidential ("shielded") coins | **Apps from external developers** on the network |
 | **Legacy coin migration** with `qclient token shield-all` | |
-| **Official `v2.1.0.25` release** (announced 2026-11-18; operators should upgrade) | |
 | **Quorum**, **Q Console** (QStorage, QKMS, Identity and Authorization, QQ, QPing), **QNS**, **Klearu**, **MetaVM** (MegaRPC: internal use only, see below) | |
 
 **Do not answer "the network isn't ready" as though nothing works, and do not describe mainnet as unlaunched.** Equally, do not tell anyone the bridge is open or that third-party apps can deploy today. Both halves are true at once.
@@ -116,7 +119,6 @@ The core team's own order of work is: all app shards operational, keep them oper
 | **The Bridge (QUIL and wQUIL)** | **Not open yet.** Expected to return after the network has settled. It will support **two-way transfers from the start**, between Ethereum and Quilibrium. The page at `quilibrium.com/bridge` was not published as of 2026-11-02. See [Bridge](gap-analysis/Bridge-QUIL-wQUIL-Cross-Chain.md) |
 | **Token applications** | The team described "approaching re-trying the token app" in late October. Not released as of 2026-11-02 |
 | **Apps from external developers** | Permissionless third-party deployment on the network follows the stabilisation work. Quilibrium Inc. services run on an alt-fee basis in the meantime |
-| **Official `2.1.0.25` release** | Done: `v2.1.0.25` was officially released on 2026-11-18, and operators should upgrade. As of December 1, 2026, `2.1.0.26.0` binaries were published on 2026-11-29 as an early build ahead of the 2.1.0.26 patch |
 
 Do not give step-by-step bridging instructions as though the bridge were open. Documentation for it describes how it works when running.
 
@@ -140,7 +142,7 @@ The Network Health Snapshot in the knowledge base carries the latest figures; on
 
 ## How to answer status questions
 
-1. **Lead with the truth: mainnet is live, rewards are flowing, QUIL moves.** Then name what is still to come: the bridge, the token app, external-developer apps, the official `.25` release.
+1. **Lead with the truth: mainnet is live, rewards are flowing, QUIL moves.** Then name what is still to come: the bridge, the token app and external-developer apps.
 2. **Give both halves.** An answer listing only what is missing is as wrong as one claiming everything is finished.
 3. **Do not say "mainnet has not launched" or "the shard-out is unfinished".** That was true until October 2026 and is no longer.
 4. **Do not say the bridge works.** It is not open.
@@ -149,4 +151,4 @@ The Network Health Snapshot in the knowledge base carries the latest figures; on
 
 ---
 
-*Last updated: 2026-11-05*
+*Last updated: 2026-12-10*

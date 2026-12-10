@@ -7,9 +7,10 @@
  * Usage: tsx scripts/stats-snapshot.ts
  */
 
-import { writeFileSync } from 'fs';
 import { resolve } from 'path';
 import { computeStats, type NetworkSnapshot } from '../src/lib/networkStats';
+import { networkObservation, STATUS_DIRECTORY } from '../src/lib/status/observations';
+import { saveObservation, writeAtomicFile } from './status-observation-file';
 
 const OUT_PATH = resolve(__dirname, '../docs/custom/auto/Network-Health-Snapshot.md');
 
@@ -27,7 +28,8 @@ function pct(n: number, total: number): string {
 
 function buildMarkdown(snap: NetworkSnapshot): string {
   const { totalShards: total } = snap;
-  const dateHuman = new Date().toLocaleDateString('en-US', {
+  const dateHuman = new Date(snap.date).toLocaleDateString('en-US', {
+    timeZone: 'UTC',
     month: 'long',
     day: 'numeric',
     year: 'numeric',
@@ -70,9 +72,10 @@ topics:
 |---|---|---|
 | Healthy (6+ active provers) | ${snap.healthy.toLocaleString('en-US')} | ${pct(snap.healthy, total)} |
 | Warning (3–5 active provers) | ${snap.warning.toLocaleString('en-US')} | ${pct(snap.warning, total)} |
-| Halt Risk (<3 active provers) | ${snap.haltRisk.toLocaleString('en-US')} | ${pct(snap.haltRisk, total)} |
+| Halt Risk (1–2 active provers) | ${snap.haltRisk.toLocaleString('en-US')} | ${pct(snap.haltRisk, total)} |
+| Unassigned (0 active provers) | ${snap.unassigned.toLocaleString('en-US')} | ${pct(snap.unassigned, total)} |
 
-A shard is considered "healthy" when it has 6 or more active provers. Shards with fewer than 3 provers are at risk of halting. The network becomes fully activated when all shards move out of the "halt risk" category.
+A shard is considered "healthy" when it has 6 or more active provers. Explorer counts unassigned shards separately from shards with active provers that are at risk of halting.
 
 ## Ring Distribution
 
@@ -103,9 +106,16 @@ This snapshot is updated daily from the Quilibrium Explorer API.
 
 async function main() {
   console.log('Fetching network stats from Explorer API...');
+  const startedAt = new Date();
   const snap = await computeStats();
+  const observation = networkObservation.parse({ ...snap, observedAt: startedAt.toISOString() });
+  const saved = await saveObservation(STATUS_DIRECTORY + '/network.json', observation, value => {
+    const parsed = networkObservation.safeParse(value);
+    return parsed.success ? parsed.data : undefined;
+  });
+  if (saved.observedAt !== observation.observedAt) return;
   const md = buildMarkdown(snap);
-  writeFileSync(OUT_PATH, md, 'utf-8');
+  await writeAtomicFile(OUT_PATH, md);
   console.log(`Wrote snapshot to ${OUT_PATH}`);
   console.log(`  Shards: ${snap.totalShards} | Peers: ${snap.peers} | Workers: ${snap.totalWorkers}`);
   console.log(`  Healthy: ${snap.healthy} | Warning: ${snap.warning} | Halt Risk: ${snap.haltRisk}`);

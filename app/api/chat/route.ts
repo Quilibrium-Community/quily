@@ -8,6 +8,7 @@ import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 import { createChutes } from '@chutes-ai/ai-sdk-provider';
 import { prepareQuery } from '@/src/lib/rag/service';
 import { computeStats, formatWebStats } from '@/src/lib/networkStats';
+import { resolveVerifiedStatus } from '@/src/lib/status/resolve';
 import { ragTools } from '@/src/lib/rag/tools';
 import { createGitHubIssue } from '@/bot/src/utils/githubIssues';
 import type { RetrievedChunk, SourceReference } from '@/src/lib/rag/types';
@@ -192,18 +193,6 @@ My knowledge comes from the following official sources:
 function getCommandResponse(message: string): string | null {
   const trimmed = message.trim().toLowerCase();
   return COMMAND_RESPONSES[trimmed] || null;
-}
-
-/** Exact command patterns that trigger live network stats (bypass RAG).
- *  Must be the entire message — no partial matches in longer sentences.
- */
-const STATS_PATTERNS = [
-  /^\s*(?:network\s+)?stats?\s*$/i,
-  /^\s*\/stats?\s*$/i,
-];
-
-function isStatsQuery(message: string): boolean {
-  return STATS_PATTERNS.some((p) => p.test(message));
 }
 
 /**
@@ -642,9 +631,6 @@ async function handleChat(
     // Check if this is a command (use raw query for exact command matching)
     const commandResponse = getCommandResponse(rawUserQuery);
 
-    // Check if this is a direct stats query (keyword shortcut)
-    const statsRequested = isStatsQuery(rawUserQuery);
-
     // Normalize query for RAG retrieval (handles "Q" → "Quilibrium", misspellings, etc.)
     const userQuery = normalizeQuery(rawUserQuery);
 
@@ -653,28 +639,36 @@ async function handleChat(
     const tStart = Date.now();
     const phases: Record<string, number> = {};
 
-    // Stats shortcut: fetch live stats and stream them back, skip RAG entirely
-    if (statsRequested) {
+    const previousMessages = messages.slice(0, messages.lastIndexOf(lastUserMessage)).reverse();
+    const previousUserMessage = previousMessages.find((message: Record<string, unknown>) => getMessageRole(message) === 'user');
+    const previousAssistant = previousMessages.find((message: Record<string, unknown>) => getMessageRole(message) === 'assistant');
+    const correctionTurn = previousAssistant && botAskedForCorrection(getMessageContent(previousAssistant));
+    const statsCommand = /^(?:(?:network\s+)?stats?|\/stats?)$/i.test(rawUserQuery.trim());
+    const liveStats = statsCommand ? await computeStats().then(formatWebStats, error => {
+      console.error('Stats fetch error:', error);
+      return undefined;
+    }) : undefined;
+    const verified = liveStats ? { text: liveStats, sources: [] } : (commandResponse || correctionTurn) ? undefined : await resolveVerifiedStatus(
+      rawUserQuery,
+      previousUserMessage ? getMessageContent(previousUserMessage) : undefined,
+      request.signal,
+    );
+    if (verified) {
+      const text = statsCommand && !liveStats ? "A live Explorer check failed.\n\n" + verified.text : verified.text;
       const stream = createUIMessageStream({
-        execute: async ({ writer }) => {
-          const textId = 'stats-response';
+        execute: ({ writer }) => {
+          const textId = 'verified-status-response';
           writer.write({ type: 'text-start', id: textId });
-          try {
-            const snapshot = await computeStats();
-            const formatted = formatWebStats(snapshot);
-            writer.write({ type: 'text-delta', id: textId, delta: formatted });
-          } catch (error) {
-            console.error('Stats fetch error:', error);
+          writer.write({ type: 'text-delta', id: textId, delta: text });
+          writer.write({ type: 'text-end', id: textId });
+          for (const source of verified.sources) {
             writer.write({
-              type: 'text-delta',
-              id: textId,
-              delta: "I couldn't fetch network stats right now. The explorer API may be temporarily unavailable. Try again in a moment.",
+              type: 'source-url', sourceId: `source-${source.index}-verified`,
+              url: source.url ?? '', title: [source.title, source.doc_type, source.published_date].join('|'),
             });
           }
-          writer.write({ type: 'text-end', id: textId });
         },
       });
-
       return createUIMessageStreamResponse({ stream });
     }
 

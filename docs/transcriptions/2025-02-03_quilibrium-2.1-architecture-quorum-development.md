@@ -39,7 +39,7 @@ The near-term roadmap for Quilibrium as of this livestream included several key 
 
 ### Current State and Problems Being Solved (as of February 2025)
 
-The 2.1 architecture is a large lift from where we are today. The way the network currently works is essentially one singular data shard which is much larger than a data shard will be on 2.1. It's the entire token application and all its contents consolidated into a single network shard.
+In February 2025, the legacy network kept the whole token application in one data shard. The 2.1 architecture introduced smaller shards, and the QUIL token shard-out was completed in October 2026. See [Mainnet Status](../custom/Mainnet-Status-What-Is-Live.md).
 
 This is essentially the same approach other networks use - for example, Ethereum doesn't have sharding; everything lives within Ethereum mainnet. There are L2s that are somewhat of a workaround, but the core network remains unsharded.
 

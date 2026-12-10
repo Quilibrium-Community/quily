@@ -41,9 +41,9 @@ The net result of getting this Apple developer account is that we're going to be
 
 We now have a marketer on the team. I believe you've seen some of their handiwork in recent posts that the Quilibrium Inc account has been making. They're getting a lot more engaged on Twitter and I think it's going to be interesting to see how that develops over time. Very excited to have them on board - they're very good at what they do and I think that they're already starting to make a pretty good impact.
 
-## 2.1 Status Report
+## 2.1 testnet progress in March 2025
 
-If you're in the testnet chats you've probably already seen all of this information, but we are at the point now where hypersync - which has been this long story that we've been trying to get through to get to the final two tests of the Milestone 5 part of testnet's 2.1 release - we've finally gotten to the point where three nodes have fully reached 100% of the total data synchronized across peers and built up in the local hypergraphs.
+By March 10, 2025, three testnet nodes had fully synchronized their local hypergraphs through hypersync. This work was part of Milestone 5 before Quilibrium 2.1 shipped to mainnet on April 14, 2025.
 
 What's very interesting now is that when we run rebuilds, those rebuilds run very quickly. I've actually tested this locally and it's processed. The speed of the hypergraph has gotten to the point where it's approximately 725,000 events per second, which is just staggering.
 
@@ -53,7 +53,7 @@ It's been a real pain. I know that it's been really frustrating if you haven't b
 
 This will obviously be used for Quorum. Our current sync algorithm is not very great, and so we'll be adopting hypersync proper into Quorum in order to speed that up as well.
 
-Once this has been verified that the actual finalized state is where it's supposed to be, we'll be moving on to the QCL testing and then removing the testnet beacon from the network. If those two things are wrapped up, then 2.1 will be ready for mainnet.
+At the time, the remaining pre-release work was to verify the finalized state, test QCL and remove the testnet beacon.
 
 ## Historical Parallels: Lessons for Crypto
 

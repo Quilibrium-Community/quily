@@ -32,21 +32,25 @@ function configureEnvironment(apiKey: string, model: string) {
 
 // These are the production entry points. Import after configuring Supabase's
 // singleton so all retrieval traffic can be kept on the fixture transport.
-async function runWeb(fixture: EvidenceFixture, model: string) {
+async function runWeb(fixture: EvidenceFixture, model: string, previousQuestion?: string) {
   const { POST } = await import('../../../app/api/chat/route');
+  const messages = previousQuestion
+    ? [{ role: 'user', content: previousQuestion }, { role: 'assistant', content: 'Here is how the design works.' }]
+    : [];
+  messages.push({ role: 'user', content: fixture.query });
   const response = await POST(new Request('http://localhost/api/chat', {
     method: 'POST',
     headers: { 'content-type': 'application/json', cookie: 'turnstile_verified=true' },
-    body: JSON.stringify({ model, messages: [{ role: 'user', content: fixture.query }] }),
+    body: JSON.stringify({ model, messages }),
     signal: AbortSignal.timeout(60_000),
   }));
   assert.equal(response.status, 200, 'Web route failed');
   return parseStreamResponse(response);
 }
 
-async function runDiscord(fixture: EvidenceFixture) {
+async function runDiscord(fixture: EvidenceFixture, previousQuestion?: string) {
   const { registerMentionHandler } = await import('../../../bot/src/handlers/mention');
-  const { getHistory } = await import('../../../bot/src/utils/memory');
+  const { addExchange, getHistory } = await import('../../../bot/src/utils/memory');
   let receive: ((message: unknown) => Promise<void>) | undefined;
   const user = { id: '123' };
   const client = {
@@ -61,6 +65,7 @@ async function runDiscord(fixture: EvidenceFixture) {
   const messages: string[] = [];
   const send = async (message: string) => { messages.push(message); };
   const authorId = randomUUID();
+  if (previousQuestion) addExchange(authorId, 'fixture-channel', previousQuestion, 'Here is how the design works.');
   await receive({
     author: { id: authorId, username: 'fixture-user', bot: false },
     channelId: 'fixture-channel',
@@ -119,7 +124,7 @@ async function readServedModel(response: Response, streaming: boolean): Promise<
 export async function runFixture(
   fixture: EvidenceFixture,
   model: string,
-  mode: { answer: string } | { apiKey: string },
+  mode: { answer: string; statusFetch?: (url: URL) => Response | undefined; deterministic?: boolean; previousQuestion?: string } | { apiKey: string },
 ) {
   configureEnvironment('apiKey' in mode ? mode.apiKey : 'fixture-key', model);
   const originalFetch = globalThis.fetch;
@@ -135,8 +140,15 @@ export async function runFixture(
   globalThis.fetch = async (input, init) => {
     const request = new Request(input, init);
     const url = new URL(request.url);
+    if ('statusFetch' in mode) {
+      const status = mode.statusFetch?.(url);
+      if (status) return status;
+    }
     if (request.url === `${fixtureOrigin}/rest/v1/rpc/match_document_chunks_chutes`) {
       return Response.json(fixture.documents);
+    }
+    if (url.origin === fixtureOrigin && url.pathname === '/rest/v1/document_chunks_chutes') {
+      return Response.json([]);
     }
     if (request.url === 'https://openrouter.ai/api/v1/embeddings') {
       const { model: embeddingModel } = await request.clone().json();
@@ -173,14 +185,19 @@ export async function runFixture(
   };
 
   try {
-    const web = await runWeb(fixture, model);
-    const discord = await runDiscord(fixture);
+    const previousQuestion = 'previousQuestion' in mode ? mode.previousQuestion : undefined;
+    const web = await runWeb(fixture, model, previousQuestion);
+    const discord = await runDiscord(fixture, previousQuestion);
     assert.deepEqual(violations, []);
     const webGenerations = await Promise.all(generations.web);
     const discordGenerations = await Promise.all(generations.discord);
     for (const attempts of [webGenerations, discordGenerations]) {
-      assert.ok(attempts.length, 'No candidate generation ran');
-      assert.ok(attempts.at(-1)?.servedModel, 'Provider did not identify the serving model');
+      if ('deterministic' in mode && mode.deterministic) {
+        assert.equal(attempts.length, 0, 'Verified status reached the free-form model');
+      } else {
+        assert.ok(attempts.length, 'No candidate generation ran');
+        assert.ok(attempts.at(-1)?.servedModel, 'Provider did not identify the serving model');
+      }
     }
     return { web, discord, webGenerations, discordGenerations };
   } finally {

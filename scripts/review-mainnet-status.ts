@@ -9,8 +9,8 @@
  * every run (the network snapshot changes daily), so a merged change reaches
  * Quily within about a day.
  *
- * Every proposed edit is checked in code before it is applied (see validateEdits),
- * so a model that invents or garbles text cannot reach the PR.
+ * The validator checks edit structure and quote provenance. A maintainer still
+ * checks that the quoted evidence supports each proposed change.
  *
  *   yarn review-mainnet-status            # preview: print proposed edits, change nothing
  *   yarn review-mainnet-status --publish  # write the doc, push a branch, open a PR
@@ -53,6 +53,8 @@ export interface Edit {
 const normalize = (s: string) => s.replace(/\s+/g, ' ').trim();
 const MONTHS = 'January|February|March|April|May|June|July|August|September|October|November|December';
 const DATE_RE = new RegExp(`\\b(?:20\\d\\d-\\d\\d-\\d\\d|(?:${MONTHS}) \\d{1,2}, 20\\d\\d)\\b`, 'g');
+
+const VERSION_RE = /\bv?\d+(?:\.\d+){2,}\b/i;
 
 export function collectAnnouncements(discordRoot: string, since: string, until: string): Announcement[] {
   const out: Announcement[] = [];
@@ -112,6 +114,11 @@ export function validateEdits(doc: string, edits: unknown[], announcements: Anno
       // A blank or one-word quote is found in any text; require a real sentence fragment.
       if (quote.length < 25 || quote.split(' ').length < 4) return 'evidence_quote too short to prove anything';
       if (!source.includes(quote)) return 'evidence_quote not found verbatim in evidence_file';
+
+      // Publication is checked directly by sync-node-release. A Discord
+      // message can mention a newer build without establishing its release.
+      if (VERSION_RE.test(edit.old_text) || VERSION_RE.test(edit.new_text))
+        return 'version changes require a published release source';
 
       // Counted, not compared as a set: a new row may rightly repeat the date of the row before it.
       const dateCount = (t: string) => (t.match(DATE_RE) ?? []).length;
@@ -175,7 +182,7 @@ Find statements in the document that these announcements make outdated or wrong:
 
 Rules:
 - Only propose an edit when an announcement clearly states the change. Never add roadmap items, plans or expected dates; only report status changes that already happened.
-- Distinguish official releases from experimental, dev, test or community builds, and say which one it is. A dev build is not a release.
+- Leave version numbers and upgrade recommendations to the official release feed. No announcement alone changes which node version is officially published.
 - Do not add network statistics (provers, shards, peers, frame times); another document covers them.
 - Do not touch the frontmatter. Do not add links or HTML.
 - old_text must be copied exactly from the document, character for character, and be long enough to be unique. Keep each edit small: one sentence or one table row.

@@ -176,16 +176,17 @@ For comprehensive information about [topic], see the [official documentation](..
 
 ## Phase 4: Copy to Docs and Ingest
 
-After cleaning and deduping:
+After cleaning and deduping, copy only the new transcript files to `docs/transcriptions/`. That directory contains maintained copies used by Quily. When reprocessing an existing recording, merge the changes into its curated copy so that you preserve earlier edits to superseded claims.
 
 ```bash
-cp .claude/skills/sync-transcripts/transcripts/cleaned/*.md docs/transcriptions/
 yarn ingest run
 ```
 
 **About the `--clean` flag:** The ingest pipeline is incremental - it only re-ingests files that have changed (based on content hash). The `--clean` flag removes orphaned chunks from files that were *deleted* from docs/. Use it when you've removed transcripts, not needed for adding new ones.
 
 The `youtube_url` field in frontmatter enables clickable YouTube links in bot citations.
+
+Keep the recording date in frontmatter. Before ingesting, rewrite roadmap and availability claims so they carry their historical date in the same paragraph. See [update-news](../update-news/SKILL.md).
 
 ---
 
@@ -220,4 +221,4 @@ High-level categories:
 
 ---
 
-*Last updated: 2026-01-29*
+*Last updated: 2026-12-10*

@@ -27,7 +27,7 @@ Today is a State of the Union for the protocol, covering the larger objectives b
 
 The two big obstacles, both as a company and as a development team, have been: one, the Quorum Mobile beta hasn't received an update in a while because the latest update is going through Apple's App Store approval. That process is very nitpicky, and they will reject your update based on one small thing. There have been a few cycles of those small rejections, and the hope is to be on the other side of it and see the update appear in App Stores as soon as possible.
 
-The other obstacle, related to the protocol, is completing the shard-out process that unlocks all of the primitives of the network and releasing applications directly on the network instead of on an alt-fee basis. Discord also announced rolling out age verification, which has been relevant to the Quorum Mobile timeline.
+In March 2026 the team was still working on the QUIL token shard-out, which completed in October 2026. Discord had also announced age verification, which was relevant to the Quorum Mobile timeline.
 
 ## Development Updates: Node Releases
 
@@ -41,7 +41,7 @@ Alongside the App Store process, there has been the fork in the Farcaster commun
 
 ## Version 2.1.0.18 Release
 
-Since the last call, 2.1.0.18 was on the precipice of a release and has since been released. It had a lot of useful features, and some were really important to rolling out other services. The first is the alt-fee-basis app shards. That's how services can be launched while the shard-out process for the QUIL token itself is still being resolved.
+Version 2.1.0.18 introduced alt-fee-basis app shards, which let managed services launch before the QUIL token shard-out was completed in October 2026.
 
 There were also bug improvements to the proxy pub-sub support. If a node is in a specific configuration where all the workers can't listen on individual ports, for example behind a residential ISP that provides maybe one to four port forwards on a router, there's a proxy layer that can run on the master process. It dispatches all the messages to the worker processes through that proxy instead of having independent listeners.
 
@@ -219,17 +219,9 @@ When QNS resolves to Q Storage content and the content is in a public bucket, Qu
 
 ## Q&A: Mainnet Status and Shard-Out
 
-> **Historical context (March 2026):** This describes the mainnet and shard-out status as of March 30, 2026. The token shard coverage halt was still active at this time. For current mainnet status, check recent Discord announcements.
+In March 2026, mainnet was operating while the QUIL token shards were under a coverage halt. Alt-fee-basis app shards let Q services operate during the halt. The QUIL token shard-out finished in October 2026, and the network resumed issuing prover rewards and processing QUIL transfers. See [Mainnet Status](../custom/Mainnet-Status-What-Is-Live.md).
 
-> **Status update (November 2026):** The coverage halt and token-shard lock described in this section were resolved in autumn 2026. Mainnet is now live with the QUIL token shards running, mining rewards being issued and QUIL transfers working. Still to come are the bridge re-opening, token applications and apps from other developers. See the Mainnet Status document.
-
-> **Shard coverage thresholds:** The network has three shard coverage levels. **Halt risk** = fewer than 3 active provers (network halts, token shards locked). **Needs coverage** = 3–5 active provers (network continues, transactions can proceed). **Healthy** = 6+ active provers (ideal, maximum resilience). The network activates when all shards are out of halt risk (≥3 provers); it does NOT require all shards to be healthy.
-
-A question was asked about whether the mainnet could still go down after the shard-out phase is complete.
-
-Technically, mainnet is running right now. The rules applying for coverage halts are the same rules that get enforced later on. The token shards are what's blocking everything else because everything else relies on fee-based transactions. However, alt-fee-based transactions are completely valid right now, and that's why Q services can already be launched.
-
-The difference is that when the coverage halt is resolved, if one of the shards counted for coverage loses its coverage, there is a period of time where the network will not halt immediately but will warn, so that people can add coverage to those shards.
+The March 2026 discussion described three levels of shard coverage: halt risk (fewer than three active provers), needs coverage (three to five), and healthy (six or more). The stream also described a warning period after activation for shards that lose coverage, giving provers time to join.
 
 ## Vision and Mission
 

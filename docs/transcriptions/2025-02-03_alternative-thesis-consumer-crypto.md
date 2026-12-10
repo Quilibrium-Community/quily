@@ -208,12 +208,8 @@ This is ultimately the design philosophy that I have put into place in building 
 
 ## Quilibrium Performance Metrics (as of February 2025)
 
-> **Note (updated May 2026):** This February 2025 discussion describes the network as being "on the precipice of fully launching." Quilibrium 2.1 was released to mainnet on April 14, 2025. As of May 2026, the network is live on mainnet (QNS, QStorage function) but **tokens, transactions, mining rewards, and full token utility are NOT yet functional** — these require the shard-out transition to complete. Permissionless app deployment also requires sharding.
-
-Bringing this into the real-world scope: Where have our real-world tests that we've been conducting for the network in the past year brought us? On the precipice of actually finally fully launching, we've achieved:
-
 ### Single Slot Finality BFT
-Over **26,000 nodes** at the time of this talk *(February 2025 — node count changes continuously; see the network explorer for the current figure)*, drilled all the way down into a single shard.
+In the February 2025 tests discussed in this talk, over **26,000 nodes** shared a single shard. See [Mainnet Status](../custom/Mainnet-Status-What-Is-Live.md) for the later rollout and the [network explorer](https://dashboard.quilibrium.com/) for current shard figures.
 
 ### Compute Speed
 Using FERET, which is an oblivious transfer primitive for garbled circuits, as our OT construction, we can obtain a maximum of **54 million OTs** (oblivious transfers, kind of like instructions, binary operations), yielding a clock speed of approximately **54 megahertz**.

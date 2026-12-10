@@ -2,7 +2,7 @@
 import type { DiscordMessage } from './types.js';
 
 /** Cassie's Discord user ID — lead dev, messages bypass noise filters */
-const CASSIE_USER_ID = '597996105300705301';
+export const CASSIE_USER_ID = '597996105300705301';
 
 /** Minimum message length to keep (excludes Cassie) */
 const MIN_MESSAGE_LENGTH = 15;

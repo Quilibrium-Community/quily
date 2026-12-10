@@ -18,6 +18,6 @@ export function hasCitations(text: string): boolean {
 }
 /** Read the citation number from a streamed or persisted source ID. */
 export function getSourceCitationIndex(sourceId: string): number {
-  return Number(sourceId.match(/^source-(\d+)-\d+$/)?.[1] ?? NaN);
+  return Number(sourceId.match(/^source-(\d+)-(?:\d+|verified)$/)?.[1] ?? NaN);
 }
 

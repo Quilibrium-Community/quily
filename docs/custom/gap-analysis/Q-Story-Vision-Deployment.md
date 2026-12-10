@@ -1,7 +1,7 @@
 ---
 title: "Quilibrium Story, Vision & Application Deployment Guide"
 source: official_docs_synthesis
-date: 2026-03-19
+date: 2026-12-10
 type: technical_reference
 topics:
   - Q story
@@ -47,9 +47,7 @@ Quilibrium's development has followed a deliberate progression from concept to m
 
 **Ethereum Bridge (May 2024):** First version of the bridge allowing early node runners to claim tokens as wrapped $QUIL ($wQUIL).
 
-**Midnight / Mainnet — Q4 2025:** First stage of mainnet deployed on a single shard with automatic reward minting. Users can permissionlessly split, consolidate, query, and transfer tokens. Quorum Messenger desktop app launched as the first live application on Quilibrium.
-
-**Midnight / Mainnet — Q1 2026 (in progress):** Final phase of Dusk entering full stealth mode. Transactions are fully encrypted between users. The network is transitioning to multi-shard operation (underway but not yet complete as of March 2026). Some services like QStorage and Quorum Messenger are already live, but permissionless app deployment requires sharding to finish. Launch of Quilibrium Names Service (QNS). Quorum Messenger mobile apps deployed in testing phase. First Q APIs deployed and launched via QConsole: QStorage (S3-compatible decentralized storage), QKMS (key management), QQ (SQS-compatible queues), and QPing (SNS-compatible notifications with webhook and QQ integration).
+**Midnight / Mainnet:** The [published roadmap](https://docs.quilibrium.com/docs/discover/q-story/) listed multi-shard operation and permissionless application deployment together under Q1 2026. The QUIL token shard-out was completed in October 2026. Mainnet is operating across shards, with native QUIL transfers and prover rewards. Permissionless deployment for outside developers is a separate rollout step. The [Mainnet Status](../Mainnet-Status-What-Is-Live.md) reference tracks its availability.
 
 ## Future Roadmap: Equinox and Event Horizon
 
@@ -82,6 +80,8 @@ Quilibrium's design rearranges existing cryptographic components for maximum eff
 The result is: storage as cheap as S3 or R2, signal-level privacy at every step, wallet-free authentication via Face ID and Touch ID, extreme censorship resistance with no single point of failure, and truly serverless applications. As Cassandra summarized: "Bitcoin inverted finance. The future of crypto inverts the computer."
 
 ## How to Deploy Applications to Quilibrium
+
+This walkthrough describes the protocol's deployment workflow. Check [Mainnet Status](../Mainnet-Status-What-Is-Live.md) for availability of permissionless third-party deployment before attempting it.
 
 ### Step 1: Define Your Data Schema with RDF
 
@@ -145,7 +145,7 @@ Before deploying, test circuit evaluation locally using Bedlam. Note that local 
 
 ### Step 4: Deploy to the Network
 
-Deploy using the qclient CLI tool, which handles everything in one step — publishing the RDF schema, compiling the QCL code, and paying the deployment fee:
+The protocol's deployment command is shown below for reference. Public third-party deployment was still pending in the December 2026 [Mainnet Status](../Mainnet-Status-What-Is-Live.md) update. Where deployment is enabled, the qclient CLI publishes the schema, compiles the QCL code and pays the fee.
 
 ```
 qclient deploy application.qcl
@@ -184,7 +184,7 @@ The complete development workflow for building on Quilibrium follows this sequen
 3. **Implement application logic** — Write your QCL `main` function with appropriate 2PC or MPC signatures
 4. **Test locally** — Use Bedlam to evaluate circuits without network deployment
 5. **Estimate costs** — Run `qclient deploy --dry-run` to check deployment fees
-6. **Deploy** — Run `qclient deploy` to publish schema, compile circuits, and deploy in one step
+6. **Deploy when available** — Check [Mainnet Status](../Mainnet-Status-What-Is-Live.md) for third-party deployment availability. The protocol provides `qclient deploy` to publish the schema, compile circuits and deploy.
 7. **Integrate** — Users interact with your application via packed messages, rendezvous requests, or continuous connections
 
 ## FAQ
@@ -207,8 +207,8 @@ A global entropy gathering event in 2023 that ensured the security of the networ
 **What is Quorum Messenger?**
 The first application deployed on Quilibrium. Originally conceived as "Howler" (a private Discord alternative), it evolved into Quorum Messenger. The desktop app launched on mainnet in Q4 2025. Mobile apps entered testing in Q1 2026.
 
-**What are the current performance metrics?**
-Single slot finality BFT with over 26,000 nodes *(as of early 2025 — node count changes continuously; see the network explorer for the current figure)*, approximately 54 MHz compute speed per shard via FERET oblivious transfer circuits, 19 kilobytes for global consensus, and storage addressing capacity exceeding the number of atoms in the universe.
+**What performance figures were discussed in February 2025?**
+The early design talk cited over 26,000 nodes in the tests it described, about 54 MHz per shard via FERET oblivious transfers and 19 kilobytes for global consensus. See the [network explorer](https://dashboard.quilibrium.com/) for current network figures.
 
 **What APIs are available on Quilibrium?**
 As of Q1 2026, the following Q APIs are available via QConsole:
@@ -221,4 +221,4 @@ As of Q1 2026, the following Q APIs are available via QConsole:
 **What is QNS?**
 QNS (Quilibrium Names Service) is a naming system launched in Q1 2026 that provides human-readable names on the Quilibrium network, similar to how DNS maps domain names to IP addresses.
 
-*Last updated: 2026-03-19*
+*Last updated: 2026-12-10*

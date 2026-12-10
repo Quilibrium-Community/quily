@@ -2,22 +2,20 @@
 // Shared service: fetches Quilibrium network stats from the explorer API.
 // Used by both Discord bot and web chat.
 
+import { z } from 'zod';
+
 const EXPLORER_API = 'https://explorer-api.quilibrium.com';
 
 // ── Types ──────────────────────────────────────────────────────────────
 
-interface ShardData {
-  filter: string;
-  counts: { active?: number; joining?: number; leaving?: number; rejected?: number };
-  size_bytes: string;
-  active_workers: number;
-}
-
-interface PeerData {
-  peer_id: string;
-  cores: number;
-  [key: string]: unknown;
-}
+const count = z.number().int().nonnegative().safe();
+const shardData = z.array(z.object({
+  filter: z.string().min(1),
+  counts: z.object({ active: count, joining: count.optional(), leaving: count.optional(), rejected: count.optional() }),
+  size_bytes: z.string().regex(/^\d+$/).transform(Number).pipe(count),
+  active_workers: count,
+})).min(1);
+const peerData = z.array(z.object({ peer_id: z.string().min(1) }));
 
 export interface NetworkSnapshot {
   date: string; // YYYY-MM-DD
@@ -38,18 +36,18 @@ export interface NetworkSnapshot {
 
 // ── API Fetching ───────────────────────────────────────────────────────
 
-async function fetchJSON<T>(url: string): Promise<T> {
+async function fetchJSON(url: string): Promise<unknown> {
   const res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
   if (!res.ok) throw new Error(`${url} returned ${res.status}`);
-  return res.json() as Promise<T>;
+  return res.json();
 }
 
-async function fetchShards(): Promise<ShardData[]> {
-  return fetchJSON<ShardData[]>(`${EXPLORER_API}/provers/shards`);
+async function fetchShards() {
+  return shardData.parse(await fetchJSON(`${EXPLORER_API}/provers/shards`));
 }
 
-async function fetchPeers(): Promise<PeerData[]> {
-  return fetchJSON<PeerData[]>(`${EXPLORER_API}/peers`);
+async function fetchPeers() {
+  return peerData.parse(await fetchJSON(`${EXPLORER_API}/peers`));
 }
 
 // ── Stats Computation ──────────────────────────────────────────────────
@@ -71,22 +69,20 @@ export async function computeStats(): Promise<NetworkSnapshot> {
   let unassigned = 0;
 
   for (const s of shards) {
-    const size = parseInt(s.size_bytes || '0', 10);
-    const active = s.active_workers || 0;
-    const counts = s.counts || {};
+    const counts = s.counts;
 
-    worldBytes += size;
-    totalWorkers += active;
+    worldBytes += s.size_bytes;
+    totalWorkers += s.active_workers;
 
     // Shard health (matching dashboard thresholds)
     // Unassigned shards (0 provers) are tracked separately in `unassigned` below — not folded into haltRisk.
-    const activeProvers = counts.active || 0;
+    const activeProvers = counts.active;
     if (activeProvers >= 6) healthy++;
     else if (activeProvers >= 3) warning++;
     else if (activeProvers >= 1) haltRisk++;
 
     // Worker activity
-    workersActive += counts.active || 0;
+    workersActive += activeProvers;
     workersJoining += counts.joining || 0;
     workersLeaving += counts.leaving || 0;
     workersRejected += counts.rejected || 0;

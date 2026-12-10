@@ -9,8 +9,13 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: quily-docs-sync
+  cancel-in-progress: false
+
 jobs:
   sync-and-ingest:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -42,6 +47,7 @@ jobs:
         # discord-api.ts retries on 429/5xx, but a sustained outage should not
         # take down the docs sync — this enrichment can wait for tomorrow's run.
         continue-on-error: true
+        timeout-minutes: 3
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           DISCORD_CHANNEL_IDS: ${{ secrets.DISCORD_CHANNEL_IDS }}
@@ -52,9 +58,32 @@ jobs:
             echo "Discord secrets not configured, skipping"
           fi
 
+      - name: Generate network health snapshot
+        # Non-fatal: the Explorer API (explorer-api.quilibrium.com) is occasionally
+        # slow/down and times out (30s). When that happens we keep yesterday's
+        # snapshot and let the rest of the docs/Discord sync proceed, rather than
+        # failing the whole daily job on a flaky third-party API.
+        continue-on-error: true
+        run: yarn stats:snapshot
+
+      - name: Refresh the officially published node version
+        # A failed check leaves the previous observation and its date intact.
+        continue-on-error: true
+        run: yarn tsx scripts/sync-node-release.ts
+
+      - name: Publish verified observations before embedding
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -- docs/status/
+          if ! git diff --staged --quiet; then
+            git commit -m "docs: refresh verified Quilibrium status"
+            git pull --rebase --autostash origin main
+            git push
+          fi
+
       - name: Generate general channel recap
-        # Non-fatal: same rationale as the Discord announcements step above —
-        # a Discord 429/outage should not fail the whole daily docs sync.
+        # A Discord outage should leave published observations available.
         continue-on-error: true
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
@@ -66,14 +95,6 @@ jobs:
           else
             echo "Recap secrets not configured, skipping"
           fi
-
-      - name: Generate network health snapshot
-        # Non-fatal: the Explorer API (explorer-api.quilibrium.com) is occasionally
-        # slow/down and times out (30s). When that happens we keep yesterday's
-        # snapshot and let the rest of the docs/Discord sync proceed, rather than
-        # failing the whole daily job on a flaky third-party API.
-        continue-on-error: true
-        run: yarn stats:snapshot
 
       - name: Sync monorepo release notes
         env:
@@ -118,7 +139,7 @@ jobs:
           fi
 
           # Check for monorepo release notes changes
-          if [ -n "$(git status --porcelain docs/custom/auto/Monorepo-Release-Notes.md 2>/dev/null)" ]; then
+          if [ -n "$(git status --porcelain docs/custom/auto/Monorepo-Release-Notes.md docs/custom/auto/Official-Node-Release.md 2>/dev/null)" ]; then
             MONOREPO_CHANGED="true"
           else
             MONOREPO_CHANGED="false"
@@ -146,7 +167,7 @@ jobs:
         run: yarn sync-docs sync
 
       - name: Run RAG ingestion
-        if: steps.check.outputs.has_changes == 'true'
+        if: steps.check.outputs.has_changes == 'true' || github.event_name == 'workflow_dispatch'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
@@ -162,6 +183,7 @@ jobs:
           git add docs/discord/ || true
           git add docs/custom/auto/Network-Health-Snapshot.md || true
           git add docs/custom/auto/Monorepo-Release-Notes.md || true
+          git add docs/custom/auto/Official-Node-Release.md || true
           git add -A docs/custom/auto/ecosystem/ || true
           git diff --staged --quiet || git commit -m "docs: sync documentation and announcements (automated daily)"
           git pull --rebase origin main

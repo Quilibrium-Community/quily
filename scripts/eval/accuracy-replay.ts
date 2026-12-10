@@ -279,7 +279,8 @@ export function retrievalTransport(send: Fetch, db: string, trace: Trace): Fetch
 }
 
 export async function answer(send: Fetch, apiKey: string, policy: EvalRouting,
-  system: string, messages: Message[], maxOutputTokens: number, rawOutput = false, answerModel = model) {
+  system: string, messages: Message[], maxOutputTokens: number, rawOutput = false, answerModel = model,
+  issueToolAvailable = !rawOutput) {
   let wire: { model: string; provider: string; cost: number | null; id: string } | undefined;
   const client = createOpenRouter({
     apiKey,
@@ -319,7 +320,7 @@ export async function answer(send: Fetch, apiKey: string, policy: EvalRouting,
   const settings = { provider: policy, ...reasoningSettings(), usage: { include: true } };
   const result = await generateText({
     model: client(answerModel, settings as Parameters<typeof client>[1]),
-    system, messages, maxOutputTokens, tools: rawOutput ? undefined : ragTools,
+    system, messages, maxOutputTokens, tools: issueToolAvailable ? ragTools : undefined,
     maxRetries: 0, abortSignal: AbortSignal.timeout(45_000),
   });
   assert(wire, 'No confirmed serving model');

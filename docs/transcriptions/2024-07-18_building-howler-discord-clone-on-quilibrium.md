@@ -20,9 +20,7 @@ topics:
 
 ## Recap from Part 1
 
-> **Note (updated May 2026):** This July 2024 stream discusses the upcoming 2.0 mainnet launch. Quilibrium 2.1 was later released to mainnet on April 14, 2025. As of May 2026, the network is live on mainnet (QNS, QStorage function) but **tokens, transactions, mining rewards, and full token utility are NOT yet functional** — these require the shard-out transition to complete.
-
-In the last stream we covered a few things that are important. We first talked about the very beginnings of all of this - what happened seven years ago in the journey that led to Quilibrium as it is today. We are getting very very close to a really big moment in this protocol's history. On the 20th we will be launching mainnet with 2.0.
+The July 2024 stream introduced the original Quilibrium 2.0 launch and the history of the protocol.
 
 Last time we started off with the original proposal for all of this, which was all the way back into the days when I ran a streaming series called Code Wolf Pack. We walked through how do you design Discord from scratch - the basic functional requirements, non-functional requirements, how that works in the web 2 context, and then how we translate things over into working on Quilibrium.
 

@@ -159,15 +159,11 @@ As of 2026-11-21, the VDF (verifiable delay function) is only at the global leve
 
 ## Question: When Will the Bridge Open?
 
-> **Update (2026-12-01):** In the 2026-12-01 livestream, Cassandra Heart listed the bridge among the services that depend on the MegaRPC release, and the maintainers confirmed that the bridge depends on MegaRPC. This supersedes the statement in this section that the bridge is unrelated to MegaRPC; the bridge timing therefore depends on the MegaRPC release.
-
-Cassie said the Quilibrium team does not give ETAs anymore, having learned its lesson, so there is no date. In the context of the roadmap, the bridge is in parallel to the other items. The bridge opening is not related to the release of MegaRPC, Coppice, QNS, or any of the other roadmap items. It is something independent, and it is probably going to happen before 2.1.0.26. Cassie said that as of 2026-11-21, she expected 2.1.0.26 to take a little longer than the bridge. Network stability was the primary concern for the bridge, and that stability has now been achieved.
+The November 21, 2026 stream gave no date for reopening the bridge. In the December 1, 2026 livestream, Cassandra Heart identified MegaRPC as a dependency for reopening. See the [Bridge status](../custom/gap-analysis/Bridge-QUIL-wQUIL-Cross-Chain.md).
 
 ## The Bidirectional Bridge: Any ERC-20, Dark Pools and Post-Quantum Safety
 
-> **Note (Review Required):** This roadmap information was accurate as of 2026-11-21. Verify current status in the official documentation.
-
-The new bidirectional bridge allows QUIL and wQUIL to be brought back and forth, but it is not limited to that ERC-20 token. It lets people bring in any other ERC-20 token, or ETH itself, onto Quilibrium. This is helpful for people building things like DEXs on Quilibrium. The network has native token applications, so anybody can launch a token, but a bidirectional bridge that uses a trustless proof to perform the bridging enables phenomena specific to DEXs and to tokens generally.
+The November 2026 stream described the planned bidirectional bridge for QUIL and wQUIL, with potential support for other ERC-20 tokens and ETH. Cassie discussed how a trustless bridge and native token applications could enable decentralized exchanges. See [Bridge status](../custom/gap-analysis/Bridge-QUIL-wQUIL-Cross-Chain.md) for availability.
 
 Because all tokens on Quilibrium are private, a type of DEX that does not really exist anywhere else becomes possible: a dark pool. In traditional finance, a dark pool is where two parties, a buyer and a seller, negotiate terms and exchange privately, and the trade does not land on the public exchange. A significant purchase of a stock would otherwise have large price swing ramifications on the public market; done privately in a dark pool, people can make larger movements without causing large price action. This is valuable, and crypto has not had a good solution for it, which is ironic given that everybody is trying to bring traditional finance into crypto. It is one of the largest sources of cash flow, and it does not exist yet in crypto.
 
@@ -177,7 +173,7 @@ Even if quantum computers take a long time, or turn out not to work, Cassie poin
 
 In such a nightmare scenario all of those chains would need emergency halts. Even for a substantially decentralized chain like Ethereum, where Cassie noted that by the stats about two thirds of the network is run by two parties, there are still thousands and thousands of nodes that would need to be stopped immediately, an update would then have to be rolled out. In addition, every externally owned account (EOA) on Ethereum has a corresponding public key and private key. If a user has ever moved funds, that is, signed anything with the key that corresponds to the address, then in a post-quantum or ECC-broken world a signature could be forged for it. Vitalik has talked about doing a zero-knowledge proof that a seed phrase produces the derived private key for an address. But not every EOA is produced from a seed phrase: plenty of people, including institutions with billions of dollars in crypto assets, generate raw private keys and not seed phrases, and so they would not be able to do this.
 
-A bidirectional bridge means there is a safe harbor, a Schelling point, where people can bring assets into a post-quantum state and not have to worry. The proof construction in the bridge is zero-knowledge and STARK-based, and does not rely on elliptic curve cryptography assumptions. According to Cassie, it is a much harder proof to break no matter what, and a much safer way to store assets. Cassie noted that people are not talking about this yet, because the bridge has not been released. Regarding the question of when: she would not say when, but the timing is somewhere between 2026-11-21 and the 2.1.0.26 release.
+Cassie outlined the November 2026 bridge design as a way to bring assets into a post-quantum environment. The planned bridge used zero-knowledge STARK proofs that did not rely on elliptic-curve assumptions.
 
 ## Roadmap: QNS
 

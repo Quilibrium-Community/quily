@@ -18,11 +18,9 @@ topics:
   - templates
 ---
 
-## Quilibrium 2.1 Release Timeline
+## Quilibrium 2.1 mainnet cutover
 
-We got through QCL and consensus sidecar testing over the past week and we are now in a good state to set a date for 2.1 to be available on mainnet. We are planning on doing the cut of the build roughly April 9th, and then that'll give some time for folks to get upgraded and reconfigure their nodes to handle the relative setting changes.
-
-Targeting a cutover date for mainnet at April 14th. That frame number has been announced - it's frame 244,000, roughly April 14th at 12:00 AM UTC.
+The April 2, 2025 stream announced the 2.1 mainnet cutover at frame 244,000 after QCL and consensus sidecar tests. Quilibrium 2.1 shipped to mainnet on April 14, 2025.
 
 ### Configuration Changes for 2.1
 

@@ -13,12 +13,13 @@ import { getOpenRouterChatRouting } from '../openrouter-routing';
 import { reasoningSettings } from '../openrouter-reasoning';
 import type { RetrievedChunk, RetrievalOptions, SourceReference } from './types';
 import type { RelevanceQuality } from './prompt';
+import { resolveVerifiedStatus } from '../status/resolve';
 
 export interface PrepareQueryOptions {
   query: string;
   conversationHistory: Array<{ role: 'user' | 'assistant'; content: string }>;
   priorityDocIds?: number[];
-  retrievalExperiment?: Pick<RetrievalOptions, 'catalogIntent' | 'supplementalQuery' | 'initialCount' | 'finalCount'>;
+  retrievalExperiment?: Pick<RetrievalOptions, 'catalogIntent' | 'supplementalQuery' | 'initialCount' | 'finalCount' | 'preferMaintainedStatus'>;
   llmProvider?: 'openrouter' | 'chutes';
   llmApiKey?: string;
   model?: string;
@@ -160,6 +161,15 @@ function getChuteUrl(slug: string): string {
 export async function processQuery(
   options: PrepareQueryOptions & { deadline?: number },
 ): Promise<ProcessQueryResult> {
+  const previousQuestion = options.conversationHistory.slice().reverse().find(message => message.role === 'user')?.content;
+  const verified = await resolveVerifiedStatus(options.query, previousQuestion, options.abortSignal);
+  if (verified) {
+    return {
+      ...verified, followUpQuestions: null, toolCalls: [],
+      ragQuality: verified.sources.length > 0 ? 'high' : 'none',
+      finishReason: 'stop', attempts: 0, model: 'verified-status',
+    };
+  }
   const t0 = Date.now();
   const prepared = await prepareQuery(options);
   console.log(`[processQuery] prepareQuery took ${Date.now() - t0}ms`);

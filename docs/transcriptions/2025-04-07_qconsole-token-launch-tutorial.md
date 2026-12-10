@@ -31,9 +31,9 @@ And last but not least, the game industry. In the 1980s, when the video game ind
 
 I draw these parallels because it's important to understand that during these types of turbulent times, these are the times that dynasties are made.
 
-## 2.1 Launch Update
+## 2.1 launch in April 2025
 
-2.1 is slated for the 14th, at frame 244,200 as the cutoff frame. It's looking like it's going to be more midday on the 14th now. It was originally slated for midnight but obviously the network's frame rate is not consistently at a stable rate, so it's hard to guesstimate when that cutoff's actually going to land, but right now it looks like it's going to be the 14th midday.
+The April 7, 2025 stream discussed the 2.1 cutover. Quilibrium 2.1 shipped to mainnet on April 14, 2025.
 
 ## Proof of Meaningful Work Emissions Clarification
 
@@ -73,7 +73,7 @@ However, the Q Storage APIs are 100% compatible with the S3 APIs minus some very
 
 The nature of how Q Console works is you manage things in terms of either the raw services that you're interacting with to just get straight to the point of whatever it is that you're trying to launch, or if you have a more comprehensive project where you need to assemble a couple of resources and may require resources from other projects, you would construct a project.
 
-What we're going to do with this test project is something that a lot of teams have wanted to know how to do: how do I launch a token on Quilibrium?
+The April 2025 demo used a test project to illustrate how to model a token application. See [Mainnet Status](../custom/Mainnet-Status-What-Is-Live.md) for third-party deployment availability.
 
 ## Schema Definition with RDF
 
@@ -309,24 +309,9 @@ For mutual transfer, there's no pending transaction that gets created. Instead, 
 
 And then return true because it was correct.
 
-## Next Steps: SDK and Deployment
+## Token application SDK and deployment preview
 
-This is not available in the preview today, but we also generate the boilerplate for interacting with those methods using the JavaScript SDK wrapper. That's what we're actually going to dive into in the next broadcast.
-
-What that's going to be useful for is basically closing the loop on this and creating a website where people can obtain the token from an airdrop or something. Once you've deployed this and added it to your project, that SDK wrapper is being added to the project as a pluggable resource.
-
-Like I was talking about in the previous session about Q Storage having pluggability as a supported thing, we have a template that lets you create a basic web page for importing that JS SDK wrapper and using it to create a token launchpad.
-
-We're also going to cover:
-- The actual deployment process
-- The generated SDK
-- Wiring that through with Q Storage
-- If you wanted to have a dedicated Mint authority for controlling the airdrop, wiring in QKMS and its SDK so that you can use MPC wallets to manage your airdrop distribution securely
-- Launching it as a website
-
-## Upcoming Schedule Note
-
-The space that we normally do on Wednesday/Thursday depending on time zones, we're going to not do that this week because we're going to be fully heads down on getting 2.1 prepared for release signing and any sort of final sanity checks around that to be ready for launch day.
+The April 2025 demo previewed JavaScript SDK boilerplate for interaction with a token application. The proposed example used a Q Storage website and QKMS for a mint authority. See [Mainnet Status](../custom/Mainnet-Status-What-Is-Live.md) for token application and third-party deployment availability.
 
 ---
 

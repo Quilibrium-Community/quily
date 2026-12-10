@@ -245,11 +245,7 @@ The current white paper is a cluster for anybody trying to read it. LaTeX is not
 
 ### Broader Bridge Support
 
-We're already importing ETH data - the bridge monitors the Ethereum blockchain for mint and burn events. Why not extrapolate and support certain ERC-20 style tokens, NFTs, and ETH itself? Make it easy and trustless to bridge over to Q.
-
-When you bridge something to Q, the entry point is public (because Ethereum is public). But where it goes on Q, what address takes possession - that's completely private.
-
-You can give privacy to every single ERC-20 on Ethereum through Q. Coins can come in and come out where you can't link sender to recipient. If you send 100 Shiba Inu over to Q and bridge back 100 Shiba Inu to the same address, that's clear. But to another address, it depends on how much has been bridged and time transpired.
+The September 2024 stream discussed expanding the bridge to support ERC-20 tokens, NFTs and ETH. The proposed design would leave the Ethereum entry point public while hiding the destination on Quilibrium. See [Bridge status](../custom/gap-analysis/Bridge-QUIL-wQUIL-Cross-Chain.md) for availability.
 
 ### AWS API Compatible Services
 

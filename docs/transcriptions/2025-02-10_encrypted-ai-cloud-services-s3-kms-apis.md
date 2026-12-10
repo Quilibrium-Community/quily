@@ -35,17 +35,11 @@ There are a few projects that have been making use of TEEs. I have a great deal 
 
 At the time of this livestream, nodes on testnet were going through a mainnet dry run state import. The way that data is stored on Quilibrium is on an encrypted oblivious hypergraph. That data structure keeps all of the data that is put on Quilibrium's network encrypted end-to-end and stored on the network in a way that is blindly retrievable.
 
-## Upcoming Developer APIs
-
-> **Note:** The API timelines below ("Coming right now", "Coming soon") reflect the February 2025 livestream date. For current availability, see recent Discord announcements and dev-updates.
+## Developer APIs discussed in February 2025
 
 The goal of Quilibrium, other than the mission itself, is to essentially take the entire TAM of cloud data infrastructure (AWS, Google Cloud Platform, Oracle Cloud, etc.). We're going to be providing a lot of API-compatible services on the network that utilize the features of Quilibrium to preserve privacy while simultaneously providing very easy-to-use familiar interfaces for people who have been building on traditional cloud services.
 
-**S3 API and KMS API** - Coming right now
-
-**Q Name Service** - Will be using the network, with the attestations API that makes it functional and accessible for other applications like Quorum
-
-**Redis-compatible API** - Coming soon
+The February 2025 roadmap previewed S3 and KMS APIs, Q Name Service attestations for apps such as Quorum, and Redis-compatible storage. See [Mainnet Status](../custom/Mainnet-Status-What-Is-Live.md) for service availability.
 
 **CQL-compatible API** - Amazon Keyspaces or Apache Cassandra compatible (like ScyllaDB)
 
@@ -151,15 +145,7 @@ The Ed448 support is relevant for Quilibrium. If you want an MPC Quilibrium wall
 
 ## Beacon Decommissioning (as described in February 2025)
 
-> **Note:** This section describes the planned beacon decommissioning process as explained in this February 2025 livestream. Quilibrium 2.1 was released on April 14, 2025. The shard-out and full decentralization process is ongoing as of early 2026 — see recent Discord announcements for current status.
-
-The planned beacon decommissioning process involves:
-
-1. Quilibrium 2.1 is released
-2. The beacon continues to produce frames for a period while converting the network store into the encrypted hypergraph format
-3. Once completed, it sends that to the rest of the network and signs off
-4. The network becomes fully decentralized
-5. Nodes collectively build the network instead of relying on a centralized sequencer
+In February 2025, the team described a plan for the beacon to produce frames while the network store was converted into the encrypted hypergraph format, then hand off to nodes for distributed operation. This was the plan discussed before the April 2025 release of 2.1. The QUIL token shard-out was completed in October 2026. See [Mainnet Status](../custom/Mainnet-Status-What-Is-Live.md).
 
 ### Why the Beacon Was Necessary
 
@@ -167,7 +153,7 @@ In the pre-2.0 era (1.4.9, 2.0, 2.0.1 versions), the proofs accumulating were so
 
 ### Options for Node Operators
 
-If you want to run the node in true verifier form and calculate that same hypergraph yourself as a way to add resilience to anything that could go wrong, you're totally able to do so. We will have steps on how to do that. However, some nodes would take so long to produce the hypergraph that they would basically be locked out of joining into all the new shards being created and actively participating. This is our final compromise to get rid of the beacon.
+The February 2025 plan allowed operators to rebuild the hypergraph locally for independent verification. A slow rebuild could delay an operator joining newly created shards.
 
 ## Quorum and Public Links
 

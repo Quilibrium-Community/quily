@@ -12,8 +12,7 @@ python .claude/skills/sync-transcripts/scripts/status.py
 # 3. Clean transcripts (ask Claude)
 #    Say: "Clean the transcript from [date]" or "Clean all transcripts"
 
-# 4. Copy to docs and ingest
-cp .claude/skills/sync-transcripts/transcripts/cleaned/*.md docs/transcriptions/
+# 4. Copy only new files to docs/transcriptions/, then ingest
 yarn ingest run
 ```
 
@@ -63,10 +62,9 @@ Raw transcripts have no punctuation, filler words, and transcription errors. Cla
 
 ### Step 4: Copy and Ingest
 
-```bash
-# Copy cleaned files to docs
-cp .claude/skills/sync-transcripts/transcripts/cleaned/*.md docs/transcriptions/
+Copy only new transcript files to `docs/transcriptions/`. For a reprocessed recording, merge into the curated copy to preserve edits to superseded claims.
 
+```bash
 # Ingest into RAG database (incremental - only processes new/changed files)
 yarn ingest run
 ```
@@ -98,4 +96,4 @@ The `youtube_url` field in YAML frontmatter becomes a clickable source link in c
 
 ---
 
-*Last updated: 2025-01-29*
+*Last updated: 2026-12-10*
