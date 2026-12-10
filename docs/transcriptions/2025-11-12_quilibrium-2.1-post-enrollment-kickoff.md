@@ -88,7 +88,7 @@ This isn't like KZG multi-proofs—it's a VDF multi-proof leveraging quadratic i
 
 When votes are tallied into the quorum certificate, it includes a combinatorial VDF proof verifiable to confirm every participant is actively participating—not faking it.
 
-## Roadmap: What's Next
+## Roadmap discussed in November 2025
 
 ### Version 2.1.1
 - Encrypted query evaluator using ORAM-based lookup (instead of pairwise hypergraph walks)
@@ -108,7 +108,7 @@ A powerful feature: you can run a shard that isn't consensus-bearing. It imparts
 
 ## Bidirectional Ethereum Bridge
 
-> **Status note (November 2026):** This section describes the bridge design. The bridge is not open yet: it was taken down earlier, and when it returns it is expected to be one-way (Ethereum into Quilibrium) at first. Mainnet itself is live and QUIL transfers work on the Quilibrium network.
+The November 2025 stream described the design of the Ethereum bridge. See the [Bridge status](../custom/gap-analysis/Bridge-QUIL-wQUIL-Cross-Chain.md) for availability and supported transfer directions.
 
 The bridge uses alt-fee basis app shards. We run an Ethereum execution node, generate output execution state into KZG polynomial commitment format, and pull it in as an alt-fee basis app shard—costing only 74 bytes rolled into consensus as part of 19 kilobytes of global proof state.
 
@@ -118,14 +118,12 @@ With this, you can prove anything about Ethereum's network state, enabling bidir
 
 ### What Can Be Bridged
 
-Once state is imported, we can support bidirectional bridging of:
+The November 2025 design discussed bidirectional bridging of:
 - QUIL and wQUIL tokens
 - Any standard ERC-20 (except weird rebasing tokens)
 - ERC-721 collectibles (NFTs)
 
-**The privacy advantage**: You can take IPFS data, the ERC-721, bridge it into a collectible on Q including the data—and it all stays private. Data bridges in encrypted format. The network knows your transaction was real and correct but doesn't know what you actually did.
-
-Any EVM-compatible collectible or token can become a private token immediately. No other network has done this before.
+The November 2025 design described bringing a collectible and its data onto Quilibrium so the network could verify the transfer while keeping its details private.
 
 ### Expansion Plans
 

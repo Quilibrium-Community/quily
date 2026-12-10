@@ -45,6 +45,8 @@ export interface RetrievedChunk {
  * Options for retrieval with optional reranking
  */
 export interface RetrievalOptions {
+  /** Evaluation only: reserve one relevant, maintained status source. */
+  preferMaintainedStatus?: boolean;
   /** Provider for embeddings (default: openrouter) */
   embeddingProvider?: 'openrouter' | 'chutes';
   /** OpenRouter API key for embedding */

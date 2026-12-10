@@ -301,7 +301,7 @@ When building Howler, we built integrations with Ethereum and Solana so you coul
 
 Our MPC-based bridge that bridges Quilibrium assets onto Ethereum with wrapped QUIL uses an MPC-based signer built on top of Quilibrium. With version 2.0, this enables bringing Ethereum assets onto Quilibrium.
 
-Example use case: Build a decentralized messenger on Quilibrium. Want to send someone an ERC-20? Quilibrium is anonymous. Bridge that ERC-20 over to Quilibrium, send the asset keeping privacy preserved, and they can bridge it back to Ethereum if they'd like.
+The July 2024 stream illustrated a possible use of bidirectional bridging: a decentralized messenger could send an ERC-20 privately on Quilibrium after it was bridged from Ethereum. See [Bridge status](../custom/gap-analysis/Bridge-QUIL-wQUIL-Cross-Chain.md) for availability.
 
 ---
 

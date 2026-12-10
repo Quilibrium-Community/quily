@@ -16,17 +16,9 @@ topics:
 
 ## Network Health Status (January 2026)
 
-> **OUTDATED (2026-03-23):** The shard numbers below are from January 21, 2026 and are likely outdated. The shard-out process is ongoing and these figures change as nodes join/leave. For current network health, check the Quilibrium dashboard or recent Discord dev-updates.
+On January 21, 2026, the network was still in token shard enrollment. The stream reported roughly 3,000 shards, with 67 at halt risk, 663 needing coverage and over 2,000 healthy. The QUIL token shard-out finished in October 2026, enabling native QUIL transfers and rewards. See [Mainnet Status](../custom/Mainnet-Status-What-Is-Live.md) and the [network explorer](https://dashboard.quilibrium.com/) for newer figures.
 
-> **Status update (November 2026):** The shard-out described in this section is finished and the network has launched. The QUIL token shards are unlocked, mining rewards are being issued and QUIL transfers work. The bridge, token applications and apps from other developers are the steps still to come. See the Mainnet Status document.
-
-About 67 shards are at halt risk. 663 need coverage, but we now have over 2,000 healthy shards out of approximately 3,000 total.
-
-> **Coverage threshold note:** "Halt risk" means fewer than 3 active provers (network halts). "Needs coverage" means 3–5 provers (network can proceed). "Healthy" means 6+ provers. Activation requires all shards to be at least "needs coverage" (≥3 provers), not "healthy."
-
-Once we get to at least "needs coverage" instead of "halt risk," the network will be fully kicking into motion. The QUIL token shards will be unlocked and transaction processing will proceed.
-
-Outside of those things, we support alt-fee basis app shards which enable some really cool things, including several features discussed today.
+The stream distinguished halt risk (fewer than three active provers), needs coverage (three to five) and healthy (six or more). Alt-fee-basis app shards let services operate during the token rollout.
 
 ## QNS Updates
 
@@ -168,7 +160,7 @@ For example, if you store a key shard encrypted on the hypergraph, QKMS can use 
 
 ### What is Quark?
 
-Later this week, we're publishing Quark. Quark is a library that enables integration with Q Storage. It supports:
+The January 2026 stream previewed Quark, a library for integrating game assets with Q Storage. The preview covered:
 
 - 3D objects with motion primitives (bones, animation steps)
 - Integration with our token primitive for tokenized ownership
@@ -176,7 +168,7 @@ Later this week, we're publishing Quark. Quark is a library that enables integra
 
 ### Supported Game Engines
 
-First integrations support:
+The January 2026 preview listed these engines for the initial integrations:
 - Unity
 - Unreal
 - Fyrox
@@ -184,12 +176,6 @@ First integrations support:
 
 This is a powerful example of how these integrations become force multipliers as development proceeds.
 
-## QClient Release Timeline
+## QClient in the 2.1 rollout
 
-> **Historical context (January 2026):** Version 2.1.0.18 has since shipped and multiple newer versions have followed. For the current node version and QClient status, see the Monorepo Release Notes and dev-updates Discord channel.
-
-QClient is targeted alongside the release of 2.1.0.18.
-
-We haven't released it yet because as we've rolled out 2.1.0 variants, there have been subtle protocol changes required to fix issues. Architecture needed tweaking to resolve bugs.
-
-With earlier QClient versions during the 2.0 era, people kept using old versions even when new versions were available. We didn't want to release QClient until we could be fully confident this is the version we're willing to support without dealing with support questions for older versions.
+The January 2026 stream discussed targeting QClient for the 2.1.0.18 release after protocol fixes. See the [QClient guide](../custom/gap-analysis/QClient-Configuration-Commands.md) for the documented CLI commands.

@@ -21,32 +21,17 @@ topics:
 
 ## Introduction and Update Overview
 
-This is part one of a two-part deep dive into Quilibrium 2.1. This stream is happening while enrollment is still in progress. We have an update to 2.1 coming out (2.1.0.3) currently going through signing.
+The October 2025 deep dive took place during shard enrollment, while version 2.1.0.3 was going through release signing.
 
 ### Quorum Updates
 
-The team has been hard at work adding more features to the Quorum web application. In the coming week after enrollment concludes, Quorum Mobile will be released. For those who signed up for the beta, you'll receive a free Q Name Service name, which corresponds with the Q Name Service unlock.
+In October 2025 the team previewed Quorum Mobile and discussed a QNS name for beta participants.
 
 The Q Name Service is our equivalent to the Ethereum Name Service but works differently. We don't do rentals - you buy a Q name, you have it for life unless you want to sell it.
 
-### Upcoming Services
+### Services discussed in October 2025
 
-> **Classification note (added 2026-08-12):** the three lists below are *not* all Q Console services, despite the shared heading. Only **Q Storage**, **QKMS**, **F of X** and **Relational** are Q Console managed services. **Quorum Mobile** is a consumer product, **Q Name Service** (QNS) is a separate app at names.quilibrium.com that is not accessible through Q Console, and **Klearu** and the **streaming data primitives** are protocol-layer capabilities arriving via protocol upgrades, not managed services. See [Quilibrium Service Classification](../custom/Quilibrium-Service-Classification.md).
-
-After 2.1 launch concludes, we're rolling out additional services:
-- Quorum Mobile
-- Q Console
-- Q Storage
-- Q Name Service
-- QKMS
-
-Further down the road:
-- F of X (our equivalent to AWS Lambda)
-- Relational (equivalent to RDS, Amazon Keyspaces, DynamoDB, and Redis)
-
-With subsequent protocol upgrades, we'll bring out:
-- Klearu for machine learning (**not yet available** — planned for future protocol upgrades; still in research/testing phase as of this stream)
-- Streaming data primitives for phone video and streaming content calls
+The October 2025 roadmap covered Quorum Mobile, Q Name Service (QNS), QStorage, QKMS, FFX, Relational, Klearu and streaming data primitives. See [Mainnet Status](../custom/Mainnet-Status-What-Is-Live.md) for availability and [Quilibrium Service Classification](../custom/Quilibrium-Service-Classification.md) for how these products are offered.
 
 ## The Mission of Quilibrium
 
@@ -92,9 +77,9 @@ The purpose is to take the existing cloud model and invert it into a decentraliz
 
 The enrollment process lays groundwork for all nodes currently on the network to sign up for shards they want to cover, specify their workers and storage, and have the network load balance based on available resources.
 
-### Current Network Status
+### Network figures from October 2025
 
-We're at about 500 peers that have already upgraded to 2.1. The average prover count is around 20-30 provers per node. The initial cadre of the network is going to be earning healthy rewards.
+At the October 24, 2025 stream, about 500 peers had upgraded to 2.1, with about 20 to 30 provers per node on average. See the [network explorer](https://dashboard.quilibrium.com/) for current figures.
 
 ## Technical Architecture Deep Dive
 

@@ -193,14 +193,9 @@ For the Q Storage client, the game ownership manager:
 2. Fetches items using access key and secret key
 3. Applies access policies (custom bucket policies or QKMS HMAC keys for signed URL generation)
 
-## Launch Timeline (February 2026)
+## Releases discussed in February 2026
 
-> **Historical context (February 2026):** These items have since shipped. For current version and product status, see the Monorepo Release Notes and dev-updates Discord channel.
-
-- **Q Console with all services**: Launching within 24 hours (after billing tests complete)
-- **QNS update**: 24-48 hours
-- **Quorum Mobile update**: Shortly after QNS
-- **Version 2.1.0.18 for node runners**: Imminent, pending synchronization issue resolution
+The February 2026 stream previewed updates to Q Console, QNS and Quorum Mobile, and the 2.1.0.18 node release. See [Mainnet Status](../custom/Mainnet-Status-What-Is-Live.md) for service availability and the [Monorepo Release Notes](../custom/auto/Monorepo-Release-Notes.md) for node releases.
 
 ## Seniority Score Display Fix
 

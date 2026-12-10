@@ -26,11 +26,9 @@ Will emissions drop after the 2.1 update and how much do you expect them to drop
 
 At this point, given how many gigabytes of data have roughly been encoded into world state in the overall hypergraph of the network, we're actually looking at an emissions rate of roughly 102 QUIL per emission interval, which is 10 seconds globally. So we're seeing a very significant drop off with the 2.1 update.
 
-## Quorum Mobile Beta Launch
+## Quorum Mobile beta in April 2025
 
-When can we use the Quorum mobile beta? If you haven't signed up for the beta, we have a form that we've posted a few times on Twitter. Feel free to sign up. All it asks for is an email so that we can get you set up on either TestFlight or Google Play Store for the beta. If you want to use an unlocked, de-Googled Android phone, we can also send you the APK directly.
-
-To answer the question of when: we are going to start rolling this out the evening of Friday, in other words tomorrow. Stay on the lookout if you already signed up for the beta. You should be getting an email around how to access that tomorrow.
+The April 4, 2025 stream discussed the original Quorum Mobile beta for TestFlight and Google Play, with an APK option for Android. See [Quorum Messenger](https://quorummessenger.com/) for the current app.
 
 ## History of Quilibrium Development
 

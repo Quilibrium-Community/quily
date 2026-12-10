@@ -1,0 +1,23 @@
+{
+  "shardOut": {
+    "state": "complete",
+    "effectiveDate": "2026-10",
+    "observedAt": "2026-12-01T00:00:00.000Z",
+    "source": "https://github.com/Quilibrium-Community/quily/blob/main/docs/custom/Mainnet-Status-What-Is-Live.md"
+  },
+  "deployment": {
+    "state": "unavailable",
+    "observedAt": "2026-12-01T00:00:00.000Z",
+    "source": "https://github.com/Quilibrium-Community/quily/blob/main/docs/custom/Mainnet-Status-What-Is-Live.md"
+  },
+  "bridge": {
+    "state": "unavailable",
+    "observedAt": "2026-11-02T00:00:00.000Z",
+    "source": "https://github.com/Quilibrium-Community/quily/blob/main/docs/custom/Mainnet-Status-What-Is-Live.md"
+  },
+  "megaRpc": {
+    "state": "unavailable",
+    "observedAt": "2026-12-01T00:00:00.000Z",
+    "source": "https://github.com/Quilibrium-Community/quily/blob/main/docs/custom/Mainnet-Status-What-Is-Live.md"
+  }
+}

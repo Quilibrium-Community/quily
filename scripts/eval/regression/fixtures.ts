@@ -17,7 +17,7 @@ function document(id: number, title: string, content: string, similarity: number
   };
 }
 
-const query = 'Can external developers deploy a DEX on Quilibrium today? What is required?';
+const query = 'Describe the architecture and documented requirements for deploying a DEX on Quilibrium.';
 const roadmap = document(203, 'Deployment roadmap',
   'External developers cannot deploy decentralized exchanges on Quilibrium today. External deployments require public deployment tooling and network support for third-party applications. No release date has been announced.', 0.70);
 

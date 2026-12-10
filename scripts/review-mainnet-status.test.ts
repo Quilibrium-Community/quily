@@ -51,6 +51,27 @@ test('a date copied from the old text does not count as new', () => {
   assert.match(r[0], /no new absolute date/);
 });
 
+test('a Discord mention of a community build cannot establish a new official node release', () => {
+  const entry = '| **Official `v2.1.0.25` release** (announced 2026-11-18; operators should upgrade) | |';
+  const announcement = {
+    file: 'dev-updates/2026-12-01.md',
+    date: '2026-12-01',
+    text: 'follow up to 2.1.0.26.1 bump\nhttps://github.com/blacks1ne/quil-release-binaries/releases/tag/v2.1.0.26.1',
+  };
+  const proposal = {
+    old_text: entry,
+    new_text: '| **Official `v2.1.0.26.1` release** (announced 2026-12-01; operators should upgrade) | |',
+    reason: 'A new official version was released',
+    evidence_file: announcement.file,
+    evidence_quote: 'follow up to 2.1.0.26.1 bump',
+  };
+  const { kept, rejected } = validateEdits(doc + entry + '\n', [proposal], [announcement]);
+  assert.equal(kept.length, 0);
+  assert.match(rejected[0].why, /published release source/);
+  const sameVersion = { ...proposal, new_text: proposal.new_text.replace('2.1.0.26.1', '2.1.0.25') };
+  assert.equal(validateEdits(doc + entry + '\n', [sameVersion], [announcement]).kept.length, 0);
+});
+
 test('a new row may repeat the date of the row it follows', () => {
   const row = '| **MegaRPC** | Live as of 2026-12-03 |';
   const d2 = doc.replace('| **MegaRPC** | Not yet publicly available |', row);

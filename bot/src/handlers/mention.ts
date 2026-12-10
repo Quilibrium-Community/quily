@@ -306,7 +306,7 @@ export function registerMentionHandler(client: Client): void {
       // `result.text` meant an empty reply went into memory as an empty
       // assistant turn, so the bot had no idea it had said nothing and once
       // answered a sarcastic "very helpful, thanks" with "Glad it landed."
-      const chunkIds = result.sources.map((s) => s.id);
+      const chunkIds = result.sources.map((s) => s.id).filter(id => id > 0);
       addExchange(message.author.id, message.channelId, query, memoryText, chunkIds);
 
     } catch (error: unknown) {

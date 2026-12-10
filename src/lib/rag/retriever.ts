@@ -4,6 +4,7 @@ import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 import { supabase } from '../supabase';
 import type { RetrievedChunk, RetrievalOptions } from './types';
 import { rerankWithCloudflare } from './cloudflare-reranker';
+import { selectStatusChunk, STATUS_SEARCH_COUNT } from './statusSource';
 
 // Unified embedding model - BGE-M3 (1024 dims)
 // Both OpenRouter and Chutes produce identical vectors for this model,
@@ -268,8 +269,9 @@ function reciprocalRankFusion(
  *
  * @param limit - Max unique documents to return
  * @param docType - Optional doc_type filter (e.g. 'livestream_transcript')
+ * @param sourceFile - If set, look up the lead chunk for this file
  */
-async function fetchRecentChunks(limit: number = 3, docType?: string): Promise<{
+async function fetchRecentChunks(limit: number = 3, docType?: string, sourceFile?: string): Promise<{
   id: number;
   content: string;
   source_file: string;
@@ -285,8 +287,14 @@ async function fetchRecentChunks(limit: number = 3, docType?: string): Promise<{
     .select('id, content, source_file, heading_path, source_url, published_date, title, doc_type')
     .not('published_date', 'is', null);
 
-  if (docType) {
+  if (sourceFile) {
+    query = query.eq('source_file', sourceFile).eq('chunk_index', 0);
+  } else if (docType) {
     query = query.eq('doc_type', docType);
+  } else {
+    // A routine manifest check is an observation, even when nothing shipped.
+    // Keep it out of the generic "latest news" slot.
+    query = query.or('doc_type.is.null,doc_type.neq.official_node_release');
   }
 
   const { data, error } = await query
@@ -459,6 +467,7 @@ export async function retrieveWithReranking(
     priorityDocIds = [],
     catalogIntent,
     supplementalQuery,
+    preferMaintainedStatus = false,
   } = options;
 
   // Dynamic retrieval: broad/multi-topic queries get more chunks for better coverage.
@@ -471,6 +480,9 @@ export async function retrieveWithReranking(
   const broad = catalogIntent ?? isBroadQuery(query);
   const initialCount = requestedInitialCount ?? (broad ? 25 : 15);
   const finalCount = requestedFinalCount ?? (broad ? 20 : 15);
+  const statusSearchCount = preferMaintainedStatus && requestedInitialCount === undefined
+    ? Math.max(initialCount, STATUS_SEARCH_COUNT)
+    : initialCount;
 
   // Fetch priority docs in parallel with vector search for better latency
   const priorityChunksPromise =
@@ -497,6 +509,7 @@ export async function retrieveWithReranking(
     doc_type: string | null;
     similarity: number;
   }[];
+  let statusChunk: (typeof candidates)[number] | undefined;
 
   // Chunk ids contributed by each entity sub-query, in that sub-query's own rank order.
   // Only populated on the decomposition path, and only used to guarantee coverage.
@@ -545,11 +558,11 @@ export async function retrieveWithReranking(
 
     // Run vector searches in parallel for each successful embedding
     const searchResults = await Promise.allSettled(
-      successfulEmbeddings.map(({ embedding }) =>
+      successfulEmbeddings.map(({ embedding, query: embeddingQuery }) =>
         supabase.rpc(rpcFunction, {
           query_embedding: embedding,
           match_threshold: similarityThreshold,
-          match_count: initialCount,
+          match_count: embeddingQuery === query ? statusSearchCount : initialCount,
         })
       )
     );
@@ -559,7 +572,8 @@ export async function retrieveWithReranking(
     for (let i = 0; i < searchResults.length; i++) {
       const result = searchResults[i];
       if (result.status === 'fulfilled' && !result.value.error && result.value.data) {
-        rankedLists.push(result.value.data);
+        if (preferMaintainedStatus && successfulEmbeddings[i].query === query) statusChunk = selectStatusChunk(result.value.data);
+        rankedLists.push(result.value.data.slice(0, initialCount));
       } else {
         const errMsg = result.status === 'rejected' ? result.reason : result.value.error?.message;
         console.warn(`[RAG] Sub-query vector search failed for "${successfulEmbeddings[i].query}":`, errMsg);
@@ -650,14 +664,15 @@ export async function retrieveWithReranking(
     const { data: vectorCandidates, error } = await supabase.rpc(rpcFunction, {
       query_embedding: embedding,
       match_threshold: similarityThreshold,
-      match_count: initialCount,
+      match_count: statusSearchCount,
     });
 
     if (error) {
       throw new Error(`Supabase RPC error: ${error.message}`);
     }
 
-    candidates = vectorCandidates || [];
+    if (preferMaintainedStatus) statusChunk = selectStatusChunk(vectorCandidates || []);
+    candidates = (vectorCandidates || []).slice(0, initialCount);
     // Every candidate here was scored against the user's own embedding.
     for (const chunk of candidates) directSimilarityById.set(chunk.id, chunk.similarity);
   }
@@ -683,6 +698,7 @@ export async function retrieveWithReranking(
   // reranker cannot evict them. After reranking the remaining candidates,
   // reserved chunks are prepended to guarantee they reach the LLM context.
   let reservedTemporalChunks: typeof candidates = [];
+  let genericRecentFile: string | undefined;
 
   if (isTemporal) {
     // If the user is asking about livestreams specifically, only fetch recent livestreams.
@@ -699,6 +715,7 @@ export async function retrieveWithReranking(
         fetchRecentChunks(1, 'livestream_transcript'),
         fetchRecentChunks(1, 'discord_announcement'),
       ]);
+      genericRecentFile = genericRecent[0]?.source_file;
       // Merge, deduplicating by source_file
       const seenFiles = new Set(genericRecent.map(c => c.source_file));
       const extra = [...livestreamRecent, ...discordRecent].filter(c => !seenFiles.has(c.source_file));
@@ -728,6 +745,29 @@ export async function retrieveWithReranking(
     reservedTemporalChunks = Array.from(reservedMap.values())
       .sort((a, b) => (b.published_date || '').localeCompare(a.published_date || ''))
       .slice(0, 3);
+  }
+
+  if (statusChunk) {
+    // Match the source semantically. For maintained guides, use its lead
+    // status passage even when a command or design passage matched better.
+    // Generated snapshots keep their dated observation in a single chunk.
+    const [statusEvidence] = statusChunk.source_file.startsWith('custom/auto/')
+      ? [statusChunk]
+      : await fetchRecentChunks(1, undefined, statusChunk.source_file);
+    if (statusEvidence) {
+      const fitsWithoutReranking = candidates.length <= Math.max(1, finalCount - reservedTemporalChunks.length);
+      candidates = candidates.filter(chunk => chunk.id !== statusEvidence.id);
+      const recent = reservedTemporalChunks.filter(chunk => chunk.source_file !== statusEvidence.source_file);
+      // Reuse the generic recency slot first. Keep any explicitly reserved
+      // livestream or announcement evidence alongside the maintained source.
+      reservedTemporalChunks = [statusEvidence, ...(recent.length === 3
+        ? recent.filter(chunk => chunk.source_file !== genericRecentFile)
+        : recent)].slice(0, 3);
+      if (fitsWithoutReranking) {
+        candidates = candidates.slice(0, Math.max(1, finalCount - reservedTemporalChunks.length));
+      }
+      directSimilarityById.set(statusChunk.id, statusChunk.similarity);
+    }
   }
 
   if (candidates.length === 0 && reservedTemporalChunks.length === 0) {

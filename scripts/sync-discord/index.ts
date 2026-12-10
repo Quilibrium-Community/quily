@@ -9,6 +9,7 @@ import { fetchChannel, fetchMessages } from './discord-api.js';
 import { writeMarkdownFiles } from './formatter.js';
 import { loadManifest, saveManifest, createEmptyManifest } from './manifest.js';
 import { cleanOldAnnouncements } from './cleanup.js';
+import { syncVerifiedCapabilities } from './verified-capabilities.js';
 
 const DEST_PATH = './docs/discord';
 
@@ -99,6 +100,7 @@ program
         totalNew += messages.length;
 
         if (!options.dryRun) {
+          await syncVerifiedCapabilities(messages, guildId, channel.id);
           spinner.start(`Writing markdown for #${channelName}...`);
           const dates = await writeMarkdownFiles(messages, channelName, channel.id, guildId, DEST_PATH);
           spinner.succeed(`Wrote ${dates.length} file(s) for #${channelName}`);

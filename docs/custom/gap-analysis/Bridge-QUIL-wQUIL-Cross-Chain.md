@@ -1,7 +1,7 @@
 ---
 title: "Quilibrium Bridge — QUIL/wQUIL Cross-Chain Bridging (NOT LIVE)"
 source: official_docs_synthesis
-date: 2026-08-12
+date: 2026-12-10
 type: technical_reference
 topics:
   - Bridge
@@ -20,11 +20,10 @@ topics:
 
 # Quilibrium Bridge: QUIL/wQUIL Cross-Chain Bridging
 
-> **⚠️ THE BRIDGE IS NOT OPEN YET (as of 2026-11-02).** Mainnet has launched, the token shard-out is complete and QUIL transfers work on the Quilibrium network, but the bridge is a separate step that follows network stabilisation. The bridge page at `quilibrium.com/bridge` has not been published. It was up previously and was taken down. When it returns it will support **two-way transfers between Ethereum and Quilibrium from the start**.
+> **The bridge was closed as of the December 1, 2026 livestream.** Native QUIL transfers were already working on mainnet after the token shard-out. The team identified the public MegaRPC release as a dependency for reopening the bridge and described two-way transfers between Ethereum and Quilibrium. See the [December 1 livestream](../../transcriptions/2026-12-01_quilibrium-dev-stream-qconsole-services-cirg-coppice-snap-compute.md).
 >
 > **Everything in this document describes how the bridge works *when running*. Do not present any of it as something a user can do today.** See [Quilibrium Network Status](../Mainnet-Status-What-Is-Live.md).
 >
-> Note that plenty of Quilibrium *is* live and unaffected by this: Quorum, the Q Console services (QStorage, QKMS, Identity and Authorization, QQ, QPing), QNS, MegaRPC, Klearu and MetaVM. The bridge not being open says nothing about them.
 
 **Classification:** the Bridge is a **protocol-layer capability, not a Q Console managed service.** It does not appear in Q Console. When running it is used at `quilibrium.com/bridge` or directly via the `qclient` CLI. See [Quilibrium Service Classification](../Quilibrium-Service-Classification.md).
 
@@ -34,7 +33,7 @@ topics:
 
 ## What the Bridge Does
 
-The Quilibrium Bridge is designed to enable bidirectional transfer of tokens between the Quilibrium network and Ethereum. In its current form, it converts native QUIL tokens into wQUIL (wrapped QUIL), an audited ERC-20 token on Ethereum, and vice versa. The wQUIL ERC-20 contract has received a successful independent audit (publicly accessible via IPFS).
+The bidirectional bridge is designed to convert native QUIL to wQUIL (wrapped QUIL), an ERC-20 token on Ethereum, and back. The wQUIL ERC-20 contract has received an independent audit (publicly accessible via IPFS).
 
 The bridge monitors the Ethereum blockchain for mint and burn events. An MPC-based signer built on top of Quilibrium handles the signing operations, eliminating single points of failure and making the bridge trustless rather than relying on a centralized custodian.
 

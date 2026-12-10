@@ -182,7 +182,7 @@ Grep docs/ for key terms from the claim
 | No | — | Inconclusive | **D** — Ask submitter for details |
 
 **Scenario A: Doc gap causing hallucination**
-- **Required action**: Create or update a doc in `docs/custom/` with accurate information. Also check if outdated claims in `docs/transcriptions/` or `docs/discord/` are the source of confusion — if so, add temporal annotations there too.
+- **Required action**: Create or update a doc in `docs/custom/` with accurate information. If a stale claim contributed to the answer, check the cited sources and follow [update-news](../update-news/SKILL.md).
 - If only minimal info exists, create a short doc stating what IS known and explicitly noting what is NOT yet documented.
 - Present the proposed doc to the user for approval before creating it.
 
@@ -270,9 +270,9 @@ Before proceeding, check the scope of the proposed change:
 These are warnings, not blockers. The user can always proceed.
 
 ### 5. Determine action
-- If issue references an existing file in an editable folder (`docs/custom/`, `docs/transcriptions/`, `docs/discord/`) → edit that file
+- If the issue references a maintained file in `docs/custom/` or `docs/transcriptions/` → edit that file
 - If new info with no matching existing doc → create new file in `docs/custom/`
-- If a transcript or Discord doc contains outdated claims causing bot confusion → add temporal annotations (e.g., `> **Historical context (as of Feb 2026):**`) or update outdated forward-looking statements
+- If a transcript contains a superseded claim → rewrite the passage in place with its historical date and preserve its recording metadata. For a synced Discord document, use a maintained status page.
 - If issue asks to change `docs/quilibrium-official/` → skip, and add to a list for commenting later
 - If issue contains multiple distinct topics → handle in a single commit
 - If conflict detection found other docs with contradicting info → update ALL affected docs, not just the one the issue mentions

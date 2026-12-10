@@ -21,7 +21,7 @@ This is the main index for all documentation, bug reports, and task management.
 - [RAG Knowledge Base Workflow](docs/rag-knowledge-base-workflow.md)
 - [RAG Query Decomposition](docs/rag-query-decomposition.md)
 - [System Prompt & Anti-Hallucination Strategy](docs/system-prompt-anti-hallucination.md)
-- [Update News Skill — Obsolescence Management](docs/update-news-skill.md)
+- [Update News Skill](docs/update-news-skill.md)
 
 ### Features
 - [Message text size follows the device](docs/features/message-text-size.md)
@@ -33,6 +33,7 @@ This is the main index for all documentation, bug reports, and task management.
 
 ### In Progress
 
+- 🐛 [Bot presents outdated docs as current news](tickets/2026-08-11-latest-news-recency-workflow.md)
 - 📋 [Writer Mode - Design Spec](tickets/2026-03-30-writer-mode-design.md)
 - 📋 [Writer Mode Implementation Plan](tickets/2026-03-30-writer-mode-plan.md)
 - 📋 [Feature Request: Citation-Free Response Mode](tickets/2026-04-13-nosources-flag-feature.md)
@@ -60,7 +61,6 @@ This is the main index for all documentation, bug reports, and task management.
 
 - 🐛 [Bot behavior bugs from Discord thread (issues #83, #84)](tickets/.open/2026-06-03-bot-behavior-url-false-positive-and-issue-refusal.md)
 - 🐛 [sync-docs: locally deleted docs are never detected or restored](tickets/.open/2026-07-29-sync-docs-silent-file-loss.md)
-- 🐛 [Bot presents outdated docs as current news](tickets/.open/2026-08-11-latest-news-recency-workflow.md)
 - 🐛 [ingest:status and --clean read a truncated file list once the table exceeds 1000 rows](tickets/.open/2026-09-03-ingest-status-truncated-by-postgrest-row-cap.md)
 - 🐛 [Bot invents Quorum native app install links](tickets/.open/2026-11-22-quorum-install-link-hallucination.md)
 - 📋 [Keep the knowledge base current with the v2.1.0.25 post-quantum migration](tickets/.open/2026-08-23-stale-crypto-docs-after-pqc-migration.md)
@@ -167,4 +167,4 @@ This is the main index for all documentation, bug reports, and task management.
 
 ---
 
-**Last Updated**: 2026-11-26 16:11:46
+**Last Updated**: 2026-12-10 11:11:44

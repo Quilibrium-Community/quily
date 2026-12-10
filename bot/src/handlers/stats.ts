@@ -3,6 +3,8 @@
 
 import type { Client, Message, TextChannel } from 'discord.js';
 import { computeStats, formatDiscordStats, loadHistory, recordSnapshot } from '../services/networkStats';
+import { resolveVerifiedStatus } from '../../../src/lib/status/resolve';
+import { formatForDiscord } from '../formatter';
 
 // Exact command patterns only — must be the entire query (no partial matches)
 const STATS_PATTERNS = [
@@ -17,26 +19,24 @@ const STATS_PATTERNS = [
 export async function handleStats(message: Message, query: string): Promise<boolean> {
   if (!STATS_PATTERNS.some((p) => p.test(query))) return false;
 
-  try {
-    if ('sendTyping' in message.channel) await message.channel.sendTyping();
-
-    const snapshot = await computeStats();
-    const history = await loadHistory();
-    const formatted = formatDiscordStats(snapshot, history);
-
-    await message.reply(formatted);
-
-    // Record this snapshot so it contributes to future trends
-    await recordSnapshot(snapshot);
-  } catch (error) {
+  if ('sendTyping' in message.channel) await message.channel.sendTyping();
+  const snapshot = await computeStats().catch(error => {
     console.error('Stats handler error:', error);
-    try {
-      await message.reply("I couldn't fetch network stats right now. Try again in a moment.");
-    } catch {
-      // Can't reply
-    }
+    return undefined;
+  });
+  if (!snapshot) {
+    const lastCheck = await resolveVerifiedStatus('network stats');
+    const text = lastCheck
+      ? formatForDiscord("A live Explorer check failed.\n\n" + lastCheck.text, lastCheck.sources, 'high')
+      : "I couldn't fetch live network stats.";
+    await message.reply(text);
+    return true;
   }
 
+  const history = await loadHistory();
+  await message.reply(formatDiscordStats(snapshot, history));
+  // Record this snapshot so it contributes to future trends.
+  await recordSnapshot(snapshot).catch(error => console.error('Failed to record stats snapshot:', error));
   return true;
 }
 
