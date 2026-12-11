@@ -173,6 +173,10 @@ Continuous applications are QCL programs that require multi-step evaluation acro
 
 In an MPC-based atomic swap design, both parties can supply private inputs to a shared computation that produces the authorization needed for the exchange transactions. The computation keeps each party's input private from the other participant. This is an application design pattern. [Cassie's Discord explanation, November 22, 2026](https://discord.com/channels/1212446221395042335/1212446222367985726/1574027801022177291)
 
+### Paid Minting and Swaps
+
+A custom token deployment using Quilibrium's 2.1 token intrinsic can enable paid issuance with `MintWithPayment`. The mint strategy uses `PaymentAddress` for the payment recipient and `FeeBasis` for the fee calculation. A successful mint issues new units under the token's rules. A transfer moves existing units between accounts. An on-chain market or swap requires an application that implements the exchange. [Creating Tokens](https://docs.quilibrium.com/docs/build/tokens/creating-tokens/) · [Token Commands](https://docs.quilibrium.com/docs/run-node/qclient/commands/token/)
+
 ## What QCL Cannot Do
 
 QCL is specifically designed for privacy-preserving on-chain computation. It is **not** a replacement for traditional web backends or serverless functions:
@@ -215,4 +219,4 @@ QCL computation runs as garbled circuit evaluation, which has different performa
 ---
 
 *Sources: Quilibrium official documentation (build/applications), qclient command reference, livestream transcripts (2024-06 through 2026-02)*
-*Last updated: 2026-12-01*
+*Last updated: 2026-12-11*
