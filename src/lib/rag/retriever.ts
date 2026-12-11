@@ -433,6 +433,8 @@ async function generateEmbedding(
       embedRouting ? { provider: embedRouting } : undefined
     ),
     value: text,
+    // Only two providers serve bge-m3, so ride out short overload spikes.
+    maxRetries: 4,
   });
   return result.embedding;
 }

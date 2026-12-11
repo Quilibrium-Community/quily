@@ -56,7 +56,7 @@
     "sync-ecosystem": "tsx scripts/sync-ecosystem.ts",
     "retrieval:check": "tsx scripts/retrieval-regression.ts",
     "doc:lint": "tsx scripts/doc-lint.ts",
-    "test": "node --import tsx --test --test-force-exit scripts/eval/regression/presentation.test.ts scripts/eval/regression/verified-status.test.ts bot/src/formatter.test.ts scripts/ingest/mdx.test.ts scripts/review-mainnet-status.test.ts scripts/sync-node-release.test.ts scripts/sync-discord/verified-capabilities.test.ts src/lib/rag/statusSource.test.ts",
+    "test": "node --import tsx --test --test-force-exit scripts/eval/regression/presentation.test.ts scripts/eval/regression/verified-status.test.ts bot/src/formatter.test.ts bot/src/errorMessage.test.ts scripts/ingest/mdx.test.ts scripts/review-mainnet-status.test.ts scripts/sync-node-release.test.ts scripts/sync-discord/verified-capabilities.test.ts src/lib/rag/statusSource.test.ts",
     "test:live": "tsx scripts/eval/regression/live.ts",
     "typecheck:regression": "tsc --noEmit -p scripts/eval/regression"
   },
