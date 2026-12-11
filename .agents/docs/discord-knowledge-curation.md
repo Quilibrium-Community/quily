@@ -4,7 +4,7 @@ title: Discord Knowledge Curation
 description: Operator workflow for reviewing durable knowledge from selected Discord conversations
 status: done
 created: 2026-11-23
-updated: 2026-11-23
+updated: 2026-11-30
 ---
 
 # Discord Knowledge Curation
@@ -24,7 +24,7 @@ Run on demand, typically once a week. The default baseline is November 23, 2026 
 
 The launcher runs on the VPS under the operator account. It supplies the existing bot credential using the approved loader and refreshes the private review batch after successful collection. Use the same VPS ledger when recording decisions. The bundle, launcher and loader live under `~/.quily-discord-curation/bin/`; update the bundle from `scripts/curate-discord/index.ts` when the collector changes.
 
-After collecting, review the pending anchors with the criteria below. Compare durable claims with the previous repository docs and current primary sources. Save the decisions to the VPS ledger with `review-many`, refresh `batch`, and prepare a summary with the covered dates, open questions and proposed edits. Run a local ingestion dry run after the approved edits. Publish and ingest only with separate authorization, then verify live answers and their citations.
+After collecting, review the pending anchors with the criteria below. Compare durable claims with the previous repository docs and current primary sources. Save the decisions to the VPS ledger with `review-many`, refresh `batch`, and summarize the covered dates, open questions and proposed edits. If there are no edits to propose, report the result and stop. Otherwise request one approval for the listed edits, publication, and production ingestion. Once the operator grants that approval, carry the approved batch through publication, ingestion, and live verification in the same follow-up.
 
 To invoke the full editorial workflow in an agent session, use: “Run the private weekly Discord curation workflow in `.agents/docs/discord-knowledge-curation.md`. Collect on the VPS, review the new material and return the editorial batch for approval.”
 
@@ -100,12 +100,15 @@ Before adding a Discord claim, compare it with the repository documentation as i
 
 ## Ingest and validate retrieval
 
-Before upload, run the normal ingestion dry run and inspect the affected chunks for wording, scope, and source links. After the approved docs are published and ingested, ask representative questions through Quily's normal retrieval path:
+1. Run `yarn ingest run --dry-run -d ./docs` and inspect the affected chunks for wording, scope, and source links.
+2. Ship only the approved documentation edits through the repository's protected-branch PR workflow.
+3. From the merged revision, run `yarn ingest run --clean -d ./docs` with the existing production configuration. Use the full corpus to preserve canonical source paths and the scope of orphan cleanup. If automated ingestion has already succeeded for that revision, reuse its result.
+4. Once ingestion succeeds, ask representative questions through Quily's normal retrieval path:
 
-1. Ask about each approved topic and confirm the curated guidance is retrieved with its qualifications and provenance.
-2. Include a question where release or setup scope changes the answer.
-3. Include a question where the older Discord answer would mislead; confirm the superseded guidance is no longer retrieved from the prior custom-doc chunks.
+   - Ask about each approved topic and confirm the curated guidance is retrieved with its qualifications and provenance.
+   - Include a question where release or setup scope changes the answer, when applicable.
+   - If the edit supersedes older guidance, confirm Quily no longer retrieves that guidance from prior custom-doc chunks.
 
 Record the questions, retrieved sources, and pass/fail result with the private review record. Keep any failed or uncovered ranges pending for a later run.
 
-*Last updated: 2026-11-23*
+*Last updated: 2026-11-30*
