@@ -10,8 +10,12 @@ const BATCH_SIZE = 50;
 // and compatibility with both OpenRouter and Chutes providers
 const EMBEDDING_MODEL = 'baai/bge-m3';
 
-const MAX_RETRIES = 5;
-const RETRY_BASE_DELAY_MS = 2000;
+// OpenRouter's BGE-M3 provider returns "429 engine overloaded" for minutes at a
+// time; the old ~30s retry window made the daily ingestion job fail. These
+// values give it about 5 minutes (5+10+20+40+60+60+60+60s) to recover.
+const MAX_RETRIES = 9;
+const RETRY_BASE_DELAY_MS = 5000;
+const RETRY_MAX_DELAY_MS = 60000;
 
 async function withRetry<T>(
   fn: () => Promise<T>,
@@ -25,7 +29,7 @@ async function withRetry<T>(
     } catch (error) {
       lastError = error;
       if (attempt < MAX_RETRIES) {
-        const delay = RETRY_BASE_DELAY_MS * Math.pow(2, attempt - 1);
+        const delay = Math.min(RETRY_BASE_DELAY_MS * Math.pow(2, attempt - 1), RETRY_MAX_DELAY_MS);
         console.error(
           `\n  ⚠ Batch ${batchNum}/${totalBatches} attempt ${attempt} failed (${error instanceof Error ? error.message : String(error)}), retrying in ${delay / 1000}s...`
         );
