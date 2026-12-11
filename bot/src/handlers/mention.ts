@@ -8,6 +8,7 @@ import { getNickname } from '../utils/nicknames';
 import { chunkMessage } from '../utils/messageChunker';
 import { extractAttachments } from '../utils/attachments';
 import { formatForDiscord } from '../formatter';
+import { getErrorMessage } from '../errorMessage';
 import { handleHelp } from './help';
 import { handleStats } from './stats';
 
@@ -329,28 +330,4 @@ export function registerMentionHandler(client: Client): void {
       }
     }
   });
-}
-
-function getErrorMessage(error: unknown): string {
-  if (error instanceof Error) {
-    if (error.message === 'TIMEOUT') {
-      return "That one timed out. Usually a retry fixes it, or try rephrasing if it keeps failing.";
-    }
-    if (/no.*providers.*available|no allowed providers/i.test(error.message)) {
-      return "The AI service is temporarily unavailable. Try again in a minute.";
-    }
-  }
-
-  const statusCode = (error as { status?: number })?.status
-    || (error as { statusCode?: number })?.statusCode;
-
-  if (statusCode === 402 || statusCode === 429) {
-    return "I've hit my usage limit. Try again later.";
-  }
-
-  if (statusCode && statusCode >= 500) {
-    return "I'm having trouble connecting right now. Try again in a moment.";
-  }
-
-  return "I ran into something unexpected. Try again?";
 }
