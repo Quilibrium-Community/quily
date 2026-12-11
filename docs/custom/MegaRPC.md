@@ -32,6 +32,8 @@ MegaRPC is Quilibrium's privacy-preserving blockchain indexing and query service
 
 The November update says QNS depends on MegaRPC. Quorum Mobile and QNS web call the QNS API. That client integration leaves the current MegaRPC routing behind QNS and the coverage of individual wallet operations unconfirmed. [Quorum Mobile QNS client](https://github.com/QuilibriumNetwork/quorum-mobile/blob/d70c7cf/services/api/qnsClient.ts)
 
+The MegaRPC source became public on December 7, 2026 UTC. Public RPC endpoint access, indexing readiness, and the opening of the bidirectional QUIL/wQUIL bridge each require separate confirmation. [Initial public MegaRPC commit](https://github.com/QuilibriumNetwork/megarpc/commit/ad36379ac9e1a62d6385b15fbae00e15c4b5e073)
+
 ## How MegaRPC queries work
 
 A wallet that queries a conventional RPC directly can expose a wallet address in the request along with the requesting IP address. MegaRPC's design uses oblivious RAM (ORAM) lookups to conceal which indexed data the client requests. Quilibrium indexes and formats chain data for those lookups. This privacy property applies to the supported lookup path. Network observers may still see connection metadata, and separate app or transaction flows have their own privacy properties.
@@ -54,4 +56,4 @@ As of December 1, 2026, MegaRPC was not yet publicly available. Cassandra Heart 
 
 **QConsole.** As of December 1, 2026, MegaRPC and QClient in QConsole were planned for that week, and QClient in QConsole was connected only to devnet. See [Quilibrium Service Classification](Quilibrium-Service-Classification.md).
 
-*Last updated: 2026-12-01*
+*Last updated: 2026-12-11*

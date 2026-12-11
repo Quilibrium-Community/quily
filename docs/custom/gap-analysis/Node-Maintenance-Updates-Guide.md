@@ -50,6 +50,12 @@ Running a Quilibrium node requires ongoing operational attention. The core maint
 
 Node updates deliver new features, consensus changes, and security patches. There are multiple methods to update: the update script, automatic cron scheduling, manual download, and the qclient self-update command.
 
+### Official Releases and Experimental Builds
+
+Compare the version reported by the running node service with the [official release manifest](https://releases.quilibrium.com/release) for your operating system and architecture. The manifest lists the official binaries with their digest and signature files.
+
+On December 7, 2026 UTC, the official manifest listed `2.1.0.25` while a third-party publisher offered experimental `2.1.0.26.0` and `2.1.0.26.1` builds. The publisher documented manual updates for those builds, while nodes installed through the signed release channel can follow its automatic update path. Check which installer or publisher supplied the running binary before choosing an update procedure. [Third-party build and update notes](https://github.com/blacks1ne/quil-release-binaries/releases/tag/v2.1.0.26.1)
+
 ### Using the Update Script (qnode-update.sh)
 
 The recommended update method is the platform-specific update script. On Linux it is `qnode-update.sh`; on macOS it is `qnode-update-macos.sh`. Both are stored at `/opt/quilibrium/node/qnode-update.sh` after initial install.
@@ -698,6 +704,12 @@ On Linux, if a worker participates in fewer consensus certificates and its logs 
 
 [Operator note (2026-11-23 UTC)](https://discord.com/channels/1212446221395042335/1212446222367985726/1574498375355596853) · [Quilibrium Linux service configuration](https://docs.quilibrium.com/docs/run-node/linux_configuration/)
 
+### Direct consensus inbound streams reach capacity
+
+On experimental node build `2.1.0.26.0`, repeated inbound-stream capacity warnings during direct shard consensus can indicate a saturated peer connection. The sender can fall back to the shard's gossip topic if direct delivery fails. Check that the local frame height keeps advancing and investigate if it stalls or falls progressively behind. This warning alone gives no indication of rewards. [Direct delivery and gossip fallback](https://github.com/QuilibriumNetwork/monorepo/pull/1458)
+
+The experimental `2.1.0.26.1` build includes a change that refuses excess direct messages earlier and reports refusals in periodic summaries. Check the release notes for your installed build to confirm whether it includes the change. [Stream handling change](https://github.com/QuilibriumNetwork/monorepo/pull/1479) · [Experimental build notes](https://github.com/blacks1ne/quil-release-binaries/releases/tag/v2.1.0.26.1)
+
 ### Node terminates unexpectedly with storage warning
 
 The node terminates when disk utilization on the partition containing the store reaches the `terminatePercentage` (default 95%).
@@ -839,4 +851,4 @@ qclient node prover status
 
 This shows worker statuses, shard assignments, and storage availability for each worker.
 
-*Last updated: 2026-11-30*
+*Last updated: 2026-12-11*
