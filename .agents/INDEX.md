@@ -66,6 +66,7 @@ This is the main index for all documentation, bug reports, and task management.
 - 📋 [Keep the knowledge base current with the v2.1.0.25 post-quantum migration](tickets/.open/2026-08-23-stale-crypto-docs-after-pqc-migration.md)
 - 📋 [Investigate why Quily started emitting drafting text in answers](tickets/.open/2026-11-22-investigate-upstream-drafting-leaks.md)
 - 📋 [Extract more context from the reviewed Discord archive](tickets/.open/2026-11-23-discord-editorial-second-pass.md)
+- 📋 [Evaluate moving query embeddings off bge-m3 to a model with more providers](tickets/.open/2026-12-11-embedding-model-with-more-providers.md)
 
 ## ✅ Completed Tickets
 
@@ -167,4 +168,4 @@ This is the main index for all documentation, bug reports, and task management.
 
 ---
 
-**Last Updated**: 2026-12-10 11:11:44
+**Last Updated**: 2026-12-11 16:11:56
