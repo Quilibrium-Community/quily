@@ -1,4 +1,4 @@
-import { embedMany } from 'ai';
+import { APICallError, embedMany } from 'ai';
 import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 import type { ChunkWithContext, DocumentChunk } from './types.js';
 
@@ -79,6 +79,13 @@ export async function generateEmbeddings(
   const openrouter = createOpenRouter({
     apiKey,
   });
+  // OpenRouter can return a 429 for embedding batches even with an explicit provider order.
+  const deepinfra = openrouter.textEmbeddingModel(EMBEDDING_MODEL, {
+    provider: { only: ['deepinfra'], allow_fallbacks: false },
+  });
+  const parasail = openrouter.textEmbeddingModel(EMBEDDING_MODEL, {
+    provider: { only: ['parasail'], allow_fallbacks: false },
+  });
 
   const results: DocumentChunk[] = [];
   const total = chunks.length;
@@ -91,16 +98,14 @@ export async function generateEmbeddings(
     const batchNum = Math.floor(i / BATCH_SIZE) + 1;
     const totalBatches = Math.ceil(chunks.length / BATCH_SIZE);
 
-    const { embeddings } = await withRetry(
-      () =>
-        embedMany({
-          model: openrouter.textEmbeddingModel(EMBEDDING_MODEL),
-          values: texts,
-          maxRetries: 0,
-        }),
-      batchNum,
-      totalBatches
-    );
+    const { embeddings } = await withRetry(async () => {
+      try {
+        return await embedMany({ model: deepinfra, values: texts, maxRetries: 0 });
+      } catch (error) {
+        if (!APICallError.isInstance(error) || !error.isRetryable) throw error;
+        return embedMany({ model: parasail, values: texts, maxRetries: 0 });
+      }
+    }, batchNum, totalBatches);
 
     // Attach embeddings to chunks
     for (let j = 0; j < batch.length; j++) {
