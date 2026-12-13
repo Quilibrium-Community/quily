@@ -75,9 +75,9 @@ The December 2026 update described the network as being in a **stabilisation pha
 
 ## Emergency halt and archive-node dependency
 
-During stabilization, Cassie reportedly described a temporary emergency halt for serious security incidents. The [maintainer report](https://github.com/Quilibrium-Community/quily/issues/188) does not establish how the halt would work or when the safeguard would be retired. See [Asset Freezing and Sovereignty](Asset-Freezing-And-Sovereignty.md) for what the protocol allows at the level of individual QUIL funds.
+**Temporary emergency halt.** According to the [maintainer report](https://github.com/Quilibrium-Community/quily/issues/188), Cassie said she has a temporary “panic button” to halt mainnet in a security emergency while the network stabilizes. See [Asset Freezing and Sovereignty](Asset-Freezing-And-Sovereignty.md) for the protocol's rules on freezing individual QUIL funds.
 
-The network currently depends on archive nodes for normal operation. If they go offline, the network can stop working properly. This dependency is a source of centralization that v2.1.1 is expected to address, according to the same maintainer report. The [February 1 livestream](../transcriptions/2026-02-01_qconsole-qkms-quark-launch.md) describes a resolved incident that exposed the risk to frame production when too few archive nodes were available. The [November 21 livestream](../transcriptions/2026-11-21_quilibrium-mainnet-roadmap-news.md) describes the archive nodes' role in retaining network data for recovery.
+**Archive nodes and decentralization.** Mainnet remains partly centralized because it depends on archive nodes for normal operation. If too few archive nodes are available, the network can stop producing frames. According to the same maintainer report, this dependency is expected to last until v2.1.1. The [February 1 livestream](../transcriptions/2026-02-01_qconsole-qkms-quark-launch.md) describes a resolved incident that exposed the risk to frame production when too few archive nodes were available. The [November 21 livestream](../transcriptions/2026-11-21_quilibrium-mainnet-roadmap-news.md) describes the archive nodes' role in retaining network data for recovery.
 
 ## What happened, in order
 
