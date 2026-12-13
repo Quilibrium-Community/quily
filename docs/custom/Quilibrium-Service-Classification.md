@@ -117,7 +117,7 @@ Alongside these sit the cryptographic primitives (commitments, KZG, VRF/VDF help
 
 ## Ecosystem apps and tools
 
-Built on Quilibrium, accessed on their own sites, **not** provisioned through Q Console.
+These apps and tools have their own sites. For a broader community directory covering hosted sites, integrations and related projects, see [InfoQuil (QIndex)](https://www.infoquil.com/).
 
 | Project | What it is | Built by |
 |---|---|---|
@@ -126,7 +126,7 @@ Built on Quilibrium, accessed on their own sites, **not** provisioned through Q 
 | **MegaRPC** | ORAM-based privacy-preserving RPC for Ethereum and Solana. Live in production, powering Quorum Mobile's wallet and QNS's backend. | Quilibrium Inc. |
 | **Klearu demo** | Browser demo of private inference. | Quilibrium Inc. |
 | **Hypersnap** | A fork of Farcaster's Snapchain, running as an alt-fee-basis shard on Quilibrium. A separate protocol that runs *on* Q, not a capability *of* Q. | **Not Quilibrium Inc.** An independent open-source group of ~15 contributors, only one of whom (Cassie) is from Q |
-| Quilscan, ZapMe, Quilibrium Dashboard and others | Community-built tools. | Community |
+| Quilscan, Quilibrium Dashboard and others | Community-built tools. | Community |
 
 **On MegaRPC specifically:** it has been described in livestreams as "a managed service being exposed on Q Console", and Q Console access for external teams wanting API keys has been discussed since March 2026. That access has not landed: MegaRPC is not in the Q Console service registry. Treat it as an announced Quilibrium-operated service that was not yet publicly available as of December 1, 2026, and is not currently a Q Console managed service. As of December 1, 2026, Cassandra Heart said MegaRPC was coming into QConsole, planned for the week of December 1, 2026, and it was not yet publicly available.
 
@@ -169,4 +169,4 @@ And the reverse also holds: **appearing in Q Console does not make something a Q
 
 ---
 
-*Last updated: 2026-12-01*
+*Last updated: 2026-12-13*

@@ -12,8 +12,9 @@
  * recursively; `ingest run --clean` removes docs for projects that disappear.
  *
  * All ecosystem projects are included, even ones (metavm, klearu, quorum, …)
- * that also have richer hand-written docs elsewhere in docs/custom/. The
- * ecosystem entries are additive project-overview cards — they serve "what is
+ * that also have richer hand-written docs elsewhere in docs/custom/, unless
+ * explicitly excluded below. The ecosystem entries are additive project-overview
+ * cards — they serve "what is
  * X / what runs on Quilibrium" queries, while the deep docs serve technical
  * queries — and they don't contradict the deep docs.
  *
@@ -26,6 +27,7 @@ import { resolve, join } from 'path';
 
 const FEED_URL = process.env.ECOSYSTEM_FEED_URL || 'https://quilibrium.com/ecosystem.json';
 const OUT_DIR = resolve(__dirname, '../docs/custom/auto/ecosystem');
+const EXCLUDED_PROJECT_IDS = new Set(['zapme']);
 
 // Exit non-zero when the sync cannot run, so a scheduled workflow reports the
 // breakage rather than passing green having done nothing. See the catch at the
@@ -185,6 +187,7 @@ async function main() {
   let unchanged = 0;
 
   for (const project of projects) {
+    if (EXCLUDED_PROJECT_IDS.has(project.id)) continue;
     const filename = `${project.id}.md`;
     wantedFiles.add(filename);
     const outPath = join(OUT_DIR, filename);

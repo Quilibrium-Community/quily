@@ -161,6 +161,8 @@ Hypersnap uses Protocol Buffers for all inter-node communication:
 
 As of December 1, 2026, Cassandra Heart said there were over 30 Hypersnap clients, most of them (though not all) using self-sovereign signers, with usage trending upward. QConsole's Hypersnap panel shows network statistics (total users, daily active users and a seven-day average).
 
+The community-maintained [Hypersnap Clients and Apps directory](https://github.com/arf0nz0/hypersnap_stuff/tree/main/clients_and_apps) lists compatible clients and applications with project links.
+
 **Snap Compute** is a new primitive meant to revive a Turing-complete social network. As of December 1, 2026, per Cassandra Heart:
 
 - There is an open FIP (Farcaster Improvement Proposal) for it, and an open PR to integrate it into the standard. She was implementing it on the Quorum side.
@@ -200,3 +202,5 @@ A web-based console is under development with planned features:
 - **Language**: Rust
 - **License**: Open source
 - **Latest Version**: v0.11.2 (January 2026)
+
+*Last updated: 2026-12-13*
