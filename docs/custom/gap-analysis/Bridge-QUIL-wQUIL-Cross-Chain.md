@@ -1,7 +1,7 @@
 ---
 title: "Quilibrium Bridge — QUIL/wQUIL Cross-Chain Bridging (NOT LIVE)"
 source: official_docs_synthesis
-date: 2026-12-10
+date: 2026-12-13
 type: technical_reference
 topics:
   - Bridge
@@ -69,9 +69,7 @@ This means Quilibrium does not trust *anyone* about Ethereum's state. It verifie
 
 ## Privacy Advantage of Bridging to Q
 
-When you bridge an asset to Quilibrium, the entry point is public (because Ethereum is public), but where the asset goes on Q -- what address takes possession -- is completely private. Data bridges in encrypted format. The network verifies that the transaction is real and correct but does not know what you actually did.
-
-This means you can give privacy to every single ERC-20 on Ethereum by routing through Q. Coins can come in and come out such that sender and recipient cannot be linked, provided sufficient bridging volume and time have elapsed.
+The planned Ethereum-to-Quilibrium bridge design would keep the entry transaction public on Ethereum and the receiving address private on Quilibrium. The network would verify the transfer using encrypted data. Sufficient transfer volume and elapsed time would help protect the link between sender and recipient.
 
 ## Bridging Commands via qclient
 
@@ -110,7 +108,7 @@ The `payload` parameter is the signed data for the operation. Currently, Ethereu
 
 The roadmap calls for significantly broader bridging support:
 
-- **Standard ERC-20 tokens** -- any ERC-20 except unusual rebasing tokens
+- **Standard ERC-20 tokens**, including USDC and USDT. This is planned and unavailable as of December 13, 2026. Cassandra Heart explained that users could bridge existing supported tokens without obtaining new issuer approval. If the issuer freezes the transfer on Ethereum during the wait for finality, the transfer will not complete on Quilibrium. Tokens with rebasing behavior are outside the described support. See the [December 5 community recap](../../discord/general-recap/2026-12-05.md).
 - **ERC-721 collectibles (NFTs)** -- including bridging IPFS data into encrypted Q collectibles
 - **Native ETH**
 - **Solana SPL tokens**
@@ -121,4 +119,4 @@ The long-term vision includes trustless bridging from Solana, trustless bridging
 
 ---
 
-*Last updated: 2026-11-05*
+*Last updated: 2026-12-13*
