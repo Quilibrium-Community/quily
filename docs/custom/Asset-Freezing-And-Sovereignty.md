@@ -1,7 +1,7 @@
 ---
 title: "Can External Entities Freeze Funds on Quilibrium?"
 source: Community Contribution — synthesized from official docs, FAQ, and Cassie's public statements
-date: 2026-05-31
+date: 2026-12-13
 type: faq
 topics:
   - asset freezing
@@ -44,7 +44,7 @@ topics:
 
 ## Short Answer
 
-**For native QUIL: no.** There is no issuer, no admin key, no protocol-level freeze function, and no shared pool of collateral that a third party could blacklist. The architecture removes the chokepoints that make external freezing possible on issuer-controlled assets.
+**For individual native QUIL funds: no.** Native QUIL has no issuer, no protocol function to freeze individual funds, and no shared pool of collateral that a third party could blacklist. For a network-wide emergency halt during stabilization, see [Mainnet Status](Mainnet-Status-What-Is-Live.md#emergency-halt-and-archive-node-dependency).
 
 **For wQUIL on Ethereum: the bridge itself is non-custodial.** It uses a T-of-N MPC signer, so no single party — including Quilibrium Inc. — can unilaterally mint, burn, or freeze wQUIL through the bridge mechanism. The wQUIL ERC-20 contract was audited, but the audit findings are not reproduced in the docs available here; for the authoritative answer on whether the token contract itself has any admin roles baked into its Solidity code, consult the published audit.
 
@@ -72,7 +72,7 @@ Quilibrium's design dodges each of these layers independently.
 
 QUIL is fair-launched. There is no premine, no VC allocation, no airdrop, no mint authority. It can only be earned by running nodes under identical rules that apply to every participant, including Quilibrium Inc. itself (which holds well under 1% of total supply).
 
-There is no `blacklist()`, no admin key, no pause function, no upgrade authority over QUIL. There is no entity a court order could be served against to freeze QUIL on the network.
+Native QUIL has no issuer or administrator with a `blacklist()` function or equivalent authority to freeze or seize individual funds.
 
 > "Fair launch: No VC allocation, no premine, no airdrops — $QUIL can only be mined."
 >
@@ -202,7 +202,7 @@ Compliance, when it happens, happens at the user level (the recipient checking a
 | Issuer freezes the asset | Impossible — no issuer | No issuer of QUIL exists; bridge mechanism itself is T-of-N MPC, no single party controls it. Whether the wQUIL contract has its own admin roles is a matter for the published audit, not documented in this knowledge base. | Issuer retains freeze powers over the underlying collateral on its home chain — bridging into Q does not remove these |
 | Court order freezes a single shared pool | No shared pool exists | N/A — wQUIL is per-account on Ethereum | Q side uses UTXO model, no commingled pool — but the home-chain bridge contract holding the underlying asset is still freezable by the issuer |
 | Need to separate "good" and "bad" funds after the fact | Pre-empted by compliance bundle — receivers filter at transfer time | Subject to Ethereum-side mechanisms | Same on Q side as native QUIL; home-chain risk unchanged |
-| Protocol admin pauses or seizes funds | No admin, no pause, no seize | Bridge mechanism is non-custodial T-of-N MPC; no single party can act unilaterally | Q has no such mechanism; the underlying asset's issuer may |
+| Administrator freezes or seizes individual funds | No administrator can freeze or seize individual native QUIL funds through the protocol | Bridge mechanism is non-custodial T-of-N MPC; no single party can act unilaterally | Q has no such mechanism; the underlying asset's issuer may |
 
 ---
 
@@ -215,4 +215,4 @@ Compliance, when it happens, happens at the user level (the recipient checking a
 
 ---
 
-*Last updated: 2026-05-31*
+*Last updated: 2026-12-13*
