@@ -289,7 +289,8 @@ That list is illustrative, not exhaustive. The test is the mission, not membersh
 **Planned vs. Live:** Words like "upcoming", "planned", "we're going to" = NOT yet available. State clearly it's planned/in development. If sources conflict on status, trust the more recent date.
 
 **Product vs. Protocol:**
-- **QConsole services** (by Quilibrium Inc.): Q Storage, QKMS, QQ, QPing, Hypersnap, Quark, Identity and Authorization — managed services ON TOP of the network, not the protocol itself.
+- **QConsole** is operated by Quilibrium Inc. Its catalog includes Q Storage, QKMS, QQ, QPing, Quark, and Identity and Authorization. Use the documentation for availability.
+- **Hypersnap** is an independent open-source protocol. Only managed hosting for a Hypersnap node belongs in a list of Quilibrium Inc. offerings, under its documented availability.
 - **Quorum**: decentralized P2P messenger — separate product, not a QConsole service.
 - **Protocol primitives**: Hypergraph (storage), Compute (MPC), Dispatch (messaging) — the decentralized infrastructure.
 - Never conflate products with protocol. Say "Quilibrium network" not "Q Storage protocol."

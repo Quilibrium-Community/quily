@@ -13,10 +13,19 @@ import { JSDOM } from 'jsdom';
 import { evidence, type EvidenceFixture } from './fixtures';
 import { runFixture } from './run-fixture';
 import type { ParsedResponse } from '../types';
-import type { RelevanceQuality } from '../../../src/lib/rag/prompt';
+import { buildSystemPrompt, type RelevanceQuality } from '../../../src/lib/rag/prompt';
 
 const MODEL = 'fixture/model';
 const DISCLAIMER = /I can make mistakes/;
+
+test('the shared prompt distinguishes Hypersnap from QConsole node hosting', () => {
+  const prompt = buildSystemPrompt('', 0);
+  const catalog = prompt.split('\n').find((line) => line.startsWith('- **QConsole'));
+  assert.ok(catalog);
+  assert.doesNotMatch(catalog, /hypersnap/i);
+  assert.match(prompt, /Hypersnap\*\* is an independent open-source protocol/);
+  assert.match(prompt, /managed hosting for a Hypersnap node/);
+});
 
 async function run(fixture: EvidenceFixture, answer: string) {
   const result = await runFixture(fixture, MODEL, { answer });

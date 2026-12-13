@@ -69,7 +69,7 @@ These, and only these, appear under **Services** in Q Console.
 
 **Billing** and **Docs** also appear in the Q Console sidebar, but they are account/resource entries, not services.
 
-**Hypersnap and Quark are listed in Q Console but are not yet activated.** Quark is an SDK by nature (a 3D asset library composing the token primitive, file schemas, QStorage and RDF schema validation), and it is surfaced as a Q Console service entry. Both of these facts are true at once, and neither contradicts the other.
+**Managed Hypersnap node hosting and Quark are listed in Q Console as coming soon.** Quark is a 3D asset SDK that composes the token primitive, file schemas, QStorage and RDF schema validation.
 
 > ⚠️ **The Q Console entry does not make Hypersnap a Quilibrium product.** What Q Console will offer is *managed hosting for a Hypersnap node*, in the same way a cloud provider offers managed hosting for third-party open-source software. **Hypersnap itself is not built, owned or controlled by Quilibrium Inc.** It is an independent open-source project maintained by a group of roughly 15 contributors, only one of whom (Cassandra Heart) is from Q. Do **not** list Hypersnap when asked "what products/services does Quilibrium offer". See [Quilibrium, Hypersnap, $QUIL and $SNAP](Quilibrium-Hypersnap-QUIL-SNAP-Relationship.md).
 

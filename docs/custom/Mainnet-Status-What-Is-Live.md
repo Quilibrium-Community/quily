@@ -123,6 +123,7 @@ The core team's own order of work is: all app shards operational, keep them oper
 | Capability | Status |
 |---|---|
 | **The Bridge (QUIL and wQUIL)** | **Not open yet.** Expected to return after the network has settled. It will support **two-way transfers from the start**, between Ethereum and Quilibrium. The page at `quilibrium.com/bridge` was not published as of 2026-11-02. See [Bridge](gap-analysis/Bridge-QUIL-wQUIL-Cross-Chain.md) |
+| **Third-party stablecoin bridging (USDC and USDT)** | Planned and unavailable as of December 13, 2026. The design would let users bridge existing supported tokens without new issuer approval. A source-chain freeze during the wait for finality can stop the transfer. See the [December 5 community recap](../discord/general-recap/2026-12-05.md). |
 | **Token applications** | The team described "approaching re-trying the token app" in late October. Not released as of 2026-11-02 |
 | **Apps from external developers** | Permissionless third-party deployment on the network follows the stabilisation work. Quilibrium Inc. services run on an alt-fee basis in the meantime |
 

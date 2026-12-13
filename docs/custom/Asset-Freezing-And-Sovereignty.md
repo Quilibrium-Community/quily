@@ -48,7 +48,7 @@ topics:
 
 **For wQUIL on Ethereum: the bridge itself is non-custodial.** It uses a T-of-N MPC signer, so no single party — including Quilibrium Inc. — can unilaterally mint, burn, or freeze wQUIL through the bridge mechanism. The wQUIL ERC-20 contract was audited, but the audit findings are not reproduced in the docs available here; for the authoritative answer on whether the token contract itself has any admin roles baked into its Solidity code, consult the published audit.
 
-**For external third-party assets bridged into Q (e.g. a stablecoin with an issuer-controlled `blacklist()` function): the home-chain issuer's powers still apply to the underlying collateral.** Quilibrium's privacy layer does not add a new commingling failure mode on top, but it cannot remove a freeze capability that is baked into the asset itself on its home chain.
+**USDC and USDT bridging into Quilibrium is planned and unavailable as of December 13, 2026.** Under the planned design, users could bridge existing supported tokens without new issuer approval. An issuer could stop a pending transfer by freezing it on the source chain before finality. The issuer would retain its freeze powers over the underlying collateral after bridging.
 
 This doc explains why, layer by layer.
 
@@ -157,7 +157,9 @@ What the docs available here **do not specify** is whether the wQUIL Solidity co
 
 What can be said from the documented design: no single entity controls the bridge mechanism, and there is no documented mechanism by which Quilibrium Inc. could be compelled to mint, burn, or block wQUIL via the bridge.
 
-### Third-party assets bridged into Quilibrium (e.g. stablecoins)
+### Planned third-party asset bridging, including stablecoins
+
+As of December 13, 2026, bridging third-party stablecoins such as USDC and USDT into Quilibrium is unavailable. Under the planned design, an existing supported ERC-20 can be bridged from Ethereum without new approval from its issuer. The transfer waits for source-chain finality. If Circle or Tether freezes the transfer during that window, it will not complete on Quilibrium. Cassandra Heart described this behavior in the [December 5 community recap](../discord/general-recap/2026-12-05.md).
 
 The Quilibrium roadmap includes broader bridging that would allow ERC-20 assets and ETH itself to be bridged into Q and gain privacy on the Q side:
 
@@ -171,7 +173,7 @@ For example: a centrally-issued stablecoin typically has a `blacklist()` or equi
 
 What Quilibrium *does* avoid is adding new commingling risk on top. Inside Q, the bridged representation would follow the UTXO-per-coin model, not get pooled into a single confidential contract that a third party could blacklist as a unit. So Q removes Layer 2 of the failure stack (no pool commingling), but Layer 1 (issuer freeze powers over the underlying asset) belongs to the asset itself and is unchanged by being bridged.
 
-**The honest summary for any externally-issued third-party asset bridged into Q**: you get Q's privacy and Q's account model on the Q side, but you do not escape the issuer-side freeze risk of the underlying asset. This is a property of the asset, not of Quilibrium.
+Under the planned design, representations on Quilibrium would use its privacy and account model. The issuer would retain its source-chain freeze powers over the underlying asset.
 
 ---
 
@@ -197,9 +199,9 @@ Compliance, when it happens, happens at the user level (the recipient checking a
 
 ## Summary Table
 
-| Failure vector | Native QUIL on Quilibrium | wQUIL on Ethereum | Third-party assets bridged into Q (e.g. stablecoins) |
+| Failure vector | Native QUIL on Quilibrium | wQUIL on Ethereum | Planned third-party asset bridging (e.g. USDC and USDT), unavailable as of December 13, 2026 |
 |---|---|---|---|
-| Issuer freezes the asset | Impossible — no issuer | No issuer of QUIL exists; bridge mechanism itself is T-of-N MPC, no single party controls it. Whether the wQUIL contract has its own admin roles is a matter for the published audit, not documented in this knowledge base. | Issuer retains freeze powers over the underlying collateral on its home chain — bridging into Q does not remove these |
+| Issuer freezes the asset | Impossible — no issuer | No issuer of QUIL exists; bridge mechanism itself is T-of-N MPC, no single party controls it. Whether the wQUIL contract has its own admin roles is a matter for the published audit, not documented in this knowledge base. | A source-chain freeze before finality can stop a pending transfer. The issuer retains its freeze powers over the underlying collateral. |
 | Court order freezes a single shared pool | No shared pool exists | N/A — wQUIL is per-account on Ethereum | Q side uses UTXO model, no commingled pool — but the home-chain bridge contract holding the underlying asset is still freezable by the issuer |
 | Need to separate "good" and "bad" funds after the fact | Pre-empted by compliance bundle — receivers filter at transfer time | Subject to Ethereum-side mechanisms | Same on Q side as native QUIL; home-chain risk unchanged |
 | Administrator freezes or seizes individual funds | No administrator can freeze or seize individual native QUIL funds through the protocol | Bridge mechanism is non-custodial T-of-N MPC; no single party can act unilaterally | Q has no such mechanism; the underlying asset's issuer may |
