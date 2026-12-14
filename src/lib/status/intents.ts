@@ -9,9 +9,13 @@ const network = /\b(?:q|quilibrium|mainnet|the network)\b/i;
 const operations = /\b(?:open|public|live|deploy\w*|launch\w*|use[ds]?|available|permissionless|working|ready|shipp?\w*|released|enabled|online|supported|paid|send|transfer|install|upgrade|reopened)\b/i;
 const yesNo = /(?:^|[?.!,;]\s*|\band\s+)(?:is|are|can|has|have)\b/i;
 const followUp = /^(?:(?:and|what about) )?(?:now|today|currently|still|(?:has|did) (?:it|that) (?:changed?|ship|launch)|(?:is|are) (?:it|that|they) (?:live|open|available|out|ready|working)(?: (?:yet|now|today))?)[?!.\s]*$/i;
+const existingHosting = /(\b(?:anything|everything|apps?|applications?|software|workloads?|services?|functions?|databases?)\s+)(?:currently|already)\s+(?=(?:deployed|hosted|running)\s+(?:on|in|with)\b)/gi;
+const futureHosting = /\b(?:will|would|could)\b[^!?;]*\b(?:live|run|work|be hosted) (?:on|in|with)\b/i;
 
 function topicsFor(query: string, resolveFollowUp = false): StatusTopic[] {
-  const asksCurrent = resolveFollowUp || current.test(query);
+  // In a portability question, timing attached to the existing workload does not describe the destination.
+  const statusWording = futureHosting.test(query) ? query.replace(existingHosting, '$1') : query;
+  const asksCurrent = resolveFollowUp || current.test(statusWording);
   if (!resolveFollowUp && historical.test(query) && !/\b(?:today|now|currently|latest)\b/i.test(query)) return [];
 
   const availability = asksCurrent || (yesNo.test(query) && operations.test(query));
