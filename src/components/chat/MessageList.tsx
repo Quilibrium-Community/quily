@@ -3,12 +3,14 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { NetworkBackground } from './NetworkBackground';
 import { useWelcomeEffects } from '@/src/hooks/useWelcomeEffects';
+import { useShowFollowUpQuestions } from '@/src/hooks/useShowFollowUpQuestions';
 import { MessageBubble } from './MessageBubble';
 import { ThinkingProcess, ThinkingStep } from './ThinkingProcess';
 import { ChatInput } from './ChatInput';
 import { useScrollAnchor } from '@/src/hooks/useScrollAnchor';
 import type { UIMessage } from '@ai-sdk/react';
 import { Logo } from '@/src/components/ui/Logo';
+import { Tooltip } from '@/src/components/ui/Tooltip';
 
 type ChatStatus = 'submitted' | 'streaming' | 'ready' | 'error';
 
@@ -75,6 +77,7 @@ export function MessageList({ messages, status, error, streamError, rateLimitErr
   // stored choice is read, so Minimal users never see them flash in.
   const [welcomeEffects, , welcomeEffectsHydrated] = useWelcomeEffects();
   const showEffects = welcomeEffectsHydrated && welcomeEffects;
+  const [showFollowUpQuestions, , followUpPreferenceHydrated] = useShowFollowUpQuestions();
 
   const isStreaming = status === 'streaming' || status === 'submitted';
 
@@ -161,14 +164,15 @@ export function MessageList({ messages, status, error, streamError, rateLimitErr
             {onQuickAction && (
               <div className="flex flex-wrap justify-center gap-2 mb-10">
                 {QUICK_ACTIONS.map((action) => (
-                  <button
-                    key={action.command}
-                    onClick={() => onQuickAction(action.command)}
-                    className="px-4 py-2 text-sm rounded-full border border-border-strong bg-bg-elevated shadow-sm hover:bg-hover-strong transition-colors text-text-secondary hover:text-text-primary cursor-pointer"
-                    title={action.description}
-                  >
-                    {action.label}
-                  </button>
+                  <Tooltip key={action.command} content={action.description}>
+                    <button
+                      type="button"
+                      onClick={() => onQuickAction(action.command)}
+                      className="min-h-11 cursor-pointer rounded-full border border-border-strong bg-bg-elevated px-4 py-2 text-base text-text-secondary shadow-sm transition-colors hover:bg-hover-strong hover:text-text-primary sm:min-h-0 sm:text-sm"
+                    >
+                      {action.label}
+                    </button>
+                  </Tooltip>
                 ))}
               </div>
             )}
@@ -207,7 +211,8 @@ export function MessageList({ messages, status, error, streamError, rateLimitErr
           const isLastAssistant = index === messages.length - 1 && message.role === 'assistant';
           const isCurrentlyStreaming = isStreaming && isLastAssistant;
           // Only show follow-ups on the last assistant message when not streaming
-          const showFollowUps = isLastAssistant && !isStreaming && followUpQuestions.length > 0;
+          const showFollowUps = followUpPreferenceHydrated && showFollowUpQuestions
+            && isLastAssistant && !isStreaming && followUpQuestions.length > 0;
           const showCorrectionIssue = isLastAssistant && !isStreaming && !!correctionIssueUrl;
           const showRagQuality = isLastAssistant && !isStreaming;
 

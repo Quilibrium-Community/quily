@@ -8,6 +8,7 @@ import { ChatFontSizeSettings } from '@/src/components/ui/ChatFontSizeSettings';
 import { getAvatarUrl } from '@/src/lib/avatar';
 import { useLocalStorage } from '@/src/hooks/useLocalStorage';
 import { useWelcomeEffects } from '@/src/hooks/useWelcomeEffects';
+import { useShowFollowUpQuestions } from '@/src/hooks/useShowFollowUpQuestions';
 import { getRecommendedModels, DEFAULT_MODEL_ID, FREE_MODE_DEFAULT_MODEL_ID, ModelMetadata } from '@/src/lib/openrouter';
 import { getProvider, getActiveProviders, getDefaultProvider } from '@/src/lib/providers';
 import { useChutesSession } from '@/src/hooks/useChutesSession';
@@ -54,6 +55,7 @@ export default function SettingsPage() {
   const [profileName, setProfileName, profileNameHydrated] = useLocalStorage<string>('user-profile-name', 'You');
   const [profileCustomSet, setProfileCustomSet] = useLocalStorage<boolean>('user-profile-custom-set', false);
   const [welcomeEffects, setWelcomeEffects] = useWelcomeEffects();
+  const [showFollowUpQuestions, setShowFollowUpQuestions, followUpPreferenceHydrated] = useShowFollowUpQuestions();
 
   // UI state
   const [inputValue, setInputValue] = useState('');
@@ -1252,6 +1254,28 @@ export default function SettingsPage() {
                   ))}
                 </div>
               )}
+              <button
+                type="button"
+                role="switch"
+                aria-checked={showFollowUpQuestions}
+                onClick={() => setShowFollowUpQuestions(!showFollowUpQuestions)}
+                disabled={!followUpPreferenceHydrated}
+                className="mt-4 flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-lg text-left text-base font-medium text-text-primary sm:text-sm"
+              >
+                Follow-up questions
+                <span
+                  aria-hidden="true"
+                  className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
+                    showFollowUpQuestions ? 'bg-accent' : 'bg-gray-500'
+                  }`}
+                >
+                  <span
+                    className={`absolute top-0.5 left-0.5 size-5 rounded-full bg-white transition-transform ${
+                      showFollowUpQuestions ? 'translate-x-5' : ''
+                    }`}
+                  />
+                </span>
+              </button>
             </div>
           </section>
 

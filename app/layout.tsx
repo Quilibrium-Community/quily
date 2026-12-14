@@ -4,6 +4,7 @@ import localFont from 'next/font/local';
 import { ThemeProvider } from '@/src/components/providers/ThemeProvider';
 import { ThemeColorSync } from '@/src/components/providers/ThemeColorSync';
 import { AppLayout } from '@/src/components/layout/AppLayout';
+import { TooltipProvider } from '@/src/components/ui/Tooltip';
 import './globals.css';
 
 const poppins = Poppins({
@@ -85,7 +86,9 @@ export default function RootLayout({
       <body className="font-sans antialiased">
         <ThemeProvider>
           <ThemeColorSync />
-          <AppLayout>{children}</AppLayout>
+          <TooltipProvider delayDuration={200}>
+            <AppLayout>{children}</AppLayout>
+          </TooltipProvider>
         </ThemeProvider>
       </body>
     </html>

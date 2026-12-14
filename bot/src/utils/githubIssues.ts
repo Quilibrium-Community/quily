@@ -1,22 +1,26 @@
-export interface CreateIssueParams {
+export type CreateIssueParams = {
   title: string;
   correction: string;
   discordUsername: string;
-  originalQuestion: string;
   quilyAnswer: string;
   /** Discord message link to the original bot answer, if available */
   discordMessageLink?: string;
   /** "knowledge" (default) for factual corrections; "behavior" for bot misbehavior reports */
   kind?: 'knowledge' | 'behavior';
-}
+} & (
+  | { source: 'web' }
+  | { source?: undefined; originalQuestion: string }
+);
 
 /**
  * Create a GitHub issue via the REST API.
  * Returns the issue HTML URL on success.
  * Throws on failure (caller should catch and log).
  */
-export async function createGitHubIssue(params: CreateIssueParams): Promise<string> {
-  const token = process.env.GITHUB_TOKEN;
+export async function createGitHubIssue(
+  params: CreateIssueParams,
+  token = process.env.GITHUB_TOKEN,
+): Promise<string> {
   const repo = process.env.GITHUB_REPO || 'Quilibrium-Community/quily';
 
   if (!token) {
@@ -28,31 +32,44 @@ export async function createGitHubIssue(params: CreateIssueParams): Promise<stri
     : '';
 
   const isBehavior = params.kind === 'behavior';
-  const heading = isBehavior ? 'Bot Behavior Report (via Discord)' : 'Correction (via Discord)';
+  const heading = params.source === 'web'
+    ? 'Answer Feedback (via Web)'
+    : isBehavior ? 'Bot Behavior Report (via Discord)' : 'Correction (via Discord)';
   const userSectionTitle = isBehavior ? 'What the user reported:' : 'What the user corrected:';
   const primaryLabel = isBehavior ? 'bot-behavior' : 'knowledge-update';
-  const footer = isBehavior
+  const footer = params.source === 'web'
+    ? '*This issue was automatically created by Quily from a web answer report.*'
+    : isBehavior
     ? '*This issue was automatically created by Quily from a Discord bot-behavior report.*'
     : '*This issue was automatically created by Quily from a Discord correction.*';
 
+  // Indent web reports as code so submitted text cannot insert issue mentions
+  // or render remote images in the public issue.
+  const formatText = (text: string) => text.replace(
+    /^/gm,
+    params.source === 'web' ? '    ' : '> ',
+  );
+  const questionSection = params.source === 'web'
+    ? ''
+    : `\n\n### Original question:\n\n${formatText(params.originalQuestion)}`;
   const body = `## ${heading}
 
 **Reported by:** ${params.discordUsername}
 
 ### What Quily said:
-> ${params.quilyAnswer.replace(/\n/g, '\n> ')}
+
+${formatText(params.quilyAnswer)}
 
 ### ${userSectionTitle}
-> ${params.correction.replace(/\n/g, '\n> ')}
 
-### Original question:
-> ${params.originalQuestion.replace(/\n/g, '\n> ')}
+${formatText(params.correction)}${questionSection}
 ${discordLink}
 ---
 ${footer}`;
 
   const response = await fetch(`https://api.github.com/repos/${repo}/issues`, {
     method: 'POST',
+    signal: AbortSignal.timeout(10_000),
     headers: {
       Authorization: `Bearer ${token}`,
       Accept: 'application/vnd.github+json',

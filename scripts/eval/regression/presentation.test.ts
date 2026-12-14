@@ -69,6 +69,7 @@ async function webFooter(response: ParsedResponse): Promise<{ labels: string[]; 
   const { act } = React;
   const { createRoot } = await import('react-dom/client');
   const { MessageBubble } = await import('../../../src/components/chat/MessageBubble');
+  const { TooltipProvider } = await import('../../../src/components/ui/Tooltip');
 
   const message = {
     id: 'fixture',
@@ -88,10 +89,11 @@ async function webFooter(response: ParsedResponse): Promise<{ labels: string[]; 
   document.body.appendChild(container);
   const root = createRoot(container);
   await act(async () => {
-    root.render(React.createElement(MessageBubble, {
+    const bubble = React.createElement(MessageBubble, {
       message: message as never,
       ragQuality: response.ragQuality as RelevanceQuality,
-    }));
+    });
+    root.render(React.createElement(TooltipProvider, null, bubble));
   });
   const toggle = [...container.querySelectorAll('button')].find((b) => /\d+ sources?/.test(b.textContent ?? ''));
   if (toggle) await act(async () => { toggle.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true })); });
