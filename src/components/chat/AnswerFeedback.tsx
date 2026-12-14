@@ -8,15 +8,18 @@ import { Tooltip } from '@/src/components/ui/Tooltip';
 import {
   MAX_FEEDBACK_ANSWER_LENGTH,
   MAX_FEEDBACK_NOTE_LENGTH,
+  MAX_FEEDBACK_QUESTION_LENGTH,
   MIN_FEEDBACK_NOTE_WORDS,
   countFeedbackNoteWords,
 } from '@/src/lib/answerFeedback';
 
-export function AnswerFeedback({ answer }: { answer: string }) {
+export function AnswerFeedback({ answer, question }: { answer: string; question?: string }) {
   const isDevelopment = process.env.NODE_ENV === 'development';
   const notesId = useId();
   const [open, setOpen] = useState(false);
   const [notes, setNotes] = useState('');
+  const [includeQuestion, setIncludeQuestion] = useState(true);
+  const reportQuestion = question?.trim().slice(0, MAX_FEEDBACK_QUESTION_LENGTH).trimEnd() || undefined;
   const hasEnoughWords = countFeedbackNoteWords(notes) >= MIN_FEEDBACK_NOTE_WORDS;
   const [issueUrl, setIssueUrl] = useState('');
   const [previewSent, setPreviewSent] = useState(false);
@@ -53,6 +56,7 @@ export function AnswerFeedback({ answer }: { answer: string }) {
         body: JSON.stringify({
           notes: trimmedNotes,
           answer: answer.slice(0, MAX_FEEDBACK_ANSWER_LENGTH),
+          question: includeQuestion ? reportQuestion : undefined,
           verificationToken,
         }),
       });
@@ -85,6 +89,7 @@ export function AnswerFeedback({ answer }: { answer: string }) {
     <Dialog.Root open={open} onOpenChange={(nextOpen) => {
       if (requestPending.current) return;
       setOpen(nextOpen);
+      if (nextOpen) setIncludeQuestion(true);
       setVerificationToken(isDevelopment ? '' : null);
       setPreviewSent(false);
       setError('');
@@ -115,7 +120,7 @@ export function AnswerFeedback({ answer }: { answer: string }) {
                 ? 'Your feedback is available on GitHub.'
                 : isDevelopment
                   ? 'Try the feedback form locally without creating a GitHub issue.'
-                  : 'Your notes and the answer you flagged will be posted in a public GitHub issue. Only send if you’re comfortable sharing them publicly.'}
+                  : 'Quily’s answer and your notes will be posted in a public GitHub issue.'}
           </Dialog.Description>
           {submitted ? (
             <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
@@ -141,6 +146,18 @@ export function AnswerFeedback({ answer }: { answer: string }) {
                 disabled={sending}
                 className="w-full rounded-lg border border-border bg-bg-base p-3 text-base text-text-primary focus-visible:ring-2 focus-visible:ring-accent sm:text-sm"
               />
+              {reportQuestion && (
+                <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base text-text-primary sm:text-sm">
+                  <input
+                    type="checkbox"
+                    checked={includeQuestion}
+                    disabled={sending}
+                    onChange={(event) => setIncludeQuestion(event.target.checked)}
+                    className="size-4 shrink-0 accent-accent focus-visible:ring-2 focus-visible:ring-accent"
+                  />
+                  Include my question in the public report
+                </label>
+              )}
               {!isDevelopment && <Turnstile inline verified={verificationToken !== null} onVerify={onVerified} onExpire={onVerificationExpired} onError={onVerificationError} resetSignal={resetSignal} />}
               {verificationToken === null && !verificationError && (
                 <p role="status" className="text-base text-text-muted sm:text-sm">Waiting for verification…</p>
