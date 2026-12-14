@@ -163,6 +163,22 @@ test('ordinary phrasings cannot present unverified current mainnet state from th
   }
 });
 
+test('workload portability follow-ups reach the documented answer path', async () => {
+  const previousQuestion = 'Can you explain FFX serverless functions and Relational SQL on Q Console?';
+  const answer = 'Portability depends on the runtimes, SQL features, and services each workload needs [1].';
+  for (const query of [
+    'so anything currently deployed on say vercel, supabase, neon.... will be able to live on Q?',
+    'Would apps currently deployed on another cloud run on Quilibrium?',
+  ]) {
+    const response = await runFixture({ ...evidence.high, query }, model, { answer, previousQuestion });
+    assert.equal(response.web.text, answer);
+    assert.equal(response.discord.text, answer);
+  }
+
+  const status = await runStatus('Will apps currently hosted on another cloud be able to live on Q today?', {});
+  for (const text of [status.web.text, status.discord.text]) assert.match(text, /current status.*verified/i);
+});
+
 test('a numeric Quilibrium version uses the official manifest, while product releases use their own evidence', async () => {
   const records = { 'node-release.json': { observedAt: new Date().toISOString(), version: '2.1.0.53' } };
   const current = await runStatus('Is Quilibrium 2.1.0.26.1 official?', records);
