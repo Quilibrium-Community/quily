@@ -8,6 +8,7 @@ import { expandLinkPlaceholders, PARTIAL_PLACEHOLDER_REGEX } from '@/src/lib/rag
 import { MarkdownRenderer } from './MarkdownRenderer';
 import { SourcesCitation } from './SourcesCitation';
 import { FollowUpQuestions } from './FollowUpQuestions';
+import { AnswerFeedback } from './AnswerFeedback';
 import { CopyButton } from '@/src/components/ui/CopyButton';
 import { Icon } from '@/src/components/ui/Icon';
 import type { UIMessage } from '@ai-sdk/react';
@@ -203,34 +204,17 @@ export const MessageBubble = memo(function MessageBubble({
         />
       )}
 
-      {/* Disclaimer callout - only show after streaming completes (suppressed when confidence warning shown) */}
-      {!isStreaming && !showConfidenceWarning && (
-        <div className="callout-info mt-4 text-base sm:text-sm">
-          <p>
-            I can make mistakes, always check the{' '}
-            <a
-              href="https://docs.quilibrium.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="link-unstyled"
-            >
-              official docs
-            </a>
-            . If I&apos;m wrong, tell me the right answer and I&apos;ll flag it for review.
-          </p>
-        </div>
-      )}
-
       {/* Footer with copy button and disclaimer - only show after streaming completes */}
       {!isStreaming && (
         <div className="flex items-center justify-between mt-4 pt-3 border-t border-border">
-          {textContent && (
-            <CopyButton
-              text={textContent}
-              size="lg"
-              variant="minimal"
-            />
-          )}
+          <div className="flex shrink-0 items-center gap-2">
+            {textContent && (
+              <>
+                <CopyButton text={textContent} size="lg" variant="minimal" />
+                <AnswerFeedback answer={textContent} />
+              </>
+            )}
+          </div>
           <p className="flex items-center gap-2 text-sm text-text-muted">
             <Icon name="alert-circle" size={16} className="shrink-0" />
             <span>

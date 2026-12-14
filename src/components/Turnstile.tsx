@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useCallback, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 declare global {
   interface Window {
@@ -22,16 +22,46 @@ declare global {
       remove: (widgetId: string) => void;
       getResponse: (widgetId: string) => string | undefined;
     };
-    __turnstileLoaded?: boolean;
   }
+}
+
+let scriptLoad: Promise<void> | undefined;
+
+function loadTurnstile() {
+  if (window.turnstile) return Promise.resolve();
+  scriptLoad ??= new Promise<void>((resolve, reject) => {
+    const script = document.createElement('script');
+    const fail = () => {
+      clearTimeout(timeout);
+      script.remove();
+      scriptLoad = undefined;
+      reject(new Error('Turnstile script did not load'));
+    };
+    const timeout = setTimeout(fail, 15_000);
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    script.onload = () => {
+      if (!window.turnstile) {
+        fail();
+        return;
+      }
+      clearTimeout(timeout);
+      resolve();
+    };
+    script.onerror = fail;
+    document.head.appendChild(script);
+  });
+  return scriptLoad;
 }
 
 interface TurnstileProps {
   onVerify: (token: string) => void;
+  verified: boolean;
   onError?: () => void;
   onExpire?: () => void;
   /** Increment to request a fresh token (tokens are single-use). */
   resetSignal?: number;
+  inline?: boolean;
 }
 
 /**
@@ -41,103 +71,53 @@ interface TurnstileProps {
  * - Normal users: Verification happens automatically in background, callback fires immediately
  * - Suspicious users (VPN, etc): Checkbox appears, callback fires after they complete it
  *
- * The widget is positioned at the bottom of the chat area and only visible when
- * Cloudflare requires user interaction.
+ * The widget stays mounted so it can refresh after verification.
  */
-export function Turnstile({ onVerify, onError, onExpire, resetSignal = 0 }: TurnstileProps) {
+export function Turnstile({ onVerify, verified, onError, onExpire, resetSignal = 0, inline = false }: TurnstileProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
-  const [isVisible, setIsVisible] = useState(true);
-
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
-
-  const renderWidget = useCallback(() => {
-    if (!containerRef.current || !window.turnstile || !siteKey) return;
-    if (widgetIdRef.current) return; // Already rendered
-
-    try {
-      widgetIdRef.current = window.turnstile.render(containerRef.current, {
-        sitekey: siteKey,
-        callback: (token: string) => {
-          console.log('[Turnstile] Verification successful');
-          onVerify(token);
-        },
-        'error-callback': () => {
-          console.error('[Turnstile] Widget error');
-          onError?.();
-        },
-        'expired-callback': () => {
-          console.log('[Turnstile] Token expired');
-          setIsVisible(true); // Show widget again if token expires
-          onExpire?.();
-        },
-        theme: 'auto',
-        size: 'normal',
-        appearance: 'interaction-only',
-        'refresh-expired': 'auto',
-      });
-      console.log('[Turnstile] Widget rendered:', widgetIdRef.current);
-    } catch (err) {
-      console.error('[Turnstile] Render failed:', err);
-    }
-  }, [siteKey, onVerify, onError, onExpire]);
 
   useEffect(() => {
     if (!siteKey) {
-      console.warn('[Turnstile] No site key configured');
-      // No site key = no protection needed, call onVerify with empty token
-      // Server will skip verification if TURNSTILE_SECRET_KEY is also missing
       onVerify('');
-      setIsVisible(false);
       return;
     }
 
-    // Script already loaded
-    if (window.turnstile && window.__turnstileLoaded) {
-      renderWidget();
-      return;
-    }
-
-    // Script element already exists (e.g., from previous mount)
-    const existingScript = document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]');
-    if (existingScript) {
-      const checkReady = setInterval(() => {
-        if (window.turnstile) {
-          clearInterval(checkReady);
-          window.__turnstileLoaded = true;
-          renderWidget();
-        }
-      }, 50);
-      return () => clearInterval(checkReady);
-    }
-
-    // Load script
-    const script = document.createElement('script');
-    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
-    script.async = true;
-    script.onload = () => {
-      window.__turnstileLoaded = true;
-      setTimeout(renderWidget, 50);
-    };
-    script.onerror = () => {
-      console.error('[Turnstile] Failed to load script');
-      // On script load failure, allow through (fail open for UX)
-      onVerify('');
-      setIsVisible(false);
-    };
-    document.head.appendChild(script);
+    let active = true;
+    loadTurnstile().catch((error) => {
+      if (active && !inline) onVerify('');
+      throw error;
+    }).then(() => {
+      if (!active || !containerRef.current || !window.turnstile) return;
+      widgetIdRef.current = window.turnstile.render(containerRef.current, {
+        sitekey: siteKey,
+        callback: onVerify,
+        'error-callback': onError,
+        'expired-callback': onExpire,
+        theme: 'auto',
+        size: inline ? 'compact' : 'normal',
+        appearance: 'interaction-only',
+        'refresh-expired': 'auto',
+      });
+    }).catch((error) => {
+      if (!active) return;
+      console.error('[Turnstile] Failed to initialize widget:', error);
+      onError?.();
+    });
 
     return () => {
+      active = false;
       if (widgetIdRef.current && window.turnstile) {
         try {
           window.turnstile.remove(widgetIdRef.current);
-        } catch {
-          // Ignore cleanup errors
+        } catch (error) {
+          console.error('[Turnstile] Widget cleanup failed:', error);
         }
         widgetIdRef.current = null;
       }
     };
-  }, [siteKey, renderWidget, onVerify]);
+  }, [siteKey, onVerify, onError, onExpire, inline]);
 
   // After each send the spent token is useless, so fetch a new one. This keeps
   // chat working even when the browser drops the turnstile_verified cookie.
@@ -147,19 +127,18 @@ export function Turnstile({ onVerify, onError, onExpire, resetSignal = 0 }: Turn
       window.turnstile.reset(widgetIdRef.current);
     } catch (err) {
       console.error('[Turnstile] Reset failed:', err);
+      onError?.();
     }
-  }, [resetSignal]);
+  }, [resetSignal, onError]);
 
-  // Don't render anything if not visible or no site key
-  if (!isVisible || !siteKey) {
+  if (!siteKey) {
     return null;
   }
 
-  // Position at bottom center of chat area
   return (
     <div
       ref={containerRef}
-      className="absolute bottom-24 left-1/2 -translate-x-1/2 z-50"
+      className={verified ? 'hidden' : 'flex shrink-0 justify-center'}
       aria-label="Security verification"
     />
   );

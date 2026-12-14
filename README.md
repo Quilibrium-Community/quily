@@ -351,6 +351,7 @@ The eval harness sends queries to the chat API, parses streaming responses, and 
 | `SUPABASE_URL` | Yes | Supabase URL (for scripts) |
 | `SUPABASE_SERVICE_KEY` | Yes | Service key (for scripts) |
 | `GITHUB_TOKEN` | Yes | For docs sync (no scopes needed) |
+| `GITHUB_FEEDBACK_TOKEN` | Web answer reports only | Server-side GitHub token with Issues write access to `GITHUB_REPO` (defaults to `Quilibrium-Community/quily`) |
 | `OPENROUTER_API_KEY` | Yes | LLM provider key (embeddings and chat) |
 | `NEXT_PUBLIC_FREE_MODE` | No | Serve all users with the server's key |
 | `CHUTES_OAUTH_CLIENT_ID` | No | Chutes OAuth client ID (for Sign in with Chutes) |
@@ -366,7 +367,7 @@ The eval harness sends queries to the chat API, parses streaming responses, and 
 | `COHERE_API_KEY` | No | Enables reranking (paid, highest quality) |
 | `CLOUDFLARE_ACCOUNT_ID` | No | Free reranking via Workers AI |
 | `CLOUDFLARE_API_TOKEN` | No | Free reranking via Workers AI |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | No | Cloudflare Turnstile bot protection |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Production web answer reports | Cloudflare Turnstile bot protection |
 | `DISCORD_BOT_TOKEN`, `DISCORD_CLIENT_ID`, `DISCORD_CHANNEL_IDS` | Bot only | Discord bot and Discord sync |
 | `DEBUG_BYPASS_TOKEN` | No | Lets `yarn prod-curl` debug production |
 
@@ -485,4 +486,4 @@ AGPL-3.0 license
 
 ---
 
-*Last updated: 2026-12-10*
+*Last updated: 2026-12-14*

@@ -1,0 +1,168 @@
+'use client';
+
+import * as Dialog from '@radix-ui/react-dialog';
+import { useCallback, useId, useRef, useState, type FormEvent } from 'react';
+import { Turnstile } from '@/src/components/Turnstile';
+import { Icon } from '@/src/components/ui/Icon';
+import { Tooltip } from '@/src/components/ui/Tooltip';
+import {
+  MAX_FEEDBACK_ANSWER_LENGTH,
+  MAX_FEEDBACK_NOTE_LENGTH,
+  MIN_FEEDBACK_NOTE_WORDS,
+  countFeedbackNoteWords,
+} from '@/src/lib/answerFeedback';
+
+export function AnswerFeedback({ answer }: { answer: string }) {
+  const isDevelopment = process.env.NODE_ENV === 'development';
+  const notesId = useId();
+  const [open, setOpen] = useState(false);
+  const [notes, setNotes] = useState('');
+  const hasEnoughWords = countFeedbackNoteWords(notes) >= MIN_FEEDBACK_NOTE_WORDS;
+  const [issueUrl, setIssueUrl] = useState('');
+  const [previewSent, setPreviewSent] = useState(false);
+  const submitted = Boolean(issueUrl) || previewSent;
+  const [error, setError] = useState('');
+  const [verificationError, setVerificationError] = useState(false);
+  const [sending, setSending] = useState(false);
+  const requestPending = useRef(false);
+  const [verificationToken, setVerificationToken] = useState<string | null>(isDevelopment ? '' : null);
+  const [resetSignal, setResetSignal] = useState(0);
+  const onVerificationExpired = useCallback(() => setVerificationToken(null), []);
+  const onVerificationError = useCallback(() => {
+    setVerificationToken(null);
+    setVerificationError(true);
+  }, []);
+  const onVerified = useCallback((token: string) => {
+    setVerificationToken(token);
+    setVerificationError(false);
+  }, []);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmedNotes = notes.trim();
+    if (!hasEnoughWords || verificationToken === null || requestPending.current || submitted) return;
+
+    requestPending.current = true;
+    setSending(true);
+    setError('');
+    try {
+      const response = await fetch('/api/answer-feedback', {
+        method: 'POST',
+        signal: AbortSignal.timeout(25_000),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          notes: trimmedNotes,
+          answer: answer.slice(0, MAX_FEEDBACK_ANSWER_LENGTH),
+          verificationToken,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        setError(result.message || result.error || 'Could not send feedback. Please try again.');
+        return;
+      }
+      if (result.preview) {
+        setPreviewSent(true);
+      } else {
+        setIssueUrl(result.url);
+      }
+      setNotes('');
+    } catch {
+      setError('Could not confirm submission. Check GitHub before sending again.');
+    } finally {
+      requestPending.current = false;
+      setSending(false);
+      if (verificationToken) {
+        setVerificationToken(null);
+        setResetSignal((signal) => signal + 1);
+      }
+    }
+  }
+
+  const triggerLabel = issueUrl ? 'View answer report' : 'Report this answer';
+
+  return (
+    <Dialog.Root open={open} onOpenChange={(nextOpen) => {
+      if (requestPending.current) return;
+      setOpen(nextOpen);
+      setVerificationToken(isDevelopment ? '' : null);
+      setPreviewSent(false);
+      setError('');
+      setVerificationError(false);
+      setResetSignal(0);
+    }}>
+      <Tooltip content={triggerLabel}>
+        <Dialog.Trigger asChild>
+          <button
+            type="button"
+            aria-label={triggerLabel}
+            className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded hover:bg-surface/10 focus-visible:ring-2 focus-visible:ring-accent sm:min-h-0 sm:min-w-0 sm:hover:bg-transparent dark:hover:bg-surface/15 sm:dark:hover:bg-transparent"
+          >
+            <Icon name={issueUrl ? 'check' : 'thumbs-down'} size={20} className={issueUrl ? 'text-green-400' : 'text-gray-400 dark:text-gray-500'} />
+          </button>
+        </Dialog.Trigger>
+      </Tooltip>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
+        <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto rounded-t-xl border border-border bg-bg-base p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:w-full sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:p-6">
+          <Dialog.Title className="text-lg font-semibold text-text-primary">
+            {previewSent ? 'Test submission complete' : issueUrl ? 'Feedback sent' : 'Report this answer'}
+          </Dialog.Title>
+          <Dialog.Description className="mt-2 text-base text-text-secondary sm:text-sm">
+            {previewSent
+              ? 'The local form accepted your report. No GitHub issue was created.'
+              : issueUrl
+                ? 'Your feedback is available on GitHub.'
+                : isDevelopment
+                  ? 'Try the feedback form locally without creating a GitHub issue.'
+                  : 'Your notes and the answer you flagged will be posted in a public GitHub issue. Only send if you’re comfortable sharing them publicly.'}
+          </Dialog.Description>
+          {submitted ? (
+            <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+              <Dialog.Close asChild>
+                <button type="button" className="min-h-11 rounded-lg border border-border px-4 text-base sm:text-sm">Close</button>
+              </Dialog.Close>
+              {issueUrl && <a href={issueUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center px-2 text-base underline sm:text-sm">
+                View GitHub issue
+              </a>}
+            </div>
+          ) : (
+            <form onSubmit={submit} className="mt-4 space-y-3">
+              <label htmlFor={notesId} className="block text-base font-medium text-text-primary sm:text-sm">
+                What was wrong? (at least {MIN_FEEDBACK_NOTE_WORDS} words)
+              </label>
+              <textarea
+                id={notesId}
+                required
+                rows={4}
+                maxLength={MAX_FEEDBACK_NOTE_LENGTH}
+                value={notes}
+                onChange={(event) => setNotes(event.target.value)}
+                disabled={sending}
+                className="w-full rounded-lg border border-border bg-bg-base p-3 text-base text-text-primary focus-visible:ring-2 focus-visible:ring-accent sm:text-sm"
+              />
+              {!isDevelopment && <Turnstile inline verified={verificationToken !== null} onVerify={onVerified} onExpire={onVerificationExpired} onError={onVerificationError} resetSignal={resetSignal} />}
+              {verificationToken === null && !verificationError && (
+                <p role="status" className="text-base text-text-muted sm:text-sm">Waiting for verification…</p>
+              )}
+              {verificationError && <p role="alert" className="text-base text-text-primary sm:text-sm">Verification could not load. Reopen this form to try again.</p>}
+              {error && <p role="alert" className="text-base text-text-primary sm:text-sm">{error}</p>}
+              <div className="flex flex-wrap justify-end gap-2">
+                <Dialog.Close asChild>
+                  <button type="button" disabled={sending} className="min-h-11 rounded-lg border border-border px-4 text-base disabled:opacity-50 sm:text-sm">Cancel</button>
+                </Dialog.Close>
+                <button
+                  type="submit"
+                  disabled={!hasEnoughWords || verificationToken === null || sending}
+                  className="min-h-11 rounded-lg bg-accent px-4 text-base font-medium text-white disabled:opacity-50 sm:text-sm"
+                >
+                  {sending ? 'Sending…' : isDevelopment ? 'Send test feedback' : 'Send feedback'}
+                </button>
+              </div>
+            </form>
+          )}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}

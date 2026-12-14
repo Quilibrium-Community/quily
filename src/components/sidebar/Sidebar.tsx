@@ -7,7 +7,7 @@ import { ConversationList } from './ConversationList';
 import { SearchModal } from './SearchModal';
 import { Icon } from '@/src/components/ui/Icon';
 import { LogoIcon } from '@/src/components/ui/LogoIcon';
-import { Tooltip, TooltipProvider } from '@/src/components/ui/Tooltip';
+import { Tooltip } from '@/src/components/ui/Tooltip';
 import { useLocalStorage } from '@/src/hooks/useLocalStorage';
 import { useWelcomeEffects } from '@/src/hooks/useWelcomeEffects';
 import { useConversationStore } from '@/src/stores/conversationStore';
@@ -126,96 +126,94 @@ export function Sidebar() {
       </div>
 
       {/* Desktop collapsed sidebar - only visible on lg+ when sidebar is closed */}
-      <TooltipProvider delayDuration={150}>
-        <nav
-          className={`
-            hidden lg:flex fixed inset-y-0 left-0 z-40 w-14 bg-bg-muted flex-col items-center pt-2 pb-4 border-r border-surface/10
-            transition-opacity duration-200
-            ${sidebarOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'}
-          `}
+      <nav
+        className={`
+          hidden lg:flex fixed inset-y-0 left-0 z-40 w-14 bg-bg-muted flex-col items-center pt-2 pb-4 border-r border-surface/10
+          transition-opacity duration-200
+          ${sidebarOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'}
+        `}
+      >
+        {/* Expand button */}
+        <button
+          onClick={openSidebar}
+          className={iconButtonClass}
+          aria-label="Expand sidebar"
         >
-          {/* Expand button */}
+          <Icon name="menu" size={20} />
+        </button>
+
+        {/* New Chat */}
+        <Tooltip side="right" content="New chat">
+          <button
+            onClick={handleNewChat}
+            className={`${iconButtonClass} mt-2 text-accent! hover:text-accent!`}
+            aria-label="New chat"
+          >
+            <Icon name="plus" size={20} />
+          </button>
+        </Tooltip>
+
+        {/* Chat List */}
+        <Tooltip side="right" content="Chat history">
           <button
             onClick={openSidebar}
             className={iconButtonClass}
-            aria-label="Expand sidebar"
+            aria-label="Chat history"
           >
-            <Icon name="menu" size={20} />
+            <Icon name="message-square" size={20} />
           </button>
+        </Tooltip>
 
-          {/* New Chat */}
-          <Tooltip content="New chat">
-            <button
-              onClick={handleNewChat}
-              className={`${iconButtonClass} mt-2 text-accent! hover:text-accent!`}
-              aria-label="New chat"
-            >
-              <Icon name="plus" size={20} />
-            </button>
-          </Tooltip>
+        {/* Search */}
+        <Tooltip side="right" content="Search">
+          <button
+            onClick={openSearch}
+            className={iconButtonClass}
+            aria-label="Search"
+          >
+            <Icon name="search" size={20} />
+          </button>
+        </Tooltip>
 
-          {/* Chat List */}
-          <Tooltip content="Chat history">
-            <button
-              onClick={openSidebar}
-              className={iconButtonClass}
-              aria-label="Chat history"
-            >
-              <Icon name="message-square" size={20} />
-            </button>
-          </Tooltip>
+        {/* About */}
+        <Tooltip side="right" content="About">
+          <Link
+            href="/about"
+            className={iconButtonClass}
+            aria-label="About"
+          >
+            <Icon name="info" size={20} />
+          </Link>
+        </Tooltip>
 
-          {/* Search */}
-          <Tooltip content="Search">
-            <button
-              onClick={openSearch}
-              className={iconButtonClass}
-              aria-label="Search"
-            >
-              <Icon name="search" size={20} />
-            </button>
-          </Tooltip>
+        {/* Links */}
+        <Tooltip side="right" content="Quilibrium Links">
+          <a
+            href="https://quilibrium.one/links"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={iconButtonClass}
+            aria-label="Quilibrium Links"
+          >
+            <Icon name="link" size={20} />
+          </a>
+        </Tooltip>
 
-          {/* About */}
-          <Tooltip content="About">
-            <Link
-              href="/about"
-              className={iconButtonClass}
-              aria-label="About"
-            >
-              <Icon name="info" size={20} />
-            </Link>
-          </Tooltip>
+        {/* Spacer */}
+        <div className="flex-1" />
 
-          {/* Links */}
-          <Tooltip content="Quilibrium Links">
-            <a
-              href="https://quilibrium.one/links"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={iconButtonClass}
-              aria-label="Quilibrium Links"
-            >
-              <Icon name="link" size={20} />
-            </a>
-          </Tooltip>
-
-          {/* Spacer */}
-          <div className="flex-1" />
-
-          {/* Settings at bottom */}
-          <Tooltip content="Settings">
-            <Link
-              href="/settings"
-              className={`${iconButtonClass} relative`}
-              aria-label="Settings"
-            >
-              <span className={`absolute top-1.5 right-1.5 w-2 h-2 rounded-full ${isConnected ? 'bg-green-500' : 'bg-red-500'}`} />
-              <Icon name="settings" size={20} />
-            </Link>
-          </Tooltip>
-        </nav>
-      </TooltipProvider>
+        {/* Settings at bottom */}
+        <Tooltip side="right" content="Settings">
+          <Link
+            href="/settings"
+            className={`${iconButtonClass} relative`}
+            aria-label="Settings"
+          >
+            <span className={`absolute top-1.5 right-1.5 w-2 h-2 rounded-full ${isConnected ? 'bg-green-500' : 'bg-red-500'}`} />
+            <Icon name="settings" size={20} />
+          </Link>
+        </Tooltip>
+      </nav>
 
       {/* Backdrop - only visible on mobile when sidebar is open */}
       {sidebarOpen && (

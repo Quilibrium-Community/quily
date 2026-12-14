@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import { Icon } from '@/src/components/ui/Icon';
+import { Tooltip } from '@/src/components/ui/Tooltip';
 
 interface CopyButtonProps {
   text: string;
@@ -56,26 +57,30 @@ export function CopyButton({
       ? 'hover:text-gray-600 dark:hover:text-gray-300 hover:bg-surface/10 dark:hover:bg-surface/15 sm:hover:bg-transparent sm:dark:hover:bg-transparent'
       : 'bg-gray-700 dark:bg-gray-600 hover:bg-gray-600 dark:hover:bg-gray-500';
 
+  const label = copied ? 'Copied!' : 'Copy to clipboard';
+
   return (
-    <button
-      onClick={handleCopy}
-      className={`${baseStyles} ${paddingStyles} ${variantStyles} ${className}`}
-      aria-label={copied ? 'Copied!' : 'Copy to clipboard'}
-      title={copied ? 'Copied!' : 'Copy to clipboard'}
-    >
-      {copied ? (
-        <Icon
-          name="check"
-          size={iconSize}
-          className="text-green-400 sm:w-5 sm:h-5"
-        />
-      ) : (
-        <Icon
-          name="copy"
-          size={iconSize}
-          className={`sm:w-5 sm:h-5 ${variant === 'minimal' ? 'text-gray-400 dark:text-gray-500' : 'text-gray-300 dark:text-gray-400'}`}
-        />
-      )}
-    </button>
+    <Tooltip content={label}>
+      <button
+        type="button"
+        onClick={handleCopy}
+        className={`${baseStyles} ${paddingStyles} ${variantStyles} ${className}`}
+        aria-label={label}
+      >
+        {copied ? (
+          <Icon
+            name="check"
+            size={iconSize}
+            className="text-green-400 sm:w-5 sm:h-5"
+          />
+        ) : (
+          <Icon
+            name="copy"
+            size={iconSize}
+            className={`sm:w-5 sm:h-5 ${variant === 'minimal' ? 'text-gray-400 dark:text-gray-500' : 'text-gray-300 dark:text-gray-400'}`}
+          />
+        )}
+      </button>
+    </Tooltip>
   );
 }

@@ -144,7 +144,21 @@ export default function HomePage() {
   }
 
   return (
-    <div className="h-full relative">
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="min-h-0 flex-1">
+        <ChatContainer
+          key={chatRevision}
+          providerId={providerId}
+          onProviderChange={setProviderId}
+          apiKey={apiKey}
+          onApiKeyChange={setApiKey}
+          model={activeModel}
+          conversationId={activeId}
+          turnstileToken={turnstileToken}
+          onTurnstileTokenUsed={handleTurnstileTokenUsed}
+        />
+      </div>
+
       {/* Turnstile widget lives here (outside keyed ChatContainer) so it
           persists across chat switches. Uses 'interaction-only' appearance:
           most users never see it. Server sets session cookie after first
@@ -152,22 +166,12 @@ export default function HomePage() {
       {!hasExistingSession && (
         <Turnstile
           onVerify={handleTurnstileVerify}
+          verified={turnstileToken !== null}
           onExpire={handleTurnstileExpire}
           resetSignal={turnstileResetSignal}
         />
       )}
 
-      <ChatContainer
-        key={chatRevision}
-        providerId={providerId}
-        onProviderChange={setProviderId}
-        apiKey={apiKey}
-        onApiKeyChange={setApiKey}
-        model={activeModel}
-        conversationId={activeId}
-        turnstileToken={turnstileToken}
-        onTurnstileTokenUsed={handleTurnstileTokenUsed}
-      />
     </div>
   );
 }

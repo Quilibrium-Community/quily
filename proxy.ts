@@ -27,6 +27,7 @@ interface RateLimitConfig {
 const RATE_LIMITS: Record<string, RateLimitConfig> = {
   '/api/chat': { windowMs: 60_000, maxRequests: 20 }, // 20 req/min
   '/api/auth': { windowMs: 60_000, maxRequests: 30 }, // 30 req/min for auth endpoints
+  '/api/answer-feedback': { windowMs: 60_000, maxRequests: 3 },
   default: { windowMs: 60_000, maxRequests: 60 }, // 60 req/min for other API routes
 };
 
@@ -77,6 +78,7 @@ function getRouteKey(pathname: string): string {
   // Match specific routes first
   if (pathname.startsWith('/api/chat')) return '/api/chat';
   if (pathname.startsWith('/api/auth')) return '/api/auth';
+  if (pathname === '/api/answer-feedback') return '/api/answer-feedback';
   return 'default';
 }
 

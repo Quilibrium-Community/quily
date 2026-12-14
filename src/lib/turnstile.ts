@@ -47,6 +47,7 @@ export async function verifyTurnstileToken(
 
     const response = await fetch(TURNSTILE_VERIFY_URL, {
       method: 'POST',
+      signal: AbortSignal.timeout(8_000),
       body: formData,
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
