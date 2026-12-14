@@ -2,7 +2,7 @@
 title: "MegaRPC: Privacy-Preserving RPC Service"
 source: livestream + discord
 author: Cassandra Heart
-date: 2026-12-01
+date: 2026-12-14
 type: technical_reference
 topics:
   - MegaRPC
@@ -10,6 +10,8 @@ topics:
   - privacy
   - ORAM
   - oblivious RAM
+  - PIR
+  - private information retrieval
   - Ethereum RPC
   - Solana RPC
   - wallet privacy
@@ -36,9 +38,11 @@ The MegaRPC source became public on December 7, 2026 UTC. Public RPC endpoint ac
 
 ## How MegaRPC queries work
 
-A wallet that queries a conventional RPC directly can expose a wallet address in the request along with the requesting IP address. MegaRPC's design uses oblivious RAM (ORAM) lookups to conceal which indexed data the client requests. Quilibrium indexes and formats chain data for those lookups. This privacy property applies to the supported lookup path. Network observers may still see connection metadata, and separate app or transaction flows have their own privacy properties.
+A direct request to a conventional RPC can expose both a wallet address and the requesting IP address. The December 1, 2026 presentation described a design using oblivious RAM (ORAM) and a planned compatibility shim. The public `@megarpc/private` client at revision `5fc6eb7` uses private information retrieval (PIR) for supported queries. The repository documents the client implementation. Public availability of the managed endpoint remains unconfirmed. [Private client README at 5fc6eb7](https://github.com/QuilibriumNetwork/megarpc/blob/5fc6eb7a7d3ef8cb6e1becaa29cf41dbaf3bcf05/packages/megarpc-private/README.md)
 
-MegaRPC speaks an ORAM query format. The planned SDK shim presents familiar interfaces to existing wallet and Web3 libraries and translates supported calls into ORAM queries. The shim is the compatibility layer for developers migrating from ordinary RPC providers such as Alchemy or Infura. The announcement leaves exact method coverage and developer access details open.
+At `5fc6eb7`, the PIR path covers supported balance, nonce and token holdings queries. The server sees the address bucket but cannot identify the queried address within it through the PIR lookup. Holdings include token names, symbols and decimals plus NFT `tokenUri` values, so displaying those fields needs no second MegaRPC request. Loading the content at a `tokenUri` is a separate fetch. The content host can learn which item was requested even over anonymous transport. [Private client README at 5fc6eb7](https://github.com/QuilibriumNetwork/megarpc/blob/5fc6eb7a7d3ef8cb6e1becaa29cf41dbaf3bcf05/packages/megarpc-private/README.md)
+
+At `5fc6eb7`, request unlinkability assumes anonymous transport such as Quilibrium onion routing. Direct HTTP is a local testing option that exposes connection metadata. Unsupported private operations such as gas estimates, transaction sends, receipts and logs are sent in the clear with anonymous tokens. Holdings beyond the private table's capacity can also be requested in the clear. [Private client README at 5fc6eb7](https://github.com/QuilibriumNetwork/megarpc/blob/5fc6eb7a7d3ef8cb6e1becaa29cf41dbaf3bcf05/packages/megarpc-private/README.md)
 
 ## Planned public launch networks
 
@@ -50,10 +54,10 @@ As of December 1, 2026, MegaRPC was not yet publicly available. Cassandra Heart 
 
 **Alchemy-style projects.** She said MegaRPC follows the pattern of Alchemy. A developer adds the SDK wherever the app interacts with RPCs today, plugs in familiar values and queries it like any other RPC, while the shim reorients the calls behind the scenes. When creating a project, the developer chooses which networks to use (she named Quilibrium, Solana, Bitcoin, Bittensor, Kaspa and Ethereum, among many other chains), specifies allowed origins and a project name, and receives an API key.
 
-**Multi-chain indexer with ORAM.** She described MegaRPC as multi-chain infrastructure that pulls in all supported chains as an indexer and answers queries through ORAM. The shim turns the RPC calls into those ORAM queries. Her stated motivation is that conventional RPC operators see the connector's IP address and, for wallet queries, the associated wallet addresses.
+**ORAM design as presented on December 1.** The presentation described a multi-chain indexer and a shim that would translate supported RPC calls into ORAM queries. The public `@megarpc/private` client at revision `5fc6eb7` documents PIR for supported queries. [Private client README at 5fc6eb7](https://github.com/QuilibriumNetwork/megarpc/blob/5fc6eb7a7d3ef8cb6e1becaa29cf41dbaf3bcf05/packages/megarpc-private/README.md)
 
 **Proxied calls.** Many applications route RPC calls through their own backend proxy so that the Alchemy or Infura key is not exposed to the app. She said MegaRPC supports proxied calls too: the ORAM query and the API keys can be forwarded through such a proxy to MegaRPC.
 
 **QConsole.** As of December 1, 2026, MegaRPC and QClient in QConsole were planned for that week, and QClient in QConsole was connected only to devnet. See [Quilibrium Service Classification](Quilibrium-Service-Classification.md).
 
-*Last updated: 2026-12-11*
+*Last updated: 2026-12-14*
