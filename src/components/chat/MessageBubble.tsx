@@ -15,6 +15,7 @@ import type { UIMessage } from '@ai-sdk/react';
 
 interface MessageBubbleProps {
   message: UIMessage;
+  questionMessage?: UIMessage;
   isStreaming?: boolean;
   followUpQuestions?: string[];
   onFollowUpSelect?: (question: string) => void;
@@ -130,6 +131,7 @@ function getSources(
  */
 export const MessageBubble = memo(function MessageBubble({
   message,
+  questionMessage,
   isStreaming = false,
   followUpQuestions,
   onFollowUpSelect,
@@ -140,6 +142,9 @@ export const MessageBubble = memo(function MessageBubble({
 
   // Memoize text extraction to avoid recalculating on every render
   const textContent = useMemo(() => getTextContent(message, isStreaming), [message.parts, isStreaming]);
+  const question = useMemo(() => questionMessage?.parts
+    ?.map((part) => part.type === 'text' ? part.text : '')
+    .join(''), [questionMessage]);
   const sources = useMemo(() => getSources(message, textContent), [message.parts, textContent]);
 
   // Determine if confidence warning should show:
@@ -211,7 +216,7 @@ export const MessageBubble = memo(function MessageBubble({
             {textContent && (
               <>
                 <CopyButton text={textContent} size="lg" variant="minimal" />
-                <AnswerFeedback answer={textContent} />
+                <AnswerFeedback answer={textContent} question={question} />
               </>
             )}
           </div>

@@ -8,7 +8,7 @@ export type CreateIssueParams = {
   /** "knowledge" (default) for factual corrections; "behavior" for bot misbehavior reports */
   kind?: 'knowledge' | 'behavior';
 } & (
-  | { source: 'web' }
+  | { source: 'web'; originalQuestion?: string }
   | { source?: undefined; originalQuestion: string }
 );
 
@@ -49,9 +49,9 @@ export async function createGitHubIssue(
     /^/gm,
     params.source === 'web' ? '    ' : '> ',
   );
-  const questionSection = params.source === 'web'
+  const questionSection = params.source === 'web' && !params.originalQuestion
     ? ''
-    : `\n\n### Original question:\n\n${formatText(params.originalQuestion)}`;
+    : `\n\n### Original question:\n\n${formatText(params.originalQuestion ?? '')}`;
   const body = `## ${heading}
 
 **Reported by:** ${params.discordUsername}

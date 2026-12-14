@@ -3,6 +3,7 @@ import { createGitHubIssue } from '@/bot/src/utils/githubIssues';
 import {
   MAX_FEEDBACK_ANSWER_LENGTH,
   MAX_FEEDBACK_NOTE_LENGTH,
+  MAX_FEEDBACK_QUESTION_LENGTH,
   MIN_FEEDBACK_NOTE_WORDS,
   countFeedbackNoteWords,
 } from '@/src/lib/answerFeedback';
@@ -11,6 +12,7 @@ import { verifyTurnstileToken } from '@/src/lib/turnstile';
 const feedbackSchema = z.object({
   notes: z.string().max(MAX_FEEDBACK_NOTE_LENGTH).trim().min(1),
   answer: z.string().max(MAX_FEEDBACK_ANSWER_LENGTH).trim().min(1),
+  question: z.string().max(MAX_FEEDBACK_QUESTION_LENGTH).trim().min(1).optional(),
   verificationToken: z.string().max(2_048),
 });
 
@@ -33,7 +35,7 @@ export async function POST(request: Request) {
     return Response.json({ error: 'Answer reporting is currently unavailable.' }, { status: 503 });
   }
 
-  const { notes, answer, verificationToken } = feedback.data;
+  const { notes, answer, question, verificationToken } = feedback.data;
   if (verificationRequired && !(await verifyTurnstileToken(verificationToken)).success) {
     return Response.json({ error: 'Verification failed. Please try again.' }, { status: 403 });
   }
@@ -44,6 +46,7 @@ export async function POST(request: Request) {
       correction: notes,
       discordUsername: 'Web user',
       quilyAnswer: answer,
+      originalQuestion: question,
       kind: 'behavior',
       source: 'web',
     }, token);

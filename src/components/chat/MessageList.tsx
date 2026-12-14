@@ -220,6 +220,7 @@ export function MessageList({ messages, status, error, streamError, rateLimitErr
             <MessageBubble
               key={message.id || index}
               message={message}
+              questionMessage={message.role === 'assistant' && messages[index - 1]?.role === 'user' ? messages[index - 1] : undefined}
               isStreaming={isCurrentlyStreaming}
               followUpQuestions={showFollowUps ? followUpQuestions : undefined}
               onFollowUpSelect={showFollowUps ? onQuickAction : undefined}
