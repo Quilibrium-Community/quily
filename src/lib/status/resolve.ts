@@ -25,12 +25,14 @@ const labels: Record<AvailabilityKey, string> = {
   megaRpc: 'Public MegaRPC access',
 };
 
+/**
+ * The daily sync is scheduled for 06:00 UTC, but GitHub starts scheduled workflows many hours
+ * late (observed December 2026: between 17:00 and 24:00 UTC). A clock-time cutoff therefore
+ * called a check from the previous evening "unconfirmed" for most of every day. Judge by age
+ * instead, with the same 36-hour allowance the availability records use.
+ */
 function dailyCheckOverdue(observedAt: string, now: number): boolean {
-  const expected = new Date(now);
-  expected.setUTCHours(6, 0, 0, 0);
-  // The sync starts at 06:00 UTC. Allow until 07:00 for GitHub scheduling and publication.
-  if (now < expected.getTime() + 60 * 60 * 1000) expected.setUTCDate(expected.getUTCDate() - 1);
-  return Date.parse(observedAt) < expected.getTime();
+  return now - Date.parse(observedAt) > MAX_AVAILABILITY_AGE_MS;
 }
 
 export function createStatusResolver({ fetchStatus = (url, init) => fetch(url, init), now = Date.now }: {
