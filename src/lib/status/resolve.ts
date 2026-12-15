@@ -140,8 +140,6 @@ export function createStatusResolver({ fetchStatus = (url, init) => fetch(url, i
         lines.push(`The **QUIL token shard-out completed in ${month}**. Mainnet moved to multiple shards. That milestone is separate from permissionless third-party app deployment ${cite(record.source, 'Mainnet rollout status', dateOf(record))}.`);
       } else if (topic === 'nonMainnet') {
         lines.push('Availability on testnet, devnet, or staging is unconfirmed. The verified lookup covers mainnet.');
-      } else if (topic === 'unknown') {
-        lines.push("I can't confirm that current status from verified evidence.");
       } else {
         const record = caps?.value?.[topic];
         if (!record) {

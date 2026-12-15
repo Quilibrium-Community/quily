@@ -1,6 +1,6 @@
 import type { AvailabilityKey } from './observations';
 
-type StatusTopic = 'node' | 'network' | 'shardOut' | AvailabilityKey | 'nonMainnet' | 'unknown';
+type StatusTopic = 'node' | 'network' | 'shardOut' | AvailabilityKey | 'nonMainnet';
 
 const current = /\b(?:today|currently|current|latest|newest|now|yet|still|status|when|eta|already)\b/i;
 const historical = /^(?:was|were|did)\b|\b(?:at launch|at the time|back then|yesterday|last (?:week|month|year)|historical(?:ly)?|original(?:ly)?|(?:in|as of) 20\d\d|what (?:did|was|were)|how many .* (?:were|did)|what changed in|changelog|release notes for)\b/i;
@@ -57,23 +57,10 @@ function topicsFor(query: string, resolveFollowUp = false): StatusTopic[] {
     topics.add('shardOut');
     topics.add('deployment');
   }
-  const rewards = /\b(?:prover|node|mining) rewards?\b|^(?:are|have) rewards?\b/i.test(query);
-  const implementation = /\b(?:consensus|cryptography|encryption|storage proofs?|commands?|protocol|feature)\b/i.test(query);
-  const currentOperation = /\b(?:available|live|shipped|launched|released|enabled|online|working|paid|open to (?:the public|everyone))\b/i.test(query);
-  const deploymentState = /\b(?:used|in use|live|enabled|active|activated|shipped|deployed|launched|released|rolled out|switched on|turned on|running)\b/i;
-  const nativeTransfer =/\b(?:send|transfer)\b.*\b(?:native|natively|quil|mainnet)\b/i.test(query);
-  // Which cryptographic primitives the protocol uses is documented from the monorepo
-  // source (Post-Quantum-Cryptography-Migration.md), so those questions get the documented
-  // answer instead of the unverified-status refusal. Before this, "Does Quilibrium use
-  // post-quantum cryptography?" was refused outright (2026-12-15).
-  const cryptoPrimitive = /\b(?:quantum|pqc?|elliptic[ -]curves?|ecc|picnic|mpc[ -]in[ -]the[ -]head|falcon|fn-dsa|ntru|sntrup761|lattice|kzg|verkle|bls(?:48-?581)?|ed448|x448|decaf448|bulletproofs?|jellyfish|merkle|qct3)\b/i;
-  if (topics.size === 0 && (scoped || rewards) && !cryptoPrimitive.test(query) &&
-      ((availability && (currentOperation || nativeTransfer || resolveFollowUp || (release && (asksCurrent || official)))) ||
-        // A design question ("Is the protocol open source?", "Does Q use encryption for
-        // storage?") is answered by the docs. Only deployment-state wording about a feature
-        // ("Is recursive STARK consensus used?", "... still ...") needs verified evidence.
-        // Before 2026-12-15 any is/are/does/do question naming a feature was refused.
-        (implementation && (asksCurrent || deploymentState.test(query))))) topics.add('unknown');
+  // No catch-all: a question without a verified record (node, network, shard-out, deployment,
+  // bridge, MegaRPC) gets the documented answer. Until 2026-12-15 any other current-status-
+  // sounding question was answered only "I can't confirm that current status from verified
+  // evidence", without reading the docs, which refused "Is mainnet live?" while mainnet was live.
   if (topics.size > 0 && /\b(?:testnet|devnet|staging|localnet)\b/i.test(query)) return ['nonMainnet'];
   return [...topics];
 }
