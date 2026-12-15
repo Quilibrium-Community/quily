@@ -187,6 +187,8 @@ Everything we do with releases has to be incredibly thoughtful about how we laun
 
 ## Future Architecture: Event Horizon and Equinox
 
+*Note: Equinox and Event Horizon are no longer on the release roadmap as of 2026-12-15. The work continues in numbered releases; v2.1.1 brings MetaVM, Klearu and Balance to the network.*
+
 The end state is to be essentially AWS majority APIs compatible. By that point you would have running virtual machines inside of Quilibrium that can run all the basic web server stuff you need, exposed through NPCTLS.
 
 In a distributed context, there's no specific ethernet adapter to emit out of, so you need a different model. Because Quilibrium's entire context is multi-party computation, we would take packets that are specifically TLS packets and use an MPC-based process to reform the actual TLS packet formation and sending/receiving over the MPC-based network.
