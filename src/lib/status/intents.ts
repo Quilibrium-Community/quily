@@ -61,7 +61,12 @@ function topicsFor(query: string, resolveFollowUp = false): StatusTopic[] {
   const implementation = /\b(?:consensus|cryptography|encryption|storage proofs?|commands?|protocol|feature)\b/i.test(query);
   const currentOperation = /\b(?:available|live|shipped|launched|released|enabled|online|working|paid|open to (?:the public|everyone))\b/i.test(query);
   const nativeTransfer = /\b(?:send|transfer)\b.*\b(?:native|natively|quil|mainnet)\b/i.test(query);
-  if (topics.size === 0 && (scoped || rewards) &&
+  // Which cryptographic primitives the protocol uses is documented from the monorepo
+  // source (Post-Quantum-Cryptography-Migration.md), so those questions get the documented
+  // answer instead of the unverified-status refusal. Before this, "Does Quilibrium use
+  // post-quantum cryptography?" was refused outright (2026-12-15).
+  const cryptoPrimitive = /\b(?:quantum|pqc?|elliptic[ -]curves?|ecc|picnic|mpc[ -]in[ -]the[ -]head|falcon|fn-dsa|ntru|sntrup761|lattice|kzg|verkle|bls(?:48-?581)?|ed448|x448|decaf448|bulletproofs?|jellyfish|merkle|qct3)\b/i;
+  if (topics.size === 0 && (scoped || rewards) && !cryptoPrimitive.test(query) &&
       ((availability && (currentOperation || nativeTransfer || resolveFollowUp || (release && (asksCurrent || official)))) ||
         (implementation && (asksCurrent || /^(?:is|are|does|do)\b/i.test(query))))) topics.add('unknown');
   if (topics.size > 0 && /\b(?:testnet|devnet|staging|localnet)\b/i.test(query)) return ['nonMainnet'];

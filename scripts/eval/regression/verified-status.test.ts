@@ -134,6 +134,10 @@ test('a historical question and a technical design question still use their sour
     ['How many shards does a validator need to follow?', 'The technical docs describe shard assignments.'],
     ['Does Quilibrium use MPC for application deployment?', 'The application guide describes compiling to garbled circuits [1].'],
     ['Was app deployment available when mainnet launched?', 'The recording describes the original rollout sequence [1].'],
+    // Cryptographic primitives are documented from the monorepo source; these were refused (2026-12-15).
+    ['Does Q still use elliptic curve cryptography? What about PICNIC?', 'Since v2.1.0.25 the protocol is post-quantum [1].'],
+    ['Does Quilibrium use post-quantum cryptography?', 'Since v2.1.0.25 the protocol is post-quantum [1].'],
+    ['Does Q still use KZG for storage proofs?', 'Storage proofs moved to hash-based STARK proofs at epoch 1314 [1].'],
   ]) {
     const response = await runFixture({ ...fixture, query }, model, { answer });
     assert.equal(response.web.text, answer);
