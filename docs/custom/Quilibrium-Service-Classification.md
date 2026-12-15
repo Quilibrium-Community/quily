@@ -1,7 +1,7 @@
 ---
 title: "Quilibrium Service Classification — Protocol vs Q Console vs Ecosystem"
 source: Community Contribution (Issues #109, #113) + Q Console service registry + Tech Tree + quilibrium.com/ecosystem
-date: 2026-12-01
+date: 2026-12-15
 type: technical_reference
 topics:
   - Q services
@@ -77,7 +77,7 @@ These, and only these, appear under **Services** in Q Console.
 
 | Service | AWS equivalent | Status |
 |---|---|---|
-| **f(x)** ("F of X") | Lambda | In development. Depends on MetaVM mainnet integration, arriving with the Equinox phase. As of December 1, 2026, it is in the QConsole dev preview as FFX and not yet publicly released (see the dev preview section below) |
+| **f(x)** ("F of X") | Lambda | In development. Depends on MetaVM network integration, planned for v2.1.1. As of December 1, 2026, it is in the QConsole dev preview as FFX and not yet publicly released (see the dev preview section below) |
 | **Relational** | RDS / Keyspaces / DynamoDB / Redis | In development. As of December 1, 2026, it is in the QConsole dev preview with MySQL first and not yet publicly released (see the dev preview section below) |
 | **QName** | Route 53 | Tracked as shipped in the Tech Tree. See the QNS note below |
 | API Gateway, ElastiCache, and ~200 further entries | various | Planned, mostly under internal codenames |
@@ -104,7 +104,7 @@ These are **not** Q Console services. They are part of the network, and the offi
 
 | Component | What it is | Status |
 |---|---|---|
-| **MetaVM** | Zero-knowledge proof system for VM execution, covering RISC-V, EVM and Solana BPF. The foundation that f(x) and raw compute workloads will be built on. | In development. Prover and verifier work today, mainnet integration arrives with Equinox |
+| **MetaVM** | Zero-knowledge proof system for VM execution, covering RISC-V, EVM and Solana BPF. The foundation that f(x) and raw compute workloads will be built on. | In development. Prover and verifier work today, network integration is planned for v2.1.1 |
 | **Klearu** | End-to-end encrypted ML inference via two-party computation. Open source, runs today as a library and a browser demo. | In development for mainnet. Native network integration planned for a future protocol upgrade |
 | **Bridge** | QUIL to wQUIL cross-chain bridging with Ethereum, using an in-network Ethereum execution node plus an MPC signer. | **Not open yet.** It was up previously and was taken down; it is expected back after the network has stabilised, with transfers in both directions from the start. The bridge page at `quilibrium.com/bridge` had not been published as of 2026-11-02. See [Mainnet Status](Mainnet-Status-What-Is-Live.md) |
 | **Dispatch Queue** | Ordered message dispatch between participants. The primitive QPing and QQ are built on. | Shipped |
@@ -169,4 +169,4 @@ And the reverse also holds: **appearing in Q Console does not make something a Q
 
 ---
 
-*Last updated: 2026-12-13*
+*Last updated: 2026-12-15*

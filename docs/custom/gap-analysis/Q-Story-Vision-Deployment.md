@@ -1,7 +1,7 @@
 ---
 title: "Quilibrium Story, Vision & Application Deployment Guide"
 source: official_docs_synthesis
-date: 2026-12-10
+date: 2026-12-15
 type: technical_reference
 topics:
   - Q story
@@ -49,11 +49,9 @@ Quilibrium's development has followed a deliberate progression from concept to m
 
 **Midnight / Mainnet:** The [published roadmap](https://docs.quilibrium.com/docs/discover/q-story/) listed multi-shard operation and permissionless application deployment together under Q1 2026. The QUIL token shard-out was completed in October 2026. Mainnet is operating across shards, with native QUIL transfers and prover rewards. Permissionless deployment for outside developers is a separate rollout step. The [Mainnet Status](../Mainnet-Status-What-Is-Live.md) reference tracks its availability.
 
-## Future Roadmap: Equinox and Event Horizon
+## Future Roadmap: Numbered Releases
 
-**Equinox (TBD):** Laying groundwork for serious applications including lambda functions, Redis-like databases, and more — building a Swiss Army knife for decentralized services.
-
-**Event Horizon (TBD):** End-to-end encrypted streaming, AI model training and execution. Essentially building the operating system for a decentralized future.
+The Q Story page on docs.quilibrium.com still lists two further phases, Equinox (lambda functions, Redis-like databases and other building blocks for decentralized services) and Event Horizon (end-to-end encrypted streaming, AI model training and execution). As of 2026-12-15 Cassandra Heart said both are no longer on the release roadmap. The work continues in numbered releases: **v2.1.1 brings MetaVM, Klearu and Balance to the network.** See [Release Roadmap](../Quilibrium-Release-Roadmap.md).
 
 ## The Alternative Thesis for Consumer Crypto
 
@@ -221,4 +219,4 @@ As of Q1 2026, the following Q APIs are available via QConsole:
 **What is QNS?**
 QNS (Quilibrium Names Service) is a naming system launched in Q1 2026 that provides human-readable names on the Quilibrium network, similar to how DNS maps domain names to IP addresses.
 
-*Last updated: 2026-12-10*
+*Last updated: 2026-12-15*

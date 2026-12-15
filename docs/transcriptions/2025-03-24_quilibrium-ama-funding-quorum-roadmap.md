@@ -362,6 +362,8 @@ Our dynamic fee market will ultimately rule how much QUIL needs to be spent for 
 
 ## Roadmap: Dawn, Dusk, Equinox, Event Horizon (as of March 2025)
 
+*Note: Equinox and Event Horizon are no longer on the release roadmap as of 2026-12-15. The work continues in numbered releases; v2.1.1 brings MetaVM, Klearu and Balance to the network.*
+
 > **Note:** This section describes the roadmap phase names as discussed in March 2025. "Dusk" (2.1) was completed with the April 14, 2025 mainnet release. The subsequent phases may have evolved — see recent announcements for current plans.
 
 **Question from One Time:** Can you share a brief overview of the current roadmap: Dawn, Dusk, Equinox, and Event Horizon? Also, any details on QCL?

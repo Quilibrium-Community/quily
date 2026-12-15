@@ -1,7 +1,7 @@
 ---
 title: "Quilibrium Network Status: Mainnet Is Live, What Is Open and What Is Still Coming"
 source: Discord announcements and recaps (October to November 2026), livestream transcripts, maintainer confirmation
-date: 2026-12-13
+date: 2026-12-15
 type: technical_reference
 topics:
   - network status
@@ -67,6 +67,7 @@ The December 2026 update described the network as being in a **stabilisation pha
 | **Mining rewards** issued to provers | **Token applications** (the "token app" is being re-tried) |
 | **QUIL transfers** on the Quilibrium network, including confidential ("shielded") coins | **Apps from external developers** on the network |
 | **Legacy coin migration** with `qclient token shield-all` | |
+| **Post-quantum cryptography** across the core protocol (since v2.1.0.25) | |
 | **Quorum**, **Q Console** (QStorage, QKMS, Identity and Authorization, QQ, QPing), **QNS**, **Klearu**, **MetaVM** (MegaRPC: internal use only, see below) | |
 
 **Do not answer "the network isn't ready" as though nothing works, and do not describe mainnet as unlaunched.** Equally, do not tell anyone the bridge is open or that third-party apps can deploy today. Both halves are true at once.
@@ -103,9 +104,9 @@ This matters because older material in the knowledge base (written before late O
 | **Q Console services** | Live: QStorage (S3-compatible), QKMS (key management), Identity and Authorization, QQ (SQS-compatible), QPing (notifications). Quark, and managed hosting for a Hypersnap node, are listed as coming soon. As of December 1, 2026, a Q Console dev preview showed FFX (serverless functions), Relational (SQL databases, MySQL first) and QClient inside Q Console (devnet only); these were not live yet. FFX and QClient were planned for the week of December 1, 2026, Relational somewhat later |
 | **QNS** | Live at names.quilibrium.com. Register `@name` handles and the `.q` namespace. No mainstream browser resolves `.q` domains natively yet, so pointing a `.q` name at a server is not possible today |
 | **MegaRPC** | ORAM-based private RPC, used internally by Quorum Mobile's wallet and the QNS backend. As of December 1, 2026, it was not yet publicly available for wallets and developers, and was expected within days. The QUIL/wQUIL bridge depends on its release |
-| **Klearu** | Shipped and open source. Private LLM inference and training runtime over two-party computation |
-| **MetaVM** | Shipped as tooling. Prover and verifier across RISC-V, EVM and Solana BPF. Mainnet integration arrives with the Equinox phase |
-| **Mainnet and proving** | Running, with rewards flowing. See the cryptography note in [Post-Quantum Cryptography Migration](Post-Quantum-Cryptography-Migration.md) |
+| **Klearu** | Shipped and open source as a toolkit. Private LLM inference and training runtime over two-party computation. Network integration is planned for v2.1.1 |
+| **MetaVM** | Shipped as tooling. Prover and verifier across RISC-V, EVM and Solana BPF. Network integration is planned for v2.1.1, together with Klearu and Balance (Equinox and Event Horizon are no longer on the release roadmap; see [Release Roadmap](Quilibrium-Release-Roadmap.md)) |
+| **Mainnet and proving** | Running, with rewards flowing. Post-quantum since v2.1.0.25: signatures, identity, transport, state and storage proofs and confidential transfers all use post-quantum cryptography. See [Post-Quantum Cryptography Migration](Post-Quantum-Cryptography-Migration.md) |
 
 ## Token, rewards and wallets
 
@@ -158,4 +159,4 @@ The Network Health Snapshot in the knowledge base carries the latest figures; on
 
 ---
 
-*Last updated: 2026-12-13*
+*Last updated: 2026-12-15*

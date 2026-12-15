@@ -1,7 +1,7 @@
 ---
 title: QCL (Q Compute Language) — Quilibrium's Application Programming Language
 source: official_docs_and_transcripts
-date: 2026-12-01
+date: 2026-12-15
 type: technical_reference
 ---
 
@@ -206,7 +206,7 @@ QCL computation runs as garbled circuit evaluation, which has different performa
 - Quilibrium's Oblivious Transfer construction (using FERET) achieves approximately **54 million OTs per shard**, yielding a clock speed of roughly **54 megahertz per shard**. The system scales horizontally across shards.
 - Complex cryptographic operations (like signature verification) are significantly slower as garbled circuits compared to purpose-built intrinsics. Always use intrinsics where available.
 - Circuit optimization matters: structuring verification checks appropriately in your code can improve streaming circuit performance.
-- Quilibrium ships purpose-built primitives for common expensive operations rather than requiring developers to implement them in QCL. These intrinsics will continue to expand with the Equinox and Event Horizon releases.
+- Quilibrium ships purpose-built primitives for common expensive operations rather than requiring developers to implement them in QCL. These intrinsics will continue to expand in future numbered releases (Equinox and Event Horizon are no longer release labels; see [Release Roadmap](../Quilibrium-Release-Roadmap.md)).
 
 ## Development Tools
 
@@ -219,4 +219,4 @@ QCL computation runs as garbled circuit evaluation, which has different performa
 ---
 
 *Sources: Quilibrium official documentation (build/applications), qclient command reference, livestream transcripts (2024-06 through 2026-02)*
-*Last updated: 2026-12-11*
+*Last updated: 2026-12-15*

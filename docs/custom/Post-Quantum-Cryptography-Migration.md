@@ -1,7 +1,7 @@
 ---
 title: "Post-Quantum Cryptography Migration: What Quilibrium Actually Uses Now"
-source: QuilibriumNetwork/monorepo branch v2.1.0.25 (crate manifests, source headers, merged PRs, read 2026-11-03), Cassie's .25 branch announcement (Discord, 2026-07-20), Discord node-updates and recaps (October 2026)
-date: 2026-12-01
+source: Cassandra Heart primitives list (relayed by the Quily maintainer, 2026-12-15), QuilibriumNetwork/monorepo branch v2.1.0.25 (crate manifests, source headers, merged PRs, read 2026-11-03), Cassie's .25 branch announcement (Discord, 2026-07-20), Discord node-updates and recaps (October 2026)
+date: 2026-12-15
 type: technical_reference
 topics:
   - what cryptography does quilibrium use
@@ -72,11 +72,23 @@ topics:
   - epoch 1314
   - quantum resistance
   - is the network quantum resistant
+  - quantum-resistant security
+  - quantum computers
+  - quantum safe status
+  - is quilibrium fully post-quantum
+  - onion routing cryptography
+  - ntor handshake
+  - pqnoise
+  - sdr proof of replication
+  - picnic
+  - mpc-in-the-head
 ---
 
 # Post-Quantum Cryptography Migration
 
 ## Short Answer
+
+**Is Quilibrium quantum resistant? Yes. Quantum-resistant security is done, not a plan. In Cassandra Heart's words (2026-12-15): "as far as PQ goes, Q is fully PQ now".** Is it quantum safe, is it protected against quantum computers, is there a solution yet? Yes: since node release v2.1.0.25 (live on mainnet since October 2026, officially released 2026-11-18) the network's signatures, peer identity, p2p connections, onion routing, state proofs, storage proofs and confidential token transfers all use post-quantum cryptography (Falcon-512, sntrup761 NTRU Prime, hash-based Merkle and STARK proofs, lattice-based confidential transactions). Cassie said there is no later post-quantum migration stage still to come. The answer on the docs.quilibrium.com FAQ ("Q currently uses elliptic curve cryptography in some areas", double bit strength, a future migration to PICNIC via MPC-in-the-head) describes the network before v2.1.0.25 and is out of date; PICNIC was not the path taken. Outside the running protocol, a few classical pieces remain: old 2.0-era coins that have not yet been shielded are still owned by Ed448 keys, MetaVM's own proof tooling (not yet integrated into the network) uses KZG, and wQUIL lives on Ethereum.
 
 **Yes, Quilibrium is now post-quantum for its core protocol.** Node release **v2.1.0.25** (the `2.1.0.25.x` sub-patch series, running on mainnet since October 2026) replaced almost all of Quilibrium's classical cryptography with post-quantum alternatives: signatures, peer identity, transport, state trees, storage proofs and the confidential token format. Anything you read that describes Quilibrium as using **Verkle trees, KZG state or storage commitments, BLS48-581 consensus signatures, Ed448 peer keys, X448 transport keys, or decaf448 plus Bulletproofs for token privacy** is describing **v2.1.0.24 and earlier**, not the current node.
 
@@ -91,7 +103,21 @@ topics:
 | Global consensus driver | Hand-rolled implementation | Commonware simplex | Live |
 | Confidential tokens (commitments, range and membership proofs) | decaf448 Pedersen + Bulletproofs + verifiable encryption | Module-lattice suite "QCT3" (M-LWE / M-SIS, BDLOP-style commitments, lattice range and membership proofs) | Live, default and only path; unaudited |
 
-Not everything classical is gone. See "What Is Still Classical" below, chiefly **Ed448 for legacy coin ownership** and **MetaVM's KZG tooling**.
+Outside the running protocol, some classical pieces remain. See "What Is Still Classical" below, chiefly **Ed448 for unshielded legacy coins** and **MetaVM's KZG tooling**.
+
+---
+
+## Primitives by Subsystem (Cassandra Heart, 2026-12-15)
+
+Cassandra Heart listed the primitives each subsystem uses, stating that "as far as PQ goes, Q is fully PQ now". Symmetric ciphers and hashes (AES-256-GCM, ChaCha20-Poly1305, SHA-256, SHA3, SHAKE256, Keccak-256) are considered post-quantum safe at these sizes; the public-key parts are Falcon-512, sntrup761 and lattice constructions.
+
+**Onion routing:** per-hop key exchange with Streamlined NTRU Prime (sntrup761); forward secrecy from an ephemeral plus static KEM-based ntor handshake; layer encryption with AES-256-GCM; key derivation and confirmation with domain-separated SHA-256; a random 96-bit nonce per layer, per cell.
+
+**Tokens (QCT3):** confidential amount commitments are packed BDLOP lattice commitments; zero-knowledge proofs use LaBRADOR/Labradoodle and LNP; ownership and membership use a lattice-based accumulator and proof relations; double-spend prevention uses lattice-derived key images; recipient key encapsulation is sntrup761; recipient memos are encrypted with AES-256-GCM; key derivation is SHAKE256; mint and settlement authority signatures are Falcon-512.
+
+**P2P connections:** peer identity is Falcon-512; the TCP handshake is PQNoise pqxx with sntrup761; TCP encryption is ChaCha20-Poly1305; Noise transcript hashing is SHA-256; the QUIC handshake is TLS 1.3 with sntrup761; QUIC encryption is ChaCha20-Poly1305, AES-256-GCM or AES-128-GCM.
+
+**Shard storage proofs:** proof of replication uses a Stacked Depth-Robust (SDR) graph; replicas are encoded with three-layer, identity-bound SDR labeling; storage commitments are Poseidon2 Merkle trees over the KoalaBear field (p = 2^31 - 2^24 + 1); challenges are generated with SHA3-256; succinct proofs are Plonky3 STARKs with FRI polynomial commitments; the Fiat-Shamir transcript and STARK Merkle commitments use Keccak-256; shard consensus signatures are Falcon-512.
 
 ---
 
@@ -291,4 +317,4 @@ This document was compiled on 2026-11-03 by reading the Quilibrium monorepo dire
 
 ---
 
-*Last updated: 2026-12-01*
+*Last updated: 2026-12-15*

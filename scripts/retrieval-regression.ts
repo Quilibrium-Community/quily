@@ -135,6 +135,24 @@ const CASES: Case[] = [
     expect: { minDistinctEntities: 4 },
   },
   {
+    id: 'quantum-telegram-status',
+    query:
+      "What happened with quantum-resistant security? Is there still no solution? Sry, I haven't really been following the quantum topic. Could someone bring me up to speed on the current status?",
+    description:
+      'REGRESSION (2026-12-15): Quily answered from the pre-2.1.0.25 official FAQ ("uses ECC, ' +
+      'could migrate to PICNIC") and called quantum resistance unfinished. The PQ migration doc ' +
+      'says the core protocol is post-quantum since v2.1.0.25 and must reach the model.',
+    // One chunk is enough: the doc's Short Answer chunk carries the full answer and the note
+    // that the official FAQ predates v2.1.0.25. Before the fix this was 0.
+    expect: { minChunksFrom: { file: 'Post-Quantum-Cryptography-Migration', count: 1 } },
+  },
+  {
+    id: 'quantum-is-quilibrium-resistant',
+    query: 'Is Quilibrium quantum resistant?',
+    description: 'Short phrasing of the same question',
+    expect: { minChunksFrom: { file: 'Post-Quantum-Cryptography-Migration', count: 1 } },
+  },
+  {
     id: 'quality-offtopic-broad-must-hedge',
     query: 'list all the best pizza toppings and delivery services',
     description:
