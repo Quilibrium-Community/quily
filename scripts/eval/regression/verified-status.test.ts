@@ -87,6 +87,24 @@ test('a later release reaches both channels and an older or failed refresh canno
   }
 });
 
+test('a release check from the previous evening stays confirmed; a check older than 36 hours does not', async () => {
+  // GitHub runs the 06:00 UTC sync many hours late, so at noon the newest check is often from
+  // the previous evening. That must not read as "unconfirmed" (2026-12-15).
+  const noon = Date.parse('2027-02-15T12:00:00Z');
+  const answerFor = async (observedAt: string) => {
+    const resolve = createStatusResolver({
+      now: () => noon,
+      fetchStatus: async (url) => String(url).endsWith('node-release.json')
+        ? Response.json({ observedAt, version: '2.1.0.53' }) : new Response(null, { status: 503 }),
+    });
+    return (await resolve('What is the latest official Quilibrium node release?'))?.text ?? '';
+  };
+  const lastEvening = await answerFor('2027-02-14T23:53:00Z');
+  assert.match(lastEvening, /2\.1\.0\.53/);
+  assert.doesNotMatch(lastEvening, /unconfirmed/);
+  assert.match(await answerFor('2027-02-13T20:00:00Z'), /current version is unconfirmed/);
+});
+
 test('Explorer refresh changes the answer while a failed check preserves and qualifies the earlier figure', async () => {
   const query = 'How many shards have enough provers right now?';
   const snapshot = { observedAt, totalShards: 201, peers: 123, totalWorkers: 3333,
@@ -231,14 +249,17 @@ test('a follow-up about availability resolves the previous technical topic on bo
   }
 });
 
-test('a missed daily check makes unchanged reachable data stale and a cold start keeps a dated fallback', async () => {
+test('a check older than 36 hours makes unchanged reachable data stale and a cold start keeps a dated fallback', async () => {
   const previous = { observedAt: '2027-01-03T06:24:00.000Z', version: '2.1.0.53' };
   let time = Date.parse('2027-01-04T06:40:00Z');
   const check = createStatusResolver({ fetchStatus: async () => Response.json(previous), now: () => time });
   const query = 'What is the latest official Quilibrium node release?';
 
   assert.doesNotMatch((await check(query))!.text, /unconfirmed/);
+  // A day-old check is still confirmed: GitHub runs the scheduled sync hours late.
   time = Date.parse('2027-01-04T07:01:00Z');
+  assert.doesNotMatch((await check(query))!.text, /unconfirmed/);
+  time = Date.parse('2027-01-04T18:25:00Z');
   assert.match((await check(query))!.text, /2\.1\.0\.53.*2027-01-03.*unconfirmed/);
 
   const coldStart = createStatusResolver({ fetchStatus: async () => new Response(null, { status: 503 }), now: () => time });
