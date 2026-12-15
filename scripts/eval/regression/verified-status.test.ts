@@ -138,6 +138,9 @@ test('a historical question and a technical design question still use their sour
     ['Does Q still use elliptic curve cryptography? What about PICNIC?', 'Since v2.1.0.25 the protocol is post-quantum [1].'],
     ['Does Quilibrium use post-quantum cryptography?', 'Since v2.1.0.25 the protocol is post-quantum [1].'],
     ['Does Q still use KZG for storage proofs?', 'Storage proofs moved to hash-based STARK proofs at epoch 1314 [1].'],
+    // Design questions about a feature are documented; only "is it used/live now" needs verified status.
+    ['Is the Quilibrium protocol open source?', 'The protocol is published under the AGPL [1].'],
+    ['Does Q use encryption for storage?', 'QStorage data is encrypted [1].'],
   ]) {
     const response = await runFixture({ ...fixture, query }, model, { answer });
     assert.equal(response.web.text, answer);
@@ -157,6 +160,7 @@ test('ordinary phrasings cannot present unverified current mainnet state from th
     ['Can I deploy a smart contract on Quilibrium?', /third-party app deployment.*unconfirmed/is],
     ['Can I launch a dApp on Quilibrium?', /third-party app deployment.*unconfirmed/is],
     ['Is recursive STARK consensus used on Quilibrium?', /current status.*verified/i],
+    ['Is the onion routing feature running on Q?', /current status.*verified/i],
     ['Is the bridge open on testnet?', /testnet.*unconfirmed/i],
   ] as const) {
     const response = await runStatus(query, {});
