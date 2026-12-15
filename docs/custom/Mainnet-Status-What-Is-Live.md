@@ -57,7 +57,7 @@ topics:
 
 **Mainnet is live across multiple shards.** The QUIL token shard-out finished in October 2026, enabling native QUIL transfers and prover rewards. For questions about full decentralization, permissionless third-party app deployment is a separate milestone. The December 1, 2026 status update still listed it as pending and gave no firm date.
 
-Quorum, the Q Console services, QNS, Klearu and MetaVM have been usable for months. MegaRPC runs internally but, as of December 1, 2026, was not yet publicly available.
+Quorum, the Q Console services and QNS have been usable for months. Klearu and MetaVM are released as open-source toolkits; they come to the network itself in v2.1.1. MegaRPC runs internally but, as of December 1, 2026, was not yet publicly available.
 
 The December 2026 update described the network as being in a **stabilisation phase**. See the [official release server](https://releases.quilibrium.com/release) for the published node version. The next steps in that update were **re-opening the bridge**, **opening the token to applications**, and **applications from other developers**.
 
@@ -68,9 +68,9 @@ The December 2026 update described the network as being in a **stabilisation pha
 | **QUIL transfers** on the Quilibrium network, including confidential ("shielded") coins | **Apps from external developers** on the network |
 | **Legacy coin migration** with `qclient token shield-all` | |
 | **Post-quantum cryptography** across the core protocol (since v2.1.0.25) | |
-| **Quorum**, **Q Console** (QStorage, QKMS, Identity and Authorization, QQ, QPing), **QNS**, **Klearu**, **MetaVM** (MegaRPC: internal use only, see below) | |
+| **Quorum**, **Q Console** (QStorage, QKMS, Identity and Authorization, QQ, QPing), **QNS** (MegaRPC: internal use only, see below) | **Klearu**, **MetaVM** and **Balance** on the network (v2.1.1); today they are open-source toolkits |
 
-**Do not answer "the network isn't ready" as though nothing works, and do not describe mainnet as unlaunched.** Equally, do not tell anyone the bridge is open or that third-party apps can deploy today. Both halves are true at once.
+**Both halves are true at once.** The network is live and working, while the bridge and app deployment by outside developers are not open yet.
 
 ---
 
@@ -128,7 +128,7 @@ The core team's own order of work is: all app shards operational, keep them oper
 | **Token applications** | The team described "approaching re-trying the token app" in late October. Not released as of 2026-11-02 |
 | **Apps from external developers** | Permissionless third-party deployment on the network follows the stabilisation work. Quilibrium Inc. services run on an alt-fee basis in the meantime |
 
-Do not give step-by-step bridging instructions as though the bridge were open. Documentation for it describes how it works when running.
+Bridging instructions in the documentation describe how the bridge works once it is running; it is not open today.
 
 ### Why alt-fee-basis services exist
 
@@ -148,14 +148,14 @@ The Network Health Snapshot in the knowledge base carries the latest figures; on
 
 ---
 
-## How to answer status questions
+## In short
 
-1. **Lead with the truth: mainnet is live, rewards are flowing, QUIL moves.** Then name what is still to come: the bridge, the token app and external-developer apps.
-2. **Give both halves.** An answer listing only what is missing is as wrong as one claiming everything is finished.
-3. **Do not say "mainnet has not launched" or "the shard-out is unfinished".** That was true until October 2026 and is no longer.
-4. **Do not say the bridge works.** It is not open.
-5. **Never infer "it is live" from detailed documentation.** Present tense in a doc describes design unless the doc gives a date.
-6. **Point users to the Discord announcements** for the live picture, since this changes week to week.
+- Mainnet is live, rewards are being issued and QUIL moves on the network.
+- Still to come: the bridge, the token app and apps from external developers.
+- Mainnet has launched and the shard-out finished in October 2026. Material saying otherwise predates that.
+- The bridge is not open.
+- Detailed technical documentation describes a design. Whether a feature is live depends on a dated status source.
+- The Discord announcements carry the week-to-week picture.
 
 ---
 
