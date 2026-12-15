@@ -27,7 +27,11 @@ import { resolve, join } from 'path';
 
 const FEED_URL = process.env.ECOSYSTEM_FEED_URL || 'https://quilibrium.com/ecosystem.json';
 const OUT_DIR = resolve(__dirname, '../docs/custom/auto/ecosystem');
-const EXCLUDED_PROJECT_IDS = new Set(['zapme']);
+// metavm is excluded temporarily: the live feed is a stale build that still says
+// MetaVM "arrives with the Equinox phase", a roadmap stage that has been retired.
+// Remove it once https://quilibrium.com/ecosystem.json no longer contains
+// "Equinox" (i.e. after quilibrium.com is redeployed from www-dev master).
+const EXCLUDED_PROJECT_IDS = new Set(['zapme', 'metavm']);
 
 // Exit non-zero when the sync cannot run, so a scheduled workflow reports the
 // breakage rather than passing green having done nothing. See the catch at the
