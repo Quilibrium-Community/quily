@@ -151,16 +151,11 @@ test('a historical question and a technical design question still use their sour
 test('ordinary phrasings cannot present unverified current mainnet state from the archive', async () => {
   for (const [query, expected] of [
     ['Can I bridge QUIL to Ethereum?', /bridge.*unconfirmed/is],
-    ['Can I send QUIL natively?', /current status.*verified/i],
-    ['Are rewards live?', /current status.*verified/i],
-    ['Is mainnet live?', /current status.*verified/i],
     ['Is there still only one shard?', /shard-out.*October 2026/i],
     ['Is the mainnet running multiple shards?', /shard-out.*October 2026/i],
     ['Is MegaRPC ready?', /MegaRPC.*current availability is unconfirmed/is],
     ['Can I deploy a smart contract on Quilibrium?', /third-party app deployment.*unconfirmed/is],
     ['Can I launch a dApp on Quilibrium?', /third-party app deployment.*unconfirmed/is],
-    ['Is recursive STARK consensus used on Quilibrium?', /current status.*verified/i],
-    ['Is the onion routing feature running on Q?', /current status.*verified/i],
     ['Is the bridge open on testnet?', /testnet.*unconfirmed/i],
   ] as const) {
     const response = await runStatus(query, {});
@@ -168,6 +163,24 @@ test('ordinary phrasings cannot present unverified current mainnet state from th
       assert.match(text, expected);
       assert.doesNotMatch(text, /2\.1\.0\.99/);
     }
+  }
+});
+
+test('a status question with no verified record gets the documented answer, not a refusal', async () => {
+  // Until 2026-12-15 these got only "I can't confirm that current status from verified
+  // evidence", without the docs, while mainnet was live and rewards were being paid.
+  const answer = 'Mainnet is live across multiple shards and rewards are being issued [1].';
+  for (const query of [
+    'Is mainnet live?',
+    'Are rewards live?',
+    'Can I send QUIL natively?',
+    'Is recursive STARK consensus used on Quilibrium?',
+    'Is the onion routing feature running on Q?',
+    'Does Q still use elliptic curve cryptography?',
+  ]) {
+    const response = await runFixture({ ...evidence.high, query }, model, { answer });
+    assert.equal(response.web.text, answer);
+    assert.equal(response.discord.text, answer);
   }
 });
 
@@ -183,8 +196,9 @@ test('workload portability follow-ups reach the documented answer path', async (
     assert.equal(response.discord.text, answer);
   }
 
-  const status = await runStatus('Will apps currently hosted on another cloud be able to live on Q today?', {});
-  for (const text of [status.web.text, status.discord.text]) assert.match(text, /current status.*verified/i);
+  const today = await runFixture({ ...evidence.high, query: 'Will apps currently hosted on another cloud be able to live on Q today?' }, model, { answer });
+  assert.equal(today.web.text, answer);
+  assert.equal(today.discord.text, answer);
 });
 
 test('a numeric Quilibrium version uses the official manifest, while product releases use their own evidence', async () => {
@@ -192,9 +206,12 @@ test('a numeric Quilibrium version uses the official manifest, while product rel
   const current = await runStatus('Is Quilibrium 2.1.0.26.1 official?', records);
   for (const text of [current.web.text, current.discord.text]) assert.match(text, /listed \*\*v2\.1\.0\.53\*\*/);
 
-  const product = await runStatus('What is the latest official QStorage release?', records);
+  // A product release has no verified record, so it gets the documented answer; it must
+  // never borrow the node manifest's version number.
+  const productAnswer = 'QStorage releases are announced in the Q Console changelog [1].';
+  const product = await runFixture({ ...evidence.high, query: 'What is the latest official QStorage release?' }, model, { answer: productAnswer });
   for (const text of [product.web.text, product.discord.text]) {
-    assert.match(text, /current status.*verified/i);
+    assert.equal(text, productAnswer);
     assert.doesNotMatch(text, /2\.1\.0\.53/);
   }
 });
