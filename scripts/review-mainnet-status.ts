@@ -55,6 +55,7 @@ const MONTHS = 'January|February|March|April|May|June|July|August|September|Octo
 const DATE_RE = new RegExp(`\\b(?:20\\d\\d-\\d\\d-\\d\\d|(?:${MONTHS}) \\d{1,2}, 20\\d\\d)\\b`, 'g');
 
 const VERSION_RE = /\bv?\d+(?:\.\d+){2,}\b/i;
+const VERSION_DEFERRAL = 'version changes require a published release source';
 
 export function collectAnnouncements(discordRoot: string, since: string, until: string): Announcement[] {
   const out: Announcement[] = [];
@@ -77,12 +78,13 @@ function bodyStart(doc: string): number {
 }
 
 /**
- * Keeps only edits that are safe to apply. Returns kept and rejected (with why).
+ * Keeps only edits that are safe to apply. Version edits go to the release sync.
  * `doc` must use \n line endings.
  */
 export function validateEdits(doc: string, edits: unknown[], announcements: Announcement[]) {
   const kept: (Edit & { at: number })[] = [];
   const rejected: { edit: Partial<Edit>; why: string }[] = [];
+  const deferred: typeof rejected = [];
   const byFile = new Map(announcements.map((a) => [a.file, normalize(a.text)]));
   const start = bodyStart(doc);
   const newItems = (e: Edit) =>
@@ -118,7 +120,7 @@ export function validateEdits(doc: string, edits: unknown[], announcements: Anno
       // Publication is checked directly by sync-node-release. A Discord
       // message can mention a newer build without establishing its release.
       if (VERSION_RE.test(edit.old_text) || VERSION_RE.test(edit.new_text))
-        return 'version changes require a published release source';
+        return VERSION_DEFERRAL;
 
       // Counted, not compared as a set: a new row may rightly repeat the date of the row before it.
       const dateCount = (t: string) => (t.match(DATE_RE) ?? []).length;
@@ -146,10 +148,11 @@ export function validateEdits(doc: string, edits: unknown[], announcements: Anno
       }
       return '';
     })();
-    if (why) rejected.push({ edit, why });
+    if (why === VERSION_DEFERRAL) deferred.push({ edit, why });
+    else if (why) rejected.push({ edit, why });
     else kept.push({ ...edit, at });
   }
-  return { kept: kept as Edit[], rejected };
+  return { kept: kept as Edit[], rejected, deferred };
 }
 
 /** Applies validated, non-overlapping edits by position in the original doc. Throws if one no longer fits. */
@@ -178,11 +181,11 @@ export function safe(value: string, max = 400): string {
 
 const SYSTEM_PROMPT = `You maintain a status document for the Quilibrium network that a chatbot uses to answer "is X live?" questions.
 You receive the current document and the official Discord announcements published since it was last updated.
-Find statements in the document that these announcements make outdated or wrong: something launched, was released, paused, delayed, changed version, or became available or unavailable.
+Find statements in the document that these announcements make outdated or wrong: a product or feature launched, was released, paused, delayed, or became available or unavailable.
 
 Rules:
 - Only propose an edit when an announcement clearly states the change. Never add roadmap items, plans or expected dates; only report status changes that already happened.
-- Leave version numbers and upgrade recommendations to the official release feed. No announcement alone changes which node version is officially published.
+- Leave node version numbers, release timeline entries mentioning them, and upgrade recommendations to the official release feed. Omit these edits even when an announcement calls a build a release.
 - Do not add network statistics (provers, shards, peers, frame times); another document covers them.
 - Do not touch the frontmatter. Do not add links or HTML.
 - old_text must be copied exactly from the document, character for character, and be long enough to be unique. Keep each edit small: one sentence or one table row.
@@ -310,8 +313,9 @@ async function main() {
   }
 
   const proposed = await proposeEdits(doc, announcements);
-  const { kept, rejected } = validateEdits(doc, proposed, announcements);
-  for (const r of rejected) console.log(`[mainnet-status] dropped (${r.why}): ${normalize(String(r.edit?.reason ?? '')).slice(0, 120)}`);
+  const { kept, rejected, deferred } = validateEdits(doc, proposed, announcements);
+  const dropped = [...rejected, ...deferred];
+  for (const r of dropped) console.log(`[mainnet-status] dropped (${r.why}): ${normalize(String(r.edit?.reason ?? '')).slice(0, 120)}`);
   for (const e of kept) console.log(`[mainnet-status] edit: ${normalize(e.reason).slice(0, 120)}\n  was: ${JSON.stringify(e.old_text)}\n  now: ${JSON.stringify(e.new_text)}`);
 
   if (!kept.length && rejected.length) {
@@ -320,6 +324,8 @@ async function main() {
     process.exitCode = 1;
     return;
   }
+  if (!kept.length && deferred.length)
+    return console.log('[mainnet-status] only node version edits proposed; the official release sync handles those');
   if (!kept.length) return console.log('[mainnet-status] no changes needed');
   if (!publish) return console.log('[mainnet-status] preview only, run with --publish to open a PR');
 
@@ -343,7 +349,7 @@ async function main() {
     title: `Mainnet status: updates from announcements up to ${until}`,
     head: branch,
     base: BASE_BRANCH,
-    body: prBody(kept, rejected, since, until),
+    body: prBody(kept, dropped, since, until),
   })) as { number: number; html_url: string };
   console.log(`[mainnet-status] opened ${pr.html_url}`);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `- Opened ${pr.html_url}\n`);

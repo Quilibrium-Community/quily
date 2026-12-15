@@ -65,11 +65,17 @@ test('a Discord mention of a community build cannot establish a new official nod
     evidence_file: announcement.file,
     evidence_quote: 'follow up to 2.1.0.26.1 bump',
   };
-  const { kept, rejected } = validateEdits(doc + entry + '\n', [proposal], [announcement]);
+  const { kept, rejected, deferred } = validateEdits(doc + entry + '\n', [proposal], [announcement]);
   assert.equal(kept.length, 0);
-  assert.match(rejected[0].why, /published release source/);
+  assert.equal(rejected.length, 0);
+  assert.match(deferred[0].why, /published release source/);
   const sameVersion = { ...proposal, new_text: proposal.new_text.replace('2.1.0.26.1', '2.1.0.25') };
-  assert.equal(validateEdits(doc + entry + '\n', [sameVersion], [announcement]).kept.length, 0);
+  assert.equal(validateEdits(doc + entry + '\n', [sameVersion], [announcement]).deferred.length, 1);
+  const fabricatedQuote = { ...proposal, evidence_quote: 'A fabricated quote claiming official publication.' };
+  const mixed = validateEdits(doc + entry + '\n', [proposal, fabricatedQuote, good], [...ann, announcement]);
+  assert.equal(mixed.deferred.length, 1);
+  assert.match(mixed.rejected[0].why, /not found verbatim/);
+  assert.equal(mixed.kept.length, 1);
 });
 
 test('a new row may repeat the date of the row it follows', () => {
