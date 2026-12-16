@@ -48,7 +48,7 @@ async function runWeb(fixture: EvidenceFixture, model: string, previousQuestion?
   return parseStreamResponse(response);
 }
 
-async function runDiscord(fixture: EvidenceFixture, previousQuestion?: string) {
+async function runDiscord(fixture: EvidenceFixture, previousQuestion?: string, imageUrl?: string) {
   const { registerMentionHandler } = await import('../../../bot/src/handlers/mention');
   const { addExchange, getHistory } = await import('../../../bot/src/utils/memory');
   let receive: ((message: unknown) => Promise<void>) | undefined;
@@ -65,6 +65,14 @@ async function runDiscord(fixture: EvidenceFixture, previousQuestion?: string) {
   const messages: string[] = [];
   const send = async (message: string) => { messages.push(message); };
   const authorId = randomUUID();
+  const attachments = imageUrl
+    ? [{
+        url: imageUrl,
+        name: new URL(imageUrl).pathname.split('/').at(-1),
+        size: 1024,
+        contentType: new URL(imageUrl).pathname.endsWith('.gif') ? 'image/gif' : 'image/png',
+      }]
+    : [];
   if (previousQuestion) addExchange(authorId, 'fixture-channel', previousQuestion, 'Here is how the design works.');
   await receive({
     author: { id: authorId, username: 'fixture-user', bot: false },
@@ -72,8 +80,8 @@ async function runDiscord(fixture: EvidenceFixture, previousQuestion?: string) {
     channel: { send },
     content: `<@${user.id}> ${fixture.query}`,
     mentions: { has: (mentioned: typeof user) => mentioned === user },
-    // Stands in for an empty discord.js Collection.
-    attachments: { size: 0, filter: () => ({ size: 0 }) },
+    // Fixture attachments contain no text files.
+    attachments: { size: attachments.length, values: () => attachments.values(), filter: () => ({ size: 0 }) },
     reply: send,
   });
   return {
@@ -124,12 +132,14 @@ async function readServedModel(response: Response, streaming: boolean): Promise<
 export async function runFixture(
   fixture: EvidenceFixture,
   model: string,
-  mode: { answer: string; statusFetch?: (url: URL) => Response | undefined; deterministic?: boolean; previousQuestion?: string } | { apiKey: string },
+  mode: { answer: string; statusFetch?: (url: URL) => Response | undefined; deterministic?: boolean; previousQuestion?: string; discordImageUrl?: string } | { apiKey: string },
 ) {
   configureEnvironment('apiKey' in mode ? mode.apiKey : 'fixture-key', model);
   const originalFetch = globalThis.fetch;
   const generations = { web: [] as Array<Promise<Generation>>, discord: [] as Array<Promise<Generation>> };
   const violations: string[] = [];
+  const imageUrl = 'discordImageUrl' in mode ? mode.discordImageUrl : undefined;
+  const isGif = imageUrl ? new URL(imageUrl).pathname.endsWith('.gif') : false;
   const reject = (message: string): never => {
     violations.push(message);
     throw new Error(message);
@@ -140,6 +150,10 @@ export async function runFixture(
   globalThis.fetch = async (input, init) => {
     const request = new Request(input, init);
     const url = new URL(request.url);
+    if (isGif && request.url === imageUrl) {
+      // Two 2×1 frames, red followed by blue.
+      return new Response(Buffer.from('R0lGODlhAgABAIEAAP8AAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQACgAAACwAAAAAAgABAAAIBQABAAgIACH5BAEKAAEALAAAAAACAAEAgQAA/wAAAAAAAAAAAAgFAAEACAgAOw==', 'base64'));
+    }
     if ('statusFetch' in mode) {
       const status = mode.statusFetch?.(url);
       if (status) return status;
@@ -168,6 +182,22 @@ export async function runFixture(
     const systemPrompt = promptText(payload.messages.find((message: { role: string }) => message.role === 'system')?.content);
     if (!systemPrompt) return reject('Missing system prompt');
     const surface = payload.stream ? 'web' : 'discord';
+    if (surface === 'discord' && imageUrl) {
+      const content = payload.messages.at(-1)?.content;
+      const imageInput = Array.isArray(content)
+        ? content.find((part) => part?.type === 'image_url')?.image_url?.url
+        : undefined;
+      if (isGif ? !imageInput?.startsWith('data:image/png;base64,iVBORw0KGgo') : imageInput !== imageUrl) {
+        return reject('Discord completion did not receive the expected image input');
+      }
+      if (isGif) {
+        const png = Buffer.from(imageInput.slice('data:image/png;base64,'.length), 'base64');
+        if (png.readUInt32BE(16) !== 2 || png.readUInt32BE(20) !== 1) {
+          return reject('Discord GIF conversion did not preserve the dimensions of a single frame');
+        }
+      }
+      if (payload.tools?.length) return reject('Discord image request included issue-filing tools');
+    }
     if (generations[surface].length >= 2) return reject(`Too many ${surface} completion requests`);
     const response = 'answer' in mode
       ? mockCompletion(model, mode.answer, Boolean(payload.stream))
@@ -187,7 +217,7 @@ export async function runFixture(
   try {
     const previousQuestion = 'previousQuestion' in mode ? mode.previousQuestion : undefined;
     const web = await runWeb(fixture, model, previousQuestion);
-    const discord = await runDiscord(fixture, previousQuestion);
+    const discord = await runDiscord(fixture, previousQuestion, imageUrl);
     assert.deepEqual(violations, []);
     const webGenerations = await Promise.all(generations.web);
     const discordGenerations = await Promise.all(generations.discord);

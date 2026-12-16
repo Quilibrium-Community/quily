@@ -17,6 +17,7 @@
     "@ai-sdk/cohere": "^3.0.60",
     "@supabase/supabase-js": "^2.91.1",
     "dotenv": "^16.4.7",
+    "sharp": "0.35.5",
     "zod": "^4.6.7"
   },
   "devDependencies": {

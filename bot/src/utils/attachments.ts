@@ -1,8 +1,42 @@
 import type { Attachment, Collection, Snowflake } from 'discord.js';
+import sharp from 'sharp';
 
 const MAX_FILE_SIZE = 100_000; // 100 KB
 const MAX_EXTRACTED_CHARS = 50_000; // ~12K tokens
 const MAX_FILES = 3;
+const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
+const IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif']);
+
+export function getImageAttachments(
+  attachments: Collection<Snowflake, Attachment>,
+  referencedAttachments?: Collection<Snowflake, Attachment>,
+): Attachment[] {
+  const candidates = [...attachments.values(), ...(referencedAttachments?.values() ?? [])];
+  return candidates
+    .filter((attachment) => attachment.size <= MAX_IMAGE_SIZE &&
+      IMAGE_TYPES.has(attachment.contentType ?? ''))
+    .slice(0, MAX_FILES);
+}
+
+export async function getImageInputUrl(attachment: Attachment): Promise<URL> {
+  if (attachment.contentType !== 'image/gif') return new URL(attachment.url);
+
+  const response = await fetch(attachment.url, {
+    redirect: 'error',
+    signal: AbortSignal.timeout(8_000),
+  });
+  if (!response.ok) throw new Error('GIF download failed');
+  const gif = Buffer.from(await response.arrayBuffer());
+  if (gif.length > MAX_IMAGE_SIZE || !/^GIF8[79]a$/.test(gif.toString('ascii', 0, 6))) {
+    throw new Error('Invalid GIF attachment');
+  }
+  const png = await sharp(gif, { page: 0, pages: 1, limitInputPixels: 16_000_000 })
+    .resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true })
+    .timeout({ seconds: 4 })
+    .png()
+    .toBuffer();
+  return new URL(`data:image/png;base64,${png.toString('base64')}`);
+}
 
 const TEXT_EXTENSIONS = new Set([
   // Plain text

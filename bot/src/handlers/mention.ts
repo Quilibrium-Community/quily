@@ -6,7 +6,7 @@ import { createGitHubIssue } from '../utils/githubIssues';
 import { getHistory, getLastChunkIds, addExchange } from '../utils/memory';
 import { getNickname } from '../utils/nicknames';
 import { chunkMessage } from '../utils/messageChunker';
-import { extractAttachments } from '../utils/attachments';
+import { extractAttachments, getImageAttachments, getImageInputUrl } from '../utils/attachments';
 import { formatForDiscord } from '../formatter';
 import { getErrorMessage } from '../errorMessage';
 import { handleHelp } from './help';
@@ -26,9 +26,11 @@ export function registerMentionHandler(client: Client): void {
       const isMentioned = message.mentions.has(client.user);
       let isReplyToBot = false;
       let repliedBotMessage: Message | null = null;
+      let referencedMessage: Message | null = null;
       if (message.reference) {
         try {
           const replied = await message.fetchReference();
+          referencedMessage = replied;
           if (replied.author.id === client.user.id) {
             isReplyToBot = true;
             repliedBotMessage = replied;
@@ -62,39 +64,36 @@ export function registerMentionHandler(client: Client): void {
 
       // If this is a reply to another user's message and mentions @Quily,
       // use the referenced message as the query (with optional instructions)
-      if (isMentioned && message.reference && !isReplyToBot) {
-        try {
-          const referenced = await message.fetchReference();
-          if (referenced && referenced.content) {
-            const originalContent = referenced.content.trim();
-            if (originalContent) {
-              query = query
-                ? `${query}\n\nContext (message from ${referenced.author.displayName}):\n${originalContent}`
-                : originalContent;
-            }
-          }
-        } catch {
-          // Referenced message may be deleted or inaccessible
+      const sourceMessage = isMentioned && !isReplyToBot ? referencedMessage : null;
+      if (sourceMessage) {
+        const originalContent = sourceMessage.content.trim();
+        if (originalContent) {
+          query = query
+            ? `${query}\n\nContext (message from ${sourceMessage.author.displayName}):\n${originalContent}`
+            : originalContent;
         }
       }
 
-      if (!query && message.attachments.size === 0) return;
+      const images = getImageAttachments(message.attachments, sourceMessage?.attachments);
+      const hasGif = images.some((image) => image.contentType === 'image/gif');
+
+      if (!query && message.attachments.size === 0 && images.length === 0) return;
 
       // Extract text from supported file attachments (.txt, .md, code files, etc.)
       const fileContent = await extractAttachments(message.attachments);
       if (fileContent) {
-        query = fileContent + (query || 'Describe the contents of the attached file(s).');
+        query = fileContent + (query || (images.length
+          ? 'Describe the attached images and files.'
+          : 'Describe the contents of the attached file(s).'));
       }
 
+      if (!query && images.length) query = 'Describe what you see in the attached image(s).';
       if (!query) return;
 
-      // Bypass: handle @Quily help without RAG
-      const helpHandled = await handleHelp(message, query);
-      if (helpHandled) return;
-
-      // Bypass: handle @Quily stats / network stats without RAG
-      const statsHandled = await handleStats(message, query);
-      if (statsHandled) return;
+      if (!images.length) {
+        if (await handleHelp(message, query)) return;
+        if (await handleStats(message, query)) return;
+      }
 
       const limitStatus = checkRateLimit(message.author.id);
 
@@ -123,10 +122,21 @@ export function registerMentionHandler(client: Client): void {
       };
       const typingPromise = sendTyping();
 
+      let imageUrls: URL[];
+      try {
+        imageUrls = await Promise.all(images.map(getImageInputUrl));
+      } catch {
+        typing = false;
+        await message.reply("I couldn't read the attached image. Try uploading it as a PNG or JPEG.");
+        return;
+      }
+
       const history = getHistory(message.author.id, message.channelId);
       const priorityDocIds = getLastChunkIds(message.author.id, message.channelId);
 
-      const llmProvider = (process.env.BOT_LLM_PROVIDER || 'openrouter') as 'openrouter' | 'chutes';
+      const llmProvider = imageUrls.length || process.env.BOT_LLM_PROVIDER !== 'chutes'
+        ? 'openrouter'
+        : 'chutes';
       const llmApiKey = llmProvider === 'chutes'
         ? process.env.CHUTES_API_KEY
         : process.env.OPENROUTER_API_KEY;
@@ -137,7 +147,7 @@ export function registerMentionHandler(client: Client): void {
       const abort = new AbortController();
       const deadline = performance.now() + TIMEOUT_MS;
       const queryPromise = processQuery({
-        query,
+        query: hasGif ? `${query}\n\nFor any attached GIF, only the first frame is supplied.` : query,
         conversationHistory: history,
         priorityDocIds,
         llmProvider,
@@ -148,6 +158,7 @@ export function registerMentionHandler(client: Client): void {
         addressAs: getNickname(message.author.id) ?? undefined,
         abortSignal: abort.signal,
         deadline,
+        imageUrls,
       });
 
       let timeoutHandle: NodeJS.Timeout | undefined;
@@ -186,6 +197,7 @@ export function registerMentionHandler(client: Client): void {
         (issueToolFired
           ? 'Thanks for the correction!'
           : 'Nothing useful came out that time.');
+      if (hasGif && result.text) responseText += '\n\n*I analyzed the first frame of the GIF.*';
       // Keep the answer in history without the issue footer or its URL.
       const memoryText = responseText;
 
