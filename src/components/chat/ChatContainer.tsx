@@ -1,12 +1,11 @@
 'use client';
 
-import { useEffect, useCallback, useMemo, useState, useRef } from 'react';
+import { useEffect, useLayoutEffect, useCallback, useMemo, useState, useRef } from 'react';
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
 import type { UIMessage } from '@ai-sdk/react';
 import { MessageList } from './MessageList';
 import { ChatInput } from './ChatInput';
-import { ChatHeader } from './ChatHeader';
 import { ProviderSetup } from './ProviderSetup';
 import { ChatSkeleton } from '@/src/components/ui/Skeleton';
 import { useConversationStore, Message } from '@/src/stores/conversationStore';
@@ -40,8 +39,8 @@ interface ChatContainerProps {
 /** Whether free mode is enabled (server pays for all users) */
 const isFreeMode = process.env.NEXT_PUBLIC_FREE_MODE === 'true';
 
-/** Debounce delay for store updates during streaming (ms) */
-const STORE_UPDATE_DEBOUNCE_MS = 300;
+/** Minimum interval between transcript writes during a streamed reply (ms) */
+const STORE_UPDATE_INTERVAL_MS = 300;
 
 /**
  * Status update from the API (matches server-side StatusUpdate).
@@ -76,6 +75,31 @@ function extractPriorityDocIds(messages: UIMessage[]): number[] {
   return [...new Set(docIds)];
 }
 
+function restoreMessages(stored: Message[]): UIMessage[] {
+  return stored.map((msg) => {
+    const parts: UIMessage['parts'] = [{ type: 'text', text: msg.content }];
+
+    // Reconstruct source-url parts if sources were saved
+    if (msg.sources && msg.sources.length > 0) {
+      for (const source of msg.sources) {
+        parts.push({
+          type: 'source-url',
+          sourceId: source.sourceId,
+          url: source.url,
+          title: source.title,
+        } as UIMessage['parts'][number]);
+      }
+    }
+
+    return {
+      id: msg.id,
+      role: msg.role,
+      metadata: msg.hadImage ? { hadImage: true } : undefined,
+      parts,
+    };
+  });
+}
+
 /**
  * Main chat container orchestrating useChat hook with UI components.
  *
@@ -84,8 +108,8 @@ function extractPriorityDocIds(messages: UIMessage[]): number[] {
  * - Handles message submission and streaming
  * - Loads stored messages when switching conversations
  *
- * Note: This component should be rendered with key={conversationId} to force
- * remount when switching conversations, ensuring a clean useChat state.
+ * The page keys this component by chatRevision to remount on navigation while
+ * preserving the chat instance when its first message creates a conversation.
  */
 export function ChatContainer({
   providerId,
@@ -99,7 +123,10 @@ export function ChatContainer({
 }: ChatContainerProps) {
   const updateMessages = useConversationStore((state) => state.updateMessages);
   const addConversation = useConversationStore((state) => state.addConversation);
-  const conversations = useConversationStore((state) => state.conversations);
+  const [storedConversation] = useState(() =>
+    useConversationStore.getState().conversations.find((conversation) => conversation.id === conversationId)
+  );
+  const [initialMessages] = useState(() => restoreMessages(storedConversation?.messages ?? []));
 
   // Effective conversation id. Seeded from the prop, but when the user sends the
   // first message from the empty state (prop is null) we create the conversation
@@ -121,7 +148,6 @@ export function ChatContainer({
       setEffectiveId(conversationId);
     }
   }, [conversationId, effectiveId]);
-  const [hasLoadedInitial, setHasLoadedInitial] = useState(false);
   const { isSignedIn: isChutesSignedIn, loading: chutesLoading, authMethod } = useChutesSession();
   const [chutesEmbeddingModel] = useLocalStorage<string>('chutes-embedding-model', '');
 
@@ -138,7 +164,9 @@ export function ChatContainer({
   const [correctionIssueUrl, setCorrectionIssueUrl] = useState<string | null>(null);
 
   // RAG quality signal from the API (ephemeral — not persisted across sessions)
-  const [ragQuality, setRagQuality] = useState<'high' | 'low' | 'none' | null>(null);
+  const [ragQuality, setRagQuality] = useState<'high' | 'low' | 'none' | null>(
+    () => storedConversation?.messages.findLast((message) => message.role === 'assistant')?.ragQuality ?? null
+  );
 
   // Turnstile token comes from parent (page.tsx) so it persists across chat switches.
   // Use a ref so the transport closure always reads the latest value.
@@ -154,8 +182,9 @@ export function ChatContainer({
     return getChutesExternalApiKey();
   }, [providerId, authMethod]); // Re-compute when authMethod changes
 
-  // Debounce ref for store updates
-  const storeUpdateTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const storeUpdateTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingStoreUpdate = useRef<(() => void) | null>(null);
+  const savedUserTurn = useRef<string | undefined>(initialMessages.findLast((message) => message.role === 'user')?.id);
 
   // Handle status updates from the API stream
   const handleStatusUpdate = useCallback((update: StatusUpdate) => {
@@ -332,55 +361,10 @@ export function ChatContainer({
   // Configure useChat with the transport and data handler
   const { messages, status, error, stop, sendMessage, setMessages, regenerate } = useChat({
     id: chatIdRef.current,
+    messages: initialMessages,
     transport,
     onData: handleData,
   });
-
-  // Load stored messages on mount.
-  useEffect(() => {
-    if (hasLoadedInitial) return;
-    setHasLoadedInitial(true);
-
-    if (!conversationId) return;
-
-    const conversation = conversations.find((c) => c.id === conversationId);
-    if (!conversation || conversation.messages.length === 0) return;
-
-    // Convert stored Message format to UIMessage format
-    const uiMessages: UIMessage[] = conversation.messages.map((msg) => {
-      const parts: UIMessage['parts'] = [{ type: 'text', text: msg.content }];
-
-      // Reconstruct source-url parts if sources were saved
-      if (msg.sources && msg.sources.length > 0) {
-        for (const source of msg.sources) {
-          parts.push({
-            type: 'source-url',
-            sourceId: source.sourceId,
-            url: source.url,
-            title: source.title,
-          } as UIMessage['parts'][number]);
-        }
-      }
-
-      return {
-        id: msg.id,
-        role: msg.role,
-        metadata: msg.hadImage ? { hadImage: true } : undefined,
-        parts,
-      };
-    });
-
-    // Restore ragQuality from the last assistant message
-    const lastAssistant = [...conversation.messages].reverse().find((m) => m.role === 'assistant');
-    if (lastAssistant?.ragQuality) {
-      setRagQuality(lastAssistant.ragQuality);
-    }
-
-    // Use setTimeout to ensure useChat has fully initialized
-    setTimeout(() => {
-      setMessages(uiMessages);
-    }, 0);
-  }, [conversationId, conversations, setMessages, hasLoadedInitial]);
 
   // Determine if currently streaming
   const isStreaming = status === 'streaming' || status === 'submitted';
@@ -407,7 +391,7 @@ export function ChatContainer({
   // Handle message submission
   const handleSubmit = useCallback(
     (text: string, image?: ChatImage) => {
-      if (!hasAccess || (image && !supportsImages)) return;
+      if (!hasAccess || !isVerified || isStreaming || chutesLoading || (image && !supportsImages)) return false;
 
       // Lazily create the conversation on the first message so we don't litter
       // the sidebar with empty conversations every time the user opens a fresh
@@ -428,8 +412,9 @@ export function ChatContainer({
 
       if (image) setMessages(previous => previous.map(removeImageBytes));
       void sendMessage({ text, files: image ? [image] : undefined });
+      return true;
     },
-    [hasAccess, supportsImages, sendMessage, setMessages, addConversation]
+    [hasAccess, isVerified, isStreaming, chutesLoading, supportsImages, sendMessage, setMessages, addConversation]
   );
 
   // Handle stop generation
@@ -440,7 +425,7 @@ export function ChatContainer({
   // Global Escape to stop streaming
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && (status === 'streaming' || status === 'submitted')) {
+      if (!e.defaultPrevented && e.key === 'Escape' && (status === 'streaming' || status === 'submitted')) {
         e.preventDefault();
         stop();
       }
@@ -450,23 +435,24 @@ export function ChatContainer({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [status, stop]);
 
-  // Cleanup debounce timeout on unmount
-  useEffect(() => {
+  // Keep the last visible reply snapshot when navigation unmounts the chat.
+  useLayoutEffect(() => {
     return () => {
-      if (storeUpdateTimeoutRef.current) {
-        clearTimeout(storeUpdateTimeoutRef.current);
-      }
+      if (storeUpdateTimeoutRef.current) clearTimeout(storeUpdateTimeoutRef.current);
+      storeUpdateTimeoutRef.current = null;
+      pendingStoreUpdate.current?.();
+      pendingStoreUpdate.current = null;
     };
   }, []);
 
-  // Sync messages to conversation store when they change (debounced during streaming)
-  useEffect(() => {
+  useLayoutEffect(() => {
     // Use the effective id (may have just been created lazily on first message)
     // rather than the prop, which can still be null for a fresh session.
     const persistId = effectiveId ?? effectiveIdRef.current;
-    if (!persistId || messages.length === 0) return;
+    if (!persistId || messages.length === 0 || messages === initialMessages) return;
 
     const doUpdate = () => {
+      if (!useConversationStore.getState().conversations.some(({ id }) => id === persistId)) return;
       // Convert UIMessage to store Message format
       const storeMessages: Message[] = messages.map((msg) => {
         // Extract text from parts
@@ -513,21 +499,22 @@ export function ChatContainer({
       updateMessages(persistId, storeMessages);
     };
 
-    if (isStreaming) {
-      // During streaming, debounce updates to reduce cascade re-renders
-      if (storeUpdateTimeoutRef.current) {
-        clearTimeout(storeUpdateTimeoutRef.current);
-      }
-      storeUpdateTimeoutRef.current = setTimeout(doUpdate, STORE_UPDATE_DEBOUNCE_MS);
-    } else {
-      // Not streaming - update immediately to ensure final state is saved
-      if (storeUpdateTimeoutRef.current) {
-        clearTimeout(storeUpdateTimeoutRef.current);
+    const userTurn = messages.findLast((message) => message.role === 'user')?.id;
+    if (isStreaming && userTurn === savedUserTurn.current) {
+      pendingStoreUpdate.current = doUpdate;
+      storeUpdateTimeoutRef.current ??= setTimeout(() => {
         storeUpdateTimeoutRef.current = null;
-      }
+        pendingStoreUpdate.current?.();
+        pendingStoreUpdate.current = null;
+      }, STORE_UPDATE_INTERVAL_MS);
+    } else {
+      if (storeUpdateTimeoutRef.current) clearTimeout(storeUpdateTimeoutRef.current);
+      storeUpdateTimeoutRef.current = null;
+      pendingStoreUpdate.current = null;
+      savedUserTurn.current = userTurn;
       doUpdate();
     }
-  }, [conversationId, effectiveId, messages, updateMessages, isStreaming, ragQuality]);
+  }, [conversationId, effectiveId, messages, initialMessages, updateMessages, isStreaming, ragQuality]);
 
   // Show skeleton while Chutes session is loading to prevent flash of ProviderSetup
   if (providerId === 'chutes' && chutesLoading) {
@@ -545,9 +532,6 @@ export function ChatContainer({
     );
   }
 
-  // Check if in empty state (no messages and not streaming)
-  const isEmpty = messages.length === 0 && !isStreaming;
-
   // Disable input until Turnstile verification completes
   // For normal users: happens automatically in background (instant)
   // For suspicious users: need to complete checkbox challenge first
@@ -558,9 +542,9 @@ export function ChatContainer({
   const canRetryImage = activeImage && lastRequestHadImage.current && imageRequestRetryable.current &&
     (Boolean(error) || ['llm', 'ui-stream', 'empty-response'].includes(streamError?.source ?? ''));
 
-  // Common input props used in both embedded and bottom positions
   const inputProps = {
     onSubmit: handleSubmit,
+    draftId: effectiveId,
     onStop: handleStop,
     isStreaming,
     supportsImages,
@@ -579,8 +563,9 @@ export function ChatContainer({
 
   return (
     <div className="flex flex-col h-full min-h-0 min-w-0 relative">
-      {conversationId && <ChatHeader conversationId={conversationId} />}
       <MessageList
+        conversationId={effectiveId}
+        quickActionsDisabled={inputProps.disabled || isStreaming}
         messages={messages}
         status={status}
         error={error || null}
@@ -591,13 +576,8 @@ export function ChatContainer({
         followUpQuestions={followUpQuestions}
         correctionIssueUrl={correctionIssueUrl}
         ragQuality={ragQuality}
-        inputProps={isEmpty ? inputProps : undefined}
       />
-
-      {/* Only show bottom input when not in empty state */}
-      {!isEmpty && (
-        <ChatInput {...inputProps} />
-      )}
+      <ChatInput key={effectiveId} {...inputProps} showDisclaimer={messages.length === 0 && !isStreaming} />
     </div>
   );
 }

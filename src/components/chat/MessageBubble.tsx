@@ -157,13 +157,13 @@ export const MessageBubble = memo(function MessageBubble({
     const image = message.parts.find(part => part.type === 'file');
     return (
       <div className="flex justify-end mb-6">
-        <div className="min-w-0 max-w-[85%] sm:max-w-[70%] bg-surface/10 dark:bg-surface/15 text-text-primary rounded-2xl px-4 py-3">
+        <div className="min-w-0 max-w-[85%] rounded-3xl rounded-br-md bg-bg-inset px-4 py-3 text-text-primary dark:bg-bg-elevated sm:max-w-[70%]">
           {image ? (
             <img src={image.url} alt="Attached image" className="mb-2 max-h-56 max-w-full rounded-lg object-contain" />
           ) : hasImageAttachment(message) && (
             <p className="mb-2 text-sm text-text-subtle sm:text-xs">Image no longer available for follow-ups</p>
           )}
-          <p className="whitespace-pre-wrap" style={{ fontSize: 'calc(0.9375rem * var(--chat-font-scale, 1))' }}>{textContent}</p>
+          <p className="whitespace-pre-wrap wrap-anywhere leading-relaxed" style={{ fontSize: 'calc(0.9375rem * var(--chat-font-scale, 1))' }}>{textContent}</p>
         </div>
       </div>
     );
@@ -218,16 +218,16 @@ export const MessageBubble = memo(function MessageBubble({
 
       {/* Footer with copy button and disclaimer - only show after streaming completes */}
       {!isStreaming && (
-        <div className="flex items-center justify-between mt-4 pt-3 border-t border-border">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <div className="flex shrink-0 items-center gap-2">
             {textContent && (
               <>
-                <CopyButton text={textContent} size="lg" variant="minimal" />
+                <CopyButton text={textContent} size="sm" variant="minimal" className="size-11 pointer-fine:sm:size-8 [&_svg]:size-4" />
                 <AnswerFeedback answer={textContent} question={question} />
               </>
             )}
           </div>
-          <p className="flex items-center gap-2 text-sm text-text-muted">
+          <p className="flex items-center gap-2 text-sm text-text-muted sm:text-xs">
             <Icon name="alert-circle" size={16} className="shrink-0" />
             <span>
               Always verify with{' '}

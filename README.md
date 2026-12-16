@@ -103,6 +103,8 @@ yarn dev
 
 Open [http://localhost:3000](http://localhost:3000) and start chatting. With free mode off, configure a provider (API key or Chutes sign-in) in Settings first.
 
+The chat skips the Turnstile widget when started with `yarn dev`, even if Turnstile keys are configured. Production builds use the normal verification flow.
+
 ---
 
 ## Documentation Management
@@ -486,4 +488,4 @@ AGPL-3.0 license
 
 ---
 
-*Last updated: 2026-12-14*
+*Last updated: 2026-12-16*

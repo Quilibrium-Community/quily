@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
+import { useSidebar } from './SidebarContext';
 
 interface SearchContextValue {
   isSearchOpen: boolean;
@@ -12,43 +13,42 @@ interface SearchContextValue {
 
 const SearchContext = createContext<SearchContextValue | null>(null);
 
-/** Breakpoint for mobile vs desktop (matches Tailwind lg:) */
-const MOBILE_BREAKPOINT = 1024;
-
 export function SearchProvider({ children }: { children: React.ReactNode }) {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
+  const { isDesktop, close: closeSidebar } = useSidebar();
 
   const openSearch = useCallback(() => {
-    // On mobile (< 1024px), navigate to search page instead of opening modal
-    if (typeof window !== 'undefined' && window.innerWidth < MOBILE_BREAKPOINT) {
-      router.push('/search');
-    } else {
+    if (isDesktop) {
       setIsSearchOpen(true);
+    } else {
+      closeSidebar();
+      router.push('/search');
     }
-  }, [router]);
+  }, [closeSidebar, isDesktop, router]);
 
   const closeSearch = useCallback(() => setIsSearchOpen(false), []);
 
   const toggleSearch = useCallback(() => {
-    // On mobile, navigate to/from search page
-    if (typeof window !== 'undefined' && window.innerWidth < MOBILE_BREAKPOINT) {
-      if (pathname === '/search') {
-        router.back();
-      } else {
-        router.push('/search');
-      }
-    } else {
+    if (pathname === '/search') {
+      router.push('/');
+    } else if (isDesktop) {
       setIsSearchOpen((prev) => !prev);
+    } else {
+      openSearch();
     }
-  }, [router, pathname]);
+  }, [isDesktop, openSearch, router, pathname]);
+
+  useEffect(() => {
+    if (!isDesktop) setIsSearchOpen(false);
+  }, [isDesktop]);
 
   // Global keyboard shortcut: Ctrl+K (Windows/Linux) or Cmd+K (Mac)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Check for Ctrl+K or Cmd+K
-      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+      if (!e.defaultPrevented && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         // Don't trigger if focused on an input or textarea
         const target = e.target as HTMLElement;
         const isInputFocused =

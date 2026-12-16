@@ -1,25 +1,19 @@
 'use client';
 
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import type { CSSProperties } from 'react';
+import { ChatHeader } from '@/src/components/chat/ChatHeader';
 import { Sidebar } from '@/src/components/sidebar/Sidebar';
-import { SearchProvider } from '@/src/contexts/SearchContext';
+import { Icon } from '@/src/components/ui/Icon';
+import { LogoIcon } from '@/src/components/ui/LogoIcon';
+import { SearchProvider, useSearch } from '@/src/contexts/SearchContext';
 import { SidebarProvider, useSidebar } from '@/src/contexts/SidebarContext';
 import { useVisualViewportSync } from '@/src/hooks/useVisualViewportSync';
 import { useChatFontSize } from '@/src/hooks/useChatFontSize';
-import type { CSSProperties } from 'react';
+import { useWelcomeEffects } from '@/src/hooks/useWelcomeEffects';
+import { useConversationStore } from '@/src/stores/conversationStore';
 
-/**
- * Main application layout with persistent sidebar.
- *
- * This component keeps the Sidebar mounted across all page navigations
- * to prevent flickering/re-rendering when changing routes.
- *
- * Includes SearchProvider for global Ctrl/Cmd+K search shortcut.
- * Includes SidebarProvider for shared sidebar open/close state.
- *
- * Layout:
- * - Mobile (< lg): Fixed header bar with hamburger + chat title, content has top padding
- * - Desktop (lg+): Sidebar open by default, pushes content; can collapse to icon bar (w-14)
- */
 export function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
@@ -30,32 +24,51 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   );
 }
 
+const headerButton = 'grid size-11 shrink-0 place-items-center rounded-full text-text-primary hover:bg-hover';
+
 function AppLayoutInner({ children }: { children: React.ReactNode }) {
   const { scale } = useChatFontSize();
-  const { isOpen } = useSidebar();
-
-  // Keeps --app-height in sync with the visible viewport so the mobile keyboard
-  // never hides the chat input (iOS Safari especially). No-op on desktop.
+  const [welcomeEffects, , effectsHydrated] = useWelcomeEffects();
+  const { isOpen, isDesktop, open } = useSidebar();
+  const { openSearch } = useSearch();
+  const pathname = usePathname();
+  const activeId = useConversationStore((s) => s.activeId);
+  const setActive = useConversationStore((s) => s.setActive);
+  const conversationId = pathname === '/' ? activeId : null;
+  const isSection = pathname !== '/';
   useVisualViewportSync();
 
   return (
-    <div className="flex h-screen-safe bg-bg-base">
+    <div className="app-shell h-screen-safe relative flex overflow-hidden bg-bg-base">
       <Sidebar />
-      {/* Main content area
-          - pt-14 (+ safe-area top) on mobile for the fixed header bar, which now
-            extends under the notch via viewportFit: 'cover'
-          - lg:pt-0 on desktop (no fixed header)
-          - lg:pl-14 on desktop when sidebar is collapsed (icon bar width)
-          - lg:pl-0 when sidebar is expanded (sidebar is in normal flow)
-      */}
       <main
+        inert={!isDesktop && isOpen}
         style={{ '--chat-font-scale': scale } as CSSProperties}
-        className={`
-          flex-1 flex flex-col min-w-0 pt-[calc(3.5rem+env(safe-area-inset-top))] lg:pt-0
-          transition-[padding] duration-200
-          ${isOpen ? 'lg:pl-0' : 'lg:pl-14'}
-        `}
+        className="app-content flex min-h-0 min-w-0 flex-1 flex-col pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
       >
+        {pathname !== '/search' && (
+          <header className={`flex min-h-14 shrink-0 items-center gap-1 px-2 pt-[env(safe-area-inset-top)] lg:px-4
+            ${conversationId ? 'border-b border-border' : 'lg:hidden'}`}>
+            <button type="button" id="open-chat-sidebar" onClick={open} aria-label="Open sidebar"
+              aria-controls="chat-sidebar" aria-expanded={isOpen} className={`${headerButton} lg:hidden`}>
+              <Icon name="menu" size={22} />
+            </button>
+            {conversationId ? <ChatHeader conversationId={conversationId} /> : <div className="flex-1" />}
+            {isSection ? (
+              <Link href="/" aria-label="Back to chat" className={`${headerButton} link-unstyled lg:hidden`}>
+                <Icon name="arrow-left" size={22} />
+              </Link>
+            ) : conversationId ? (
+              <button type="button" onClick={openSearch} aria-label="Search chats" className={`${headerButton} lg:hidden`}>
+                <Icon name="search" size={22} />
+              </button>
+            ) : (
+              <button type="button" onClick={() => setActive(null)} aria-label="New chat" className={`${headerButton} lg:hidden`}>
+                <LogoIcon size={30} animated={effectsHydrated && welcomeEffects} />
+              </button>
+            )}
+          </header>
+        )}
         {children}
       </main>
     </div>

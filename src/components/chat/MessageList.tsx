@@ -1,16 +1,18 @@
 'use client';
 
-import { useEffect, useRef, useCallback } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { NetworkBackground } from './NetworkBackground';
 import { useWelcomeEffects } from '@/src/hooks/useWelcomeEffects';
 import { useShowFollowUpQuestions } from '@/src/hooks/useShowFollowUpQuestions';
+import { useShowExampleQuestions } from '@/src/hooks/useShowExampleQuestions';
 import { MessageBubble } from './MessageBubble';
 import { ThinkingProcess, ThinkingStep } from './ThinkingProcess';
-import { ChatInput, type ChatInputProps } from './ChatInput';
 import { useScrollAnchor } from '@/src/hooks/useScrollAnchor';
 import type { UIMessage } from '@ai-sdk/react';
 import { Logo } from '@/src/components/ui/Logo';
 import { Tooltip } from '@/src/components/ui/Tooltip';
+import { Icon } from '@/src/components/ui/Icon';
+import { EXAMPLE_QUESTION_GROUPS } from '@/src/lib/chat/exampleQuestions';
 
 type ChatStatus = 'submitted' | 'streaming' | 'ready' | 'error';
 
@@ -20,6 +22,8 @@ interface RateLimitError {
 }
 
 interface MessageListProps {
+  conversationId: string | null;
+  quickActionsDisabled?: boolean;
   messages: UIMessage[];
   status: ChatStatus;
   error: Error | null;
@@ -33,21 +37,18 @@ interface MessageListProps {
   correctionIssueUrl?: string | null;
   /** RAG quality signal for confidence callout */
   ragQuality?: 'high' | 'low' | 'none' | null;
-  /** Input props for embedding in empty state */
-  inputProps?: ChatInputProps;
 }
-
-/** Throttle interval for scroll updates during streaming (ms) */
-const SCROLL_THROTTLE_MS = 100;
 
 /**
  * Quick action buttons for the empty chat state
  */
 const QUICK_ACTIONS = [
-  { command: '/help', label: 'Help', description: 'See available commands' },
-  { command: '/examples', label: 'Examples', description: 'Example questions' },
-  { command: '/sources', label: 'Sources', description: 'View knowledge sources' },
+  { command: '/help', label: 'Help', icon: 'help-circle', description: 'See available commands' },
+  { command: '/examples', label: 'Examples', icon: 'list', description: 'Example questions' },
+  { command: '/sources', label: 'Sources', icon: 'book-open', description: 'View knowledge sources' },
 ];
+
+const exampleButtonClass = 'min-h-11 rounded-xl border border-border bg-bg-elevated text-text-primary enabled:hover:bg-hover-strong disabled:opacity-60';
 
 /**
  * Scrollable message list with auto-scroll behavior.
@@ -57,21 +58,21 @@ const QUICK_ACTIONS = [
  * - Shows typing indicator during streaming
  * - Displays error messages
  * - Empty state for new conversations
- * - Throttled scroll updates during streaming to reduce layout thrashing
+ * - Resumes reading at the last visible message in each conversation
  */
-export function MessageList({ messages, status, error, streamError, rateLimitError, onQuickAction, thinkingSteps = [], followUpQuestions = [], correctionIssueUrl, ragQuality, inputProps }: MessageListProps) {
-  const {
-    scrollRef,
-    anchorRef,
-    isAtBottom,
-    scrollToBottomImmediate,
-  } = useScrollAnchor();
+export function MessageList({ conversationId, quickActionsDisabled, messages, status, error, streamError, rateLimitError, onQuickAction, thinkingSteps = [], followUpQuestions = [], correctionIssueUrl, ragQuality }: MessageListProps) {
+  const [exampleGroup, setExampleGroup] = useState(0);
+  const exampleListId = useId();
+  const { scrollRef, showJump, jumpToLatest, onWheel, onTouchStart, onTouchMove } =
+    useScrollAnchor(conversationId, messages.length > 0, messages);
 
   // Home screen style (Settings > Appearance). Effects render only after the
   // stored choice is read, so Minimal users never see them flash in.
   const [welcomeEffects, , welcomeEffectsHydrated] = useWelcomeEffects();
   const showEffects = welcomeEffectsHydrated && welcomeEffects;
   const [showFollowUpQuestions, , followUpPreferenceHydrated] = useShowFollowUpQuestions();
+  const [showExampleQuestions, , examplePreferenceHydrated] = useShowExampleQuestions();
+  const examplesVisible = examplePreferenceHydrated && showExampleQuestions;
 
   const isStreaming = status === 'streaming' || status === 'submitted';
 
@@ -87,58 +88,17 @@ export function MessageList({ messages, status, error, streamError, rateLimitErr
       (part) => part.type === 'text' && part.text.trim().length > 0
     );
 
-  // Throttle refs for scroll during streaming
-  const lastScrollTime = useRef<number>(0);
-  const scrollThrottleRef = useRef<NodeJS.Timeout | null>(null);
+  const lastSeenMessage = useRef(lastMessage?.id);
+  useLayoutEffect(() => {
+    if (lastMessage?.role === 'user' && lastMessage.id !== lastSeenMessage.current) jumpToLatest();
+    lastSeenMessage.current = lastMessage?.id;
+  }, [lastMessage, jumpToLatest]);
 
-  // Throttled scroll function for streaming
-  const throttledScroll = useCallback(() => {
-    const now = Date.now();
-    if (now - lastScrollTime.current >= SCROLL_THROTTLE_MS) {
-      scrollToBottomImmediate();
-      lastScrollTime.current = now;
-    } else if (!scrollThrottleRef.current) {
-      // Schedule a scroll at the end of the throttle window
-      scrollThrottleRef.current = setTimeout(() => {
-        scrollToBottomImmediate();
-        lastScrollTime.current = Date.now();
-        scrollThrottleRef.current = null;
-      }, SCROLL_THROTTLE_MS - (now - lastScrollTime.current));
-    }
-  }, [scrollToBottomImmediate]);
-
-  // Cleanup throttle timeout on unmount
-  useEffect(() => {
-    return () => {
-      if (scrollThrottleRef.current) {
-        clearTimeout(scrollThrottleRef.current);
-      }
-    };
-  }, []);
-
-  // Auto-scroll when streaming and user is at bottom (throttled)
-  useEffect(() => {
-    if (isStreaming && isAtBottom) {
-      throttledScroll();
-    }
-  }, [messages, isStreaming, isAtBottom, throttledScroll]);
-
-  // Scroll to bottom when new message is added (user sends message)
-  useEffect(() => {
-    if (messages.length > 0) {
-      const lastMessage = messages[messages.length - 1];
-      if (lastMessage.role === 'user') {
-        scrollToBottomImmediate();
-      }
-    }
-  }, [messages.length, scrollToBottomImmediate]);
-
-  // Empty state - centered welcome with embedded input
+  // Keep the composer at the same edge while the welcome content scrolls.
   if (messages.length === 0 && !isStreaming) {
     return (
       <div
-        ref={scrollRef}
-        className="relative isolate flex-1 overflow-y-auto overflow-x-hidden p-4 flex flex-col bg-bg-base chat-scrollbar"
+        className="relative isolate flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden overscroll-contain bg-bg-base p-3 chat-scrollbar sm:p-6"
       >
         {/* Decorative dot grid that links up near the pointer (Settings > Appearance > Home screen) */}
         {showEffects && (
@@ -147,138 +107,168 @@ export function MessageList({ messages, status, error, streamError, rateLimitErr
           </div>
         )}
         {/* Centered content area */}
-        <div className="relative flex-1 flex items-center justify-center">
-          <div className={`${showEffects ? 'welcome-glow ' : ''}text-center text-text-muted w-full max-w-xl px-4`}>
+        <div className="relative mx-auto my-auto w-full max-w-xl py-4">
+          <div className={`${showEffects ? 'welcome-glow ' : ''}text-center text-text-muted`}>
             <div className="flex items-start justify-center gap-1 mb-2">
               <Logo height={56} animated={showEffects} />
             </div>
-            <p className="mb-6">Ask a question about Quilibrium to get started</p>
-
-            {/* Quick action buttons */}
+            {onQuickAction && examplesVisible && (
+              <div id={exampleListId} aria-live="polite" className="mx-auto mt-5 flex max-w-lg flex-wrap justify-center gap-2">
+                {EXAMPLE_QUESTION_GROUPS[exampleGroup].questions.map((question, index, questions) => {
+                  const example = (
+                    <button key={question} type="button" disabled={quickActionsDisabled} onClick={() => onQuickAction(question)}
+                      className={`${exampleButtonClass} min-w-0 max-w-full px-3 py-2 text-base sm:text-sm`}>
+                      {question}
+                    </button>
+                  );
+                  if (index !== questions.length - 1) return example;
+                  return (
+                    <div key="last-example" className="flex min-w-0 max-w-full items-center gap-2">
+                      {example}
+                      <Tooltip content="More example questions">
+                        <button type="button" aria-label="Show more example questions" aria-controls={exampleListId}
+                          onClick={() => setExampleGroup((group) => (group + 1) % EXAMPLE_QUESTION_GROUPS.length)}
+                          className={`${exampleButtonClass} grid size-11 shrink-0 place-items-center`}>
+                          <Icon name="refresh-cw" size={17} />
+                        </button>
+                      </Tooltip>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
             {onQuickAction && (
-              <div className="flex flex-wrap justify-center gap-2 mb-10">
+              <div className="mb-4 mt-4 flex flex-wrap justify-center gap-2">
                 {QUICK_ACTIONS.map((action) => (
                   <Tooltip key={action.command} content={action.description}>
                     <button
                       type="button"
+                      disabled={quickActionsDisabled}
                       onClick={() => onQuickAction(action.command)}
-                      className="min-h-11 cursor-pointer rounded-full border border-border-strong bg-bg-elevated px-4 py-2 text-base text-text-secondary shadow-sm transition-colors hover:bg-hover-strong hover:text-text-primary sm:min-h-0 sm:text-sm"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 py-2 text-base text-text-secondary transition-colors enabled:hover:bg-hover-strong enabled:hover:text-text-primary disabled:opacity-60 sm:text-sm"
                     >
+                      <span aria-hidden="true" className="text-accent">
+                        <Icon name={action.icon} size={16} />
+                      </span>
                       {action.label}
                     </button>
                   </Tooltip>
                 ))}
               </div>
             )}
-
-            {/* Embedded chat input */}
-            {inputProps && (
-              <ChatInput {...inputProps} embedded />
-            )}
           </div>
         </div>
 
-        {/* Footer with disclaimers */}
-        <div className="text-center py-4">
-          <p className="text-xs text-text-subtle">
-            This app is unofficial and not endorsed by Quilibrium Inc.
-          </p>
-        </div>
       </div>
     );
   }
 
   return (
-    <div
-      ref={scrollRef}
-      className="flex-1 overflow-y-auto p-4 bg-bg-base chat-scrollbar"
-    >
-      <div className="max-w-3xl mx-auto">
-        {messages.map((message, index) => {
-          const isLastAssistant = index === messages.length - 1 && message.role === 'assistant';
-          const isCurrentlyStreaming = isStreaming && isLastAssistant;
-          // Only show follow-ups on the last assistant message when not streaming
-          const showFollowUps = followUpPreferenceHydrated && showFollowUpQuestions
-            && isLastAssistant && !isStreaming && followUpQuestions.length > 0;
-          const showCorrectionIssue = isLastAssistant && !isStreaming && !!correctionIssueUrl;
-          const showRagQuality = isLastAssistant && !isStreaming;
+    <div className="relative flex min-h-0 flex-1 flex-col">
+      <div
+        ref={scrollRef}
+        onWheel={onWheel}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        tabIndex={0}
+        role="region"
+        aria-label="Conversation messages"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-bg-base px-4 py-5 chat-scrollbar sm:px-6 sm:py-7 [overflow-anchor:none]"
+      >
+        <div className="mx-auto max-w-3xl">
+          {messages.map((message, index) => {
+            const isLastAssistant = index === messages.length - 1 && message.role === 'assistant';
+            const isCurrentlyStreaming = isStreaming && isLastAssistant;
+            // Only show follow-ups on the last assistant message when not streaming
+            const showFollowUps = followUpPreferenceHydrated && showFollowUpQuestions
+              && isLastAssistant && !isStreaming && followUpQuestions.length > 0;
+            const showCorrectionIssue = isLastAssistant && !isStreaming && !!correctionIssueUrl;
+            const showRagQuality = isLastAssistant && !isStreaming;
 
-          return (
-            <MessageBubble
-              key={message.id || index}
-              message={message}
-              questionMessage={message.role === 'assistant' && messages[index - 1]?.role === 'user' ? messages[index - 1] : undefined}
-              isStreaming={isCurrentlyStreaming}
-              followUpQuestions={showFollowUps ? followUpQuestions : undefined}
-              onFollowUpSelect={showFollowUps ? onQuickAction : undefined}
-              correctionIssueUrl={showCorrectionIssue ? correctionIssueUrl : undefined}
-              ragQuality={showRagQuality ? ragQuality : undefined}
-            />
-          );
-        })}
+            return (
+              <div key={message.id} data-chat-message={message.id} tabIndex={-1} className="flow-root rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <MessageBubble
+                  message={message}
+                  questionMessage={message.role === 'assistant' && messages[index - 1]?.role === 'user' ? messages[index - 1] : undefined}
+                  isStreaming={isCurrentlyStreaming}
+                  followUpQuestions={showFollowUps ? followUpQuestions : undefined}
+                  onFollowUpSelect={showFollowUps && !quickActionsDisabled ? onQuickAction : undefined}
+                  correctionIssueUrl={showCorrectionIssue ? correctionIssueUrl : undefined}
+                  ragQuality={showRagQuality ? ragQuality : undefined}
+                />
+              </div>
+            );
+          })}
 
-        {/* Thinking indicator during streaming. Shows while the last message is still the
-            user's, AND continues while the assistant message exists but hasn't emitted any
-            text yet — closing the visible gap between the placeholder disappearing and the
-            first token painting (RAG done, LLM still processing). */}
-        {isStreaming && (
-          messages.length === 0 ||
-          lastMessage?.role === 'user' ||
-          !lastAssistantHasText
-        ) && (
-          <ThinkingProcess steps={thinkingSteps} isVisible={true} />
-        )}
+          {/* Thinking indicator during streaming. Shows while the last message is still the
+              user's, AND continues while the assistant message exists but hasn't emitted any
+              text yet — closing the visible gap between the placeholder disappearing and the
+              first token painting (RAG done, LLM still processing). */}
+          {isStreaming && (
+            messages.length === 0 ||
+            lastMessage?.role === 'user' ||
+            !lastAssistantHasText
+          ) && (
+            <ThinkingProcess steps={thinkingSteps} isVisible={true} />
+          )}
 
-        {/* Rate limit warning */}
-        {rateLimitError && (
-          <div className="flex justify-center mb-4">
-            <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300 rounded-lg px-4 py-3 max-w-md">
-              <p className="font-medium flex items-center gap-2">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                Slow down
-              </p>
-              <p className="text-sm sm:text-xs mt-1">{rateLimitError.message}</p>
-              <p className="text-sm sm:text-xs text-amber-600 dark:text-amber-400 mt-1">
-                Try again in {rateLimitError.retryAfter} seconds
-              </p>
+          {/* Rate limit warning */}
+          {rateLimitError && (
+            <div className="flex justify-center mb-4">
+              <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300 rounded-lg px-4 py-3 max-w-md">
+                <p className="font-medium flex items-center gap-2">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  Slow down
+                </p>
+                <p className="text-sm sm:text-xs mt-1">{rateLimitError.message}</p>
+                <p className="text-sm sm:text-xs text-amber-600 dark:text-amber-400 mt-1">
+                  Try again in {rateLimitError.retryAfter} seconds
+                </p>
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Stream-level error from data-error SSE parts (RAG / LLM / empty response).
-            Distinct from useChat's `error`, which only fires for fatal HTTP failures. */}
-        {streamError && !rateLimitError && (
-          <div className="flex justify-center mb-4">
-            <div className="bg-red-100 dark:bg-red-900/20 border border-red-300 dark:border-red-800 text-red-700 dark:text-red-400 rounded-lg px-4 py-3 max-w-md">
-              <p className="font-medium">
-                {streamError.source === 'empty-response' ? 'No response received' :
-                 streamError.source === 'rag' ? 'Search failed' :
-                 streamError.source === 'fallback-exhausted' ? 'All models unavailable' :
-                 'Error'}
-              </p>
-              <p className="text-sm sm:text-xs mt-1">{streamError.message}</p>
-              <p className="text-xs text-red-600/70 dark:text-red-400/60 mt-2 font-mono">
-                source: {streamError.source}
-              </p>
+          {/* Stream-level error from data-error SSE parts (RAG / LLM / empty response).
+              Distinct from useChat's `error`, which only fires for fatal HTTP failures. */}
+          {streamError && !rateLimitError && (
+            <div className="flex justify-center mb-4">
+              <div className="bg-red-100 dark:bg-red-900/20 border border-red-300 dark:border-red-800 text-red-700 dark:text-red-400 rounded-lg px-4 py-3 max-w-md">
+                <p className="font-medium">
+                  {streamError.source === 'empty-response' ? 'No response received' :
+                   streamError.source === 'rag' ? 'Search failed' :
+                   streamError.source === 'fallback-exhausted' ? 'All models unavailable' :
+                   'Error'}
+                </p>
+                <p className="text-sm sm:text-xs mt-1">{streamError.message}</p>
+                <p className="text-xs text-red-600/70 dark:text-red-400/60 mt-2 font-mono">
+                  source: {streamError.source}
+                </p>
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Error message */}
-        {error && !rateLimitError && !streamError && (
-          <div className="flex justify-center mb-4">
-            <div className="bg-red-100 dark:bg-red-900/20 border border-red-300 dark:border-red-800 text-red-700 dark:text-red-400 rounded-lg px-4 py-3 max-w-md">
-              <p className="font-medium">Error</p>
-              <p className="text-sm sm:text-xs mt-1">{error.message || 'An error occurred'}</p>
+          {/* Error message */}
+          {error && !rateLimitError && !streamError && (
+            <div className="flex justify-center mb-4">
+              <div className="bg-red-100 dark:bg-red-900/20 border border-red-300 dark:border-red-800 text-red-700 dark:text-red-400 rounded-lg px-4 py-3 max-w-md">
+                <p className="font-medium">Error</p>
+                <p className="text-sm sm:text-xs mt-1">{error.message || 'An error occurred'}</p>
+              </div>
             </div>
-          </div>
-        )}
-
-        {/* Invisible anchor for intersection observer */}
-        <div ref={anchorRef} className="h-1" />
+          )}
+        </div>
       </div>
+      {showJump && (
+        <button type="button" aria-label="Jump to latest message" onClick={() => {
+          jumpToLatest();
+          scrollRef.current?.focus({ preventScroll: true });
+        }}
+          className="absolute bottom-2 left-1/2 grid size-11 -translate-x-1/2 place-items-center rounded-full border border-border bg-bg-elevated text-text-primary shadow-md hover:bg-hover-strong">
+          <Icon name="arrow-down" size={20} />
+        </button>
+      )}
     </div>
   );
 }

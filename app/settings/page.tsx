@@ -9,6 +9,7 @@ import { getAvatarUrl } from '@/src/lib/avatar';
 import { useLocalStorage } from '@/src/hooks/useLocalStorage';
 import { useWelcomeEffects } from '@/src/hooks/useWelcomeEffects';
 import { useShowFollowUpQuestions } from '@/src/hooks/useShowFollowUpQuestions';
+import { useShowExampleQuestions } from '@/src/hooks/useShowExampleQuestions';
 import { getRecommendedModels, DEFAULT_MODEL_ID, FREE_MODE_DEFAULT_MODEL_ID, ModelMetadata } from '@/src/lib/openrouter';
 import { getProvider, getActiveProviders, getDefaultProvider } from '@/src/lib/providers';
 import { useChutesSession } from '@/src/hooks/useChutesSession';
@@ -56,6 +57,7 @@ export default function SettingsPage() {
   const [profileCustomSet, setProfileCustomSet] = useLocalStorage<boolean>('user-profile-custom-set', false);
   const [welcomeEffects, setWelcomeEffects] = useWelcomeEffects();
   const [showFollowUpQuestions, setShowFollowUpQuestions, followUpPreferenceHydrated] = useShowFollowUpQuestions();
+  const [showExampleQuestions, setShowExampleQuestions, examplePreferenceHydrated] = useShowExampleQuestions();
 
   // UI state
   const [inputValue, setInputValue] = useState('');
@@ -264,16 +266,13 @@ export default function SettingsPage() {
 
   return (
     <>
-    <div className="flex-1 overflow-y-auto">
-      <div className="max-w-3xl mx-auto px-4 py-12 w-full">
+    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain chat-scrollbar">
+      <div className="mx-auto w-full max-w-3xl px-4 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] sm:pt-10">
           {/* Page Header */}
-          <h1 className="text-3xl font-bold text-text-primary mb-2 font-title">Settings</h1>
-          <p className="text-text-secondary mb-8">
-            Configure your AI provider, API key, and preferred model.
-          </p>
+          <h1 className="mb-6 font-title text-3xl font-bold text-text-primary">Settings</h1>
 
           {/* Profile Settings Card */}
-          <section className="mb-8">
+          <section id="profile" className="mb-8 scroll-mt-4">
             <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 sm:p-6">
               <h2 className="text-lg font-semibold text-text-primary mb-4 flex items-center gap-2 font-title">
                 <Icon name="user" size={20} className="text-accent" />
@@ -282,7 +281,7 @@ export default function SettingsPage() {
 
               <div className="flex items-start gap-4 sm:gap-5">
                 {/* Avatar preview - auto-generated from the display name */}
-                <div className="shrink-0 flex flex-col items-center gap-1.5">
+                <div className="shrink-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={getAvatarUrl(profileName)}
@@ -291,12 +290,11 @@ export default function SettingsPage() {
                     height={64}
                     className="w-16 h-16 rounded-full bg-surface/10 border border-gray-200 dark:border-gray-700 object-cover"
                   />
-                  <span className="text-[0.625rem] text-gray-400 dark:text-gray-500">Auto-generated</span>
                 </div>
 
                 <div className="flex-1 min-w-0 space-y-3">
                   <div>
-                    <label htmlFor="profile-name" className="block text-sm font-medium text-text-primary mb-2">
+                    <label htmlFor="profile-name" className="mb-2 block text-base font-medium text-text-primary sm:text-sm">
                       Display Name
                     </label>
                     <input
@@ -308,7 +306,7 @@ export default function SettingsPage() {
                         setProfileCustomSet(true);
                       }}
                       placeholder="You"
-                      className="w-full px-3 py-2 text-sm rounded-lg border
+                      className="min-h-11 w-full rounded-lg border px-3 py-2 text-base
                         bg-surface/5 dark:bg-surface/10
                         text-text-primary
                         placeholder-gray-400 dark:placeholder-gray-500
@@ -316,7 +314,7 @@ export default function SettingsPage() {
                         focus:outline-none focus:border-secondary dark:focus:border-gray-400
                         transition-colors"
                     />
-                    <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                    <p className="mt-2 text-sm text-text-muted sm:text-xs">
                       Your avatar updates automatically based on your display name.
                     </p>
                   </div>
@@ -326,7 +324,7 @@ export default function SettingsPage() {
           </section>
 
           {/* Provider Card - unified container for provider, auth, and model */}
-          <section className="mb-8">
+          <section id="provider" className="mb-8 scroll-mt-4">
             <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 sm:p-6">
               {/* Provider Selection */}
               <h2 className="text-lg font-semibold text-text-primary mb-4 flex items-center gap-2 font-title">
@@ -1176,31 +1174,28 @@ export default function SettingsPage() {
           </section>
 
           {/* Appearance Card */}
-          <section className="mb-8">
+          <section id="appearance" className="mb-8 scroll-mt-4">
             <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 sm:p-6">
               <h2 className="text-lg font-semibold text-text-primary mb-4 flex items-center gap-2 font-title">
                 <Icon name="sun" size={20} className="text-accent" />
                 Appearance
               </h2>
 
-              <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
-                Choose your preferred color theme.
-              </p>
-
               {mounted && (
-                <div className="grid grid-cols-3 gap-2">
+                <div role="group" aria-label="Color theme" className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,6rem),1fr))] gap-2">
                   {(['light', 'dark', 'system'] as const).map((option) => (
                     <button
                       key={option}
                       type="button"
+                      aria-pressed={theme === option}
                       onClick={() => setTheme(option)}
-                      className={`px-3 py-2 text-sm rounded-lg border transition-colors text-center capitalize
+                      className={`min-h-11 rounded-xl border px-2 py-2 text-center text-base capitalize transition-colors sm:text-sm
                         ${theme === option
                           ? 'border-accent bg-accent/10 text-text-primary'
                           : 'border-gray-200 dark:border-gray-700 text-text-secondary hover:bg-surface/5 dark:hover:bg-surface/10'
                         }`}
                     >
-                      <div className="flex items-center justify-center gap-2">
+                      <div className="flex flex-wrap items-center justify-center gap-2">
                         <Icon
                           name={option === 'light' ? 'sun' : option === 'dark' ? 'moon' : 'monitor'}
                           size={16}
@@ -1254,33 +1249,34 @@ export default function SettingsPage() {
                   ))}
                 </div>
               )}
-              <button
-                type="button"
-                role="switch"
-                aria-checked={showFollowUpQuestions}
-                onClick={() => setShowFollowUpQuestions(!showFollowUpQuestions)}
-                disabled={!followUpPreferenceHydrated}
-                className="mt-4 flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-lg text-left text-base font-medium text-text-primary sm:text-sm"
-              >
-                Follow-up questions
-                <span
-                  aria-hidden="true"
-                  className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-                    showFollowUpQuestions ? 'bg-accent' : 'bg-gray-500'
-                  }`}
-                >
-                  <span
-                    className={`absolute top-0.5 left-0.5 size-5 rounded-full bg-white transition-transform ${
-                      showFollowUpQuestions ? 'translate-x-5' : ''
-                    }`}
-                  />
-                </span>
-              </button>
+              <div className="mt-4 space-y-2">
+                {[
+                  { label: 'Follow-up questions', checked: showFollowUpQuestions, setChecked: setShowFollowUpQuestions, hydrated: followUpPreferenceHydrated },
+                  { label: 'Example questions', checked: showExampleQuestions, setChecked: setShowExampleQuestions, hydrated: examplePreferenceHydrated },
+                ].map(({ label, checked, setChecked, hydrated }) => (
+                  <button
+                    key={label}
+                    type="button"
+                    role="switch"
+                    aria-checked={checked}
+                    onClick={() => setChecked((previous) => !previous)}
+                    disabled={!hydrated}
+                    className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-lg text-left text-base font-medium text-text-primary sm:text-sm"
+                  >
+                    {label}
+                    <span
+                      aria-hidden="true"
+                      className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${checked ? 'bg-accent' : 'bg-gray-500'}`}
+                    >
+                      <span className={`absolute top-0.5 left-0.5 size-5 rounded-full bg-white transition-transform ${checked ? 'translate-x-5' : ''}`} />
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <div id="message-size" className="mt-5 scroll-mt-4 border-t border-border pt-5">
+                <ChatFontSizeSettings />
+              </div>
             </div>
-          </section>
-
-          <section className="mb-8 rounded-lg border border-border bg-bg-base p-4 sm:p-6">
-            <ChatFontSizeSettings />
           </section>
 
           {/* Danger Zone */}

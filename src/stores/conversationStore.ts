@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
+import { forgetChatView } from '@/src/lib/chat/viewMemory';
 
 /**
  * Generate a UUID, with fallback for environments where crypto.randomUUID is unavailable.
@@ -60,11 +61,13 @@ interface ConversationStore {
   activeId: string | null;
   // Navigation remounts the chat. Saving its first message keeps the current mount.
   chatRevision: number;
+  searchTarget?: { conversationId: string; messageId: string };
   _hasHydrated: boolean;
 
   // Actions
   addConversation: (title?: string) => string;
-  setActive: (id: string | null) => void;
+  setActive: (id: string | null, messageId?: string) => void;
+  clearSearchTarget: () => void;
   updateMessages: (id: string, messages: Message[]) => void;
   updateTitle: (id: string, title: string) => void;
   togglePinned: (id: string) => void;
@@ -115,6 +118,7 @@ export const useConversationStore = create<ConversationStore>()(
 
           // Enforce max limit - remove oldest if exceeded
           if (conversations.length > MAX_CONVERSATIONS) {
+            conversations.slice(MAX_CONVERSATIONS).forEach(({ id }) => forgetChatView(id));
             conversations = conversations.slice(0, MAX_CONVERSATIONS);
           }
 
@@ -127,12 +131,16 @@ export const useConversationStore = create<ConversationStore>()(
         return id;
       },
 
-      setActive: (id: string | null) => {
+      setActive: (id, messageId) => {
         const { activeId, chatRevision } = get();
-        if (id !== activeId) {
-          set({ activeId: id, chatRevision: chatRevision + 1 });
-        }
+        set({
+          activeId: id,
+          chatRevision: id !== activeId ? chatRevision + 1 : chatRevision,
+          searchTarget: id && messageId ? { conversationId: id, messageId } : undefined,
+        });
       },
+
+      clearSearchTarget: () => set({ searchTarget: undefined }),
 
       updateMessages: (id: string, messages: Message[]) => {
         set((state) => {
@@ -185,10 +193,11 @@ export const useConversationStore = create<ConversationStore>()(
 
       deleteConversations: (ids) => {
         const selected = new Set(ids);
+        selected.forEach(forgetChatView);
         set((state) => {
           const conversations = state.conversations.filter((c) => !selected.has(c.id));
           if (state.activeId !== null && selected.has(state.activeId)) {
-            return { conversations, activeId: null, chatRevision: state.chatRevision + 1 };
+            return { conversations, activeId: null, chatRevision: state.chatRevision + 1, searchTarget: undefined };
           }
           return { conversations };
         });

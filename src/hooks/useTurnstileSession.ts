@@ -11,13 +11,13 @@ import { useEffect, useState } from 'react';
  * When the cookie exists, the Turnstile widget can be skipped entirely,
  * avoiding repeated Cloudflare challenges on page reload.
  */
-export function useTurnstileSession(): { verified: boolean; loading: boolean } {
+export function useTurnstileSession(enabled = true): { verified: boolean; loading: boolean } {
   const [verified, setVerified] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(enabled);
 
   useEffect(() => {
     // No site key = Turnstile disabled, no need to check
-    if (!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) {
+    if (!enabled || !process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) {
       setLoading(false);
       return;
     }
@@ -42,7 +42,7 @@ export function useTurnstileSession(): { verified: boolean; loading: boolean } {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [enabled]);
 
   return { verified, loading };
 }

@@ -30,8 +30,12 @@ export function ChatFontSizeSettings() {
         ))}
       </div>
       <div className="mt-4 rounded-lg border border-border p-4">
+        <p className="mb-3 ml-auto w-fit max-w-full rounded-2xl rounded-br-md bg-bg-inset px-3 py-2 leading-relaxed text-text-primary"
+          style={{ fontSize: `calc(0.9375rem * ${scale})` }}>
+          Where should I start?
+        </p>
         <p className="leading-relaxed text-text-primary" style={{ fontSize: `calc(1.0625rem * ${scale})` }}>
-          Explore Quilibrium at your own pace.
+          Start with the Quilibrium documentation. It covers the protocol, its tools, and how to run a node.
         </p>
       </div>
     </fieldset>
