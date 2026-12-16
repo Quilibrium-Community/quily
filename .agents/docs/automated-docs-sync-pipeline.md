@@ -180,7 +180,7 @@ The GitHub fetcher (`github.ts`) handles rate limits with:
 
 When official docs change, custom companion docs that reference them may become stale. The `companion-impact.ts` module:
 
-1. Loads `.claude/skills/doc-gap-analysis/gap-audit-log.json`
+1. Loads `.agents/skills/doc-gap-analysis/gap-audit-log.json`
 2. Builds a reverse map: companion doc → set of official source docs
 3. Cross-references modified/deleted files from the sync diff
 4. Classifies impact severity:

@@ -8,7 +8,7 @@ reviewed_by: null
 created: 2026-05-10
 updated: 2026-05-10
 related_docs:
-  - "../.claude/skills/prod-debug/SKILL.md"
+  - "../.agents/skills/prod-debug/SKILL.md"
   - "cloudflare-turnstile-bot-protection.md"
 related_tasks: []
 ---
@@ -142,9 +142,9 @@ To revoke debug access, rotate `DEBUG_BYPASS_TOKEN` in the Vercel env and redepl
 - `scripts/prod-logs.ts` — Vercel logs wrapper, exposed as `yarn prod-logs`.
 - `package.json` — `prod-logs` script entry.
 - `app/api/chat/route.ts` — debug token detection (URL + header), Turnstile bypass when valid, `writeDebug()` helper, `debugErrors[]` capture, three `data-debug` emission points.
-- `.claude/skills/prod-debug/SKILL.md` — agent-facing playbook that references both layers.
+- `.agents/skills/prod-debug/SKILL.md` — agent-facing playbook that references both layers.
 
 ## Related
 
-- `.claude/skills/prod-debug/SKILL.md` — invokable skill that walks an agent through using this pipeline end-to-end.
+- `.agents/skills/prod-debug/SKILL.md` — invokable skill that walks an agent through using this pipeline end-to-end.
 - `docs/cloudflare-turnstile-bot-protection.md` — the Turnstile flow the debug bypass intentionally short-circuits.

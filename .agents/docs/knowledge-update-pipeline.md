@@ -62,7 +62,7 @@ Offer to run /update-news if changes supersede existing docs
 
 | File | Purpose |
 |------|---------|
-| `.claude/skills/process-issues/SKILL.md` | The skill definition |
+| `.agents/skills/process-issues/SKILL.md` | The skill definition |
 | `.github/ISSUE_TEMPLATE/knowledge-update.yml` | Structured issue template for submissions |
 | `docs/custom/How-To-Update-Quily-Knowledge.md` | Doc so Quily can answer "how do I update your info?" |
 

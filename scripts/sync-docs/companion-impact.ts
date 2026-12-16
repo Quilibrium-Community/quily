@@ -56,7 +56,7 @@ export interface CompanionImpactReport {
   totalCompanionDocs: number;
 }
 
-const AUDIT_LOG_PATH = '.claude/skills/doc-gap-analysis/gap-audit-log.json';
+const AUDIT_LOG_PATH = '.agents/skills/doc-gap-analysis/gap-audit-log.json';
 
 /**
  * Analyze how sync changes affect companion docs.

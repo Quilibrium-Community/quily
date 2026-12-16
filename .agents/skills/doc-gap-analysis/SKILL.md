@@ -71,7 +71,7 @@ Also watch for Docusaurus-specific syntax that doesn't render in plain markdown:
 
 ## Audit Log
 
-This skill maintains a persistent audit log at `.claude/skills/doc-gap-analysis/gap-audit-log.json`. The log tracks:
+This skill maintains a persistent audit log at `.agents/skills/doc-gap-analysis/gap-audit-log.json`. The log tracks:
 - Which categories/files have been analyzed and when
 - Which gaps were identified and their severity
 - Which custom companion docs were created as a result
@@ -127,7 +127,7 @@ Analyzing documentation for RAG chunking quality...
 
 ## Step 2: Load Audit Log
 
-Read `.claude/skills/doc-gap-analysis/gap-audit-log.json`. If it doesn't exist, initialize an empty log structure:
+Read `.agents/skills/doc-gap-analysis/gap-audit-log.json`. If it doesn't exist, initialize an empty log structure:
 
 ```json
 {
@@ -293,7 +293,7 @@ Include: executive summary, methodology, per-category findings, per-entity cover
 
 ## Step 8: Save Audit Log
 
-Write the updated audit log to `.claude/skills/doc-gap-analysis/gap-audit-log.json` with all scoring results, statuses, and timestamps.
+Write the updated audit log to `.agents/skills/doc-gap-analysis/gap-audit-log.json` with all scoring results, statuses, and timestamps.
 
 ## Step 9: Ask User What To Do Next
 

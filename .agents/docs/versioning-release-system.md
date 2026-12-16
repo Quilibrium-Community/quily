@@ -8,7 +8,7 @@ reviewed_by: null
 created: 2026-01-30
 updated: 2026-01-30
 related_docs:
-  - .claude/skills/release/SKILL.md
+  - .agents/skills/release/SKILL.md
 related_tasks: []
 ---
 
@@ -33,7 +33,7 @@ scripts/release/            # Release automation suite
 ├── commit-parser.ts        # Conventional commit analysis
 ├── changelog.ts            # Changelog generation
 └── index.ts                # CLI entry point
-.claude/skills/release/     # Claude skill definition
+.agents/skills/release/     # Claude skill definition
 └── SKILL.md
 CHANGELOG.md                # Generated changelog (created on first release)
 ```
@@ -189,7 +189,7 @@ Simply type `/release` in chat. Claude will:
 
 ### Skill Configuration
 
-Located at `.claude/skills/release/SKILL.md`:
+Located at `.agents/skills/release/SKILL.md`:
 
 ```yaml
 ---
@@ -291,7 +291,7 @@ Add to `package.json`:
 
 ### Step 5: Create Claude Skill (Optional)
 
-If using Claude Code, create `.claude/skills/release/SKILL.md`:
+If using Claude Code, create `.agents/skills/release/SKILL.md`:
 
 ```markdown
 ---
