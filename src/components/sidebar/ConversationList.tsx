@@ -36,7 +36,7 @@ export function ConversationItem({ conversation, isActive, onSelect, onStartSele
     >
       {preview !== undefined && conversation.pinned && <Icon name="lucide:pin" size={14} className="shrink-0 text-accent" />}
       <span className="min-w-0">
-        <span className="block truncate text-base font-medium text-text-primary lg:text-sm">{conversation.title}</span>
+        <span className={`block truncate text-base font-medium lg:text-sm ${isActive ? 'text-text-primary' : 'text-text-primary/80'}`}>{conversation.title}</span>
         {preview && <span className="mt-1 line-clamp-2 wrap-anywhere text-sm text-text-muted">{preview}</span>}
         {preview !== undefined && <time className="mt-0.5 block text-sm text-text-muted lg:text-xs">{date}</time>}
       </span>
