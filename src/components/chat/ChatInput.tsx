@@ -5,12 +5,14 @@ import { Icon } from '@/src/components/ui/Icon';
 import { Tooltip } from '@/src/components/ui/Tooltip';
 import type { ChatImage } from '@/src/lib/chat/imageAttachment';
 import { IMAGE_ACCEPT, prepareChatImage } from '@/src/lib/chat/prepareImage';
+import { chatDrafts } from '@/src/lib/chat/viewMemory';
 
 /** Maximum characters allowed in a single message (~1,000 tokens) */
 const MAX_LENGTH = 4000;
 
 export interface ChatInputProps {
-  onSubmit: (text: string, image?: ChatImage) => void;
+  onSubmit: (text: string, image?: ChatImage) => boolean;
+  draftId: string | null;
   onStop: () => void;
   isStreaming: boolean;
   disabled: boolean;
@@ -19,8 +21,7 @@ export interface ChatInputProps {
   activeImage?: ChatImage;
   onClearActiveImage: () => void;
   onRetryImage?: () => void;
-  /** When true, renders without outer padding/background for embedding in empty state */
-  embedded?: boolean;
+  showDisclaimer?: boolean;
 }
 
 /**
@@ -33,6 +34,7 @@ export interface ChatInputProps {
  */
 export function ChatInput({
   onSubmit,
+  draftId,
   onStop,
   isStreaming,
   disabled,
@@ -41,17 +43,24 @@ export function ChatInput({
   activeImage,
   onClearActiveImage,
   onRetryImage,
-  embedded = false,
+  showDisclaimer = false,
 }: ChatInputProps) {
-  const [input, setInput] = useState('');
-  const [image, setImage] = useState<ChatImage>();
+  const [input, setInput] = useState(() => chatDrafts.get(draftId)?.text ?? '');
+  const [image, setImage] = useState(() => chatDrafts.get(draftId)?.image);
   const [imageError, setImageError] = useState('');
   const [preparingImage, setPreparingImage] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const imagePreparation = useRef<AbortController | null>(null);
+  const focusTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // On touch screens Enter inserts a newline (sending goes through the button,
   // like messaging apps); on desktop Enter sends.
   const [isCoarsePointer, setIsCoarsePointer] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => () => {
+    imagePreparation.current?.abort();
+    if (focusTimer.current) clearTimeout(focusTimer.current);
+  }, []);
 
   useEffect(() => {
     const mq = window.matchMedia('(pointer: coarse)');
@@ -64,31 +73,37 @@ export function ChatInput({
   // Auto-resize textarea based on content
   useEffect(() => {
     const textarea = textareaRef.current;
-    if (textarea) {
-      // Reset height to auto to get the correct scrollHeight
+    if (!textarea) return;
+    const resize = () => {
       textarea.style.height = 'auto';
-      // Set height to scrollHeight (content height)
-      const newHeight = textarea.scrollHeight;
-      textarea.style.height = `${newHeight}px`;
-      // max-h-48 grows with the device's text size, so compare computed pixels.
-      textarea.style.overflowY = newHeight > parseFloat(getComputedStyle(textarea).maxHeight) ? 'auto' : 'hidden';
-    }
+      textarea.style.height = `${textarea.scrollHeight}px`;
+      textarea.style.overflowY = textarea.scrollHeight > textarea.clientHeight ? 'auto' : 'hidden';
+    };
+    resize();
+    window.addEventListener('resize', resize);
+    window.visualViewport?.addEventListener('resize', resize);
+    return () => {
+      window.removeEventListener('resize', resize);
+      window.visualViewport?.removeEventListener('resize', resize);
+    };
   }, [input]);
 
   // Scroll input into view when focused on mobile (keyboard may hide it)
   const handleFocus = () => {
-    // Small delay to let the mobile keyboard finish animating
-    setTimeout(() => {
-      // Scroll with extra margin to give breathing room above keyboard
-      // The scroll-margin-bottom on the textarea provides the spacing
-      textareaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    if (!isCoarsePointer) return;
+    if (focusTimer.current) clearTimeout(focusTimer.current);
+    focusTimer.current = setTimeout(() => {
+      const field = textareaRef.current;
+      if (field && field === document.activeElement) {
+        field.scrollIntoView({ block: 'end' });
+      }
     }, 300);
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = (e: FormEvent | KeyboardEvent<HTMLTextAreaElement>) => {
     e.preventDefault();
-    if (canSend && !isStreaming) {
-      onSubmit(input.trim(), image);
+    if (canSend && !isStreaming && onSubmit(input.trim(), image)) {
+      chatDrafts.delete(draftId);
       setInput('');
       setImage(undefined);
       setImageError('');
@@ -99,14 +114,20 @@ export function ChatInput({
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
+    imagePreparation.current?.abort();
+    const preparation = new AbortController();
+    imagePreparation.current = preparation;
     setPreparingImage(true);
     setImageError('');
     try {
-      setImage(await prepareChatImage(file));
+      const nextImage = await prepareChatImage(file);
+      if (preparation.signal.aborted) return;
+      setImage(nextImage);
+      chatDrafts.set(draftId, { text: chatDrafts.get(draftId)?.text ?? '', image: nextImage });
     } catch (error) {
-      setImageError(error instanceof Error ? error.message : 'This image could not be prepared.');
+      if (!preparation.signal.aborted) setImageError(error instanceof Error ? error.message : 'This image could not be prepared.');
     } finally {
-      setPreparingImage(false);
+      if (!preparation.signal.aborted) setPreparingImage(false);
     }
   };
 
@@ -118,7 +139,7 @@ export function ChatInput({
 
     if (!e.nativeEvent.isComposing && (isModifierEnter || isPlainEnter)) {
       e.preventDefault();
-      handleSubmit(e as unknown as FormEvent);
+      handleSubmit(e);
     }
   };
 
@@ -135,20 +156,12 @@ export function ChatInput({
   const showCounter = charCount >= MAX_LENGTH * 0.8;
   const isWarning = charCount >= MAX_LENGTH * 0.9;
 
-  // Sizes - larger when embedded in welcome screen, original size in normal chat.
-  // On mobile the send button is always >= 44px (touch target), shrinking to the
-  // original size from sm: upward so desktop is unchanged.
-  const buttonSize = embedded ? 'h-11 w-11 sm:h-10 sm:w-10' : 'h-11 w-11 sm:h-8 sm:w-8';
-  const buttonWrapPad = embedded ? 'p-1.5 sm:p-2' : 'p-1 sm:p-2';
-  const iconSize = embedded ? 'w-5 h-5' : 'w-5 h-5 sm:w-4 sm:h-4';
-  const textareaSize = embedded ? 'py-4 min-h-14' : 'py-3.5 sm:py-3 min-h-13 sm:min-h-12';
+  const buttonSize = 'size-11';
+  const buttonWrapPad = 'p-1.5';
   const showPicker = supportsImages;
 
   const inputField = (
-    <div className={`relative flex items-end rounded-xl border bg-input-bg shadow-input transition-all
-                    ${disabled
-                      ? 'border-border-strong'
-                      : 'border-border-strong focus-within:bg-input-bg-focus focus-within:border-border-focus focus-within:shadow-input-focus'}`}>
+    <div className="composer-surface relative flex items-end rounded-3xl border border-border-strong bg-input-bg shadow-input transition-colors motion-reduce:transition-none">
       {showPicker && (
         <div className={`shrink-0 ${buttonWrapPad} pr-2`}>
           <input ref={fileInputRef} type="file" accept={IMAGE_ACCEPT} hidden onChange={handleImageChange} />
@@ -173,7 +186,12 @@ export function ChatInput({
       <textarea
         ref={textareaRef}
         value={input}
-        onChange={(e) => setInput(e.target.value)}
+        onChange={(e) => {
+          const text = e.target.value;
+          setInput(text);
+          if (text || image) chatDrafts.set(draftId, { text, image });
+          else chatDrafts.delete(draftId);
+        }}
         onKeyDown={handleKeyDown}
         onFocus={handleFocus}
         placeholder={placeholderText}
@@ -183,10 +201,10 @@ export function ChatInput({
         aria-label="Message"
         className={`min-w-0 flex-1 resize-none bg-transparent pr-2 text-base text-text-base
                    placeholder-text-subtle
-                   focus:outline-none
+                   caret-input-focus focus:outline-none
                    disabled:cursor-not-allowed
-                   max-h-48 overflow-hidden input-scrollbar
-                   scroll-mb-16 ${showPicker ? 'pl-0' : 'pl-3 sm:pl-4'} ${textareaSize}`}
+                   min-h-14 max-h-[min(12rem,calc(var(--app-height,100dvh)*0.3))] overflow-hidden py-4 input-scrollbar
+                   scroll-mb-16 ${showPicker ? 'pl-0' : 'pl-4'}`}
       />
 
       <div className={`shrink-0 ${buttonWrapPad} self-end`}>
@@ -194,9 +212,9 @@ export function ChatInput({
           <button
             type="button"
             onClick={onStop}
-            className="px-4 sm:px-3 py-1.5 min-h-11 sm:min-h-0 sm:h-8 rounded-lg
+            className="px-3 py-1.5 min-h-11 rounded-full
                        bg-btn-danger hover:bg-btn-danger-hover cursor-pointer
-                       text-white text-sm font-medium transition-colors
+                       text-white text-base sm:text-sm font-medium transition-colors
                        focus:outline-none focus:ring-2 focus:ring-error focus:ring-offset-2 focus:ring-offset-gray-50 dark:focus:ring-offset-gray-900
                        flex items-center justify-center gap-1.5"
             aria-label="Stop generation"
@@ -214,17 +232,17 @@ export function ChatInput({
           <button
             type="submit"
             disabled={!canSend}
-            className={`${buttonSize} rounded-lg transition-all
+            className={`${buttonSize} rounded-full transition-colors
                        focus:outline-none focus:ring-2 focus:ring-input-focus focus:ring-offset-2 focus:ring-offset-bg-muted
                        flex items-center justify-center
                        ${canSend
-                         ? 'bg-gradient-to-br from-gradient-from to-gradient-to hover:from-gradient-from-hover hover:to-gradient-to-hover text-white cursor-pointer'
+                         ? 'bg-gradient-to-br from-gradient-from to-gradient-to text-white shadow-md shadow-accent/30 hover:brightness-110 active:scale-95 cursor-pointer'
                          : 'bg-btn-secondary text-text-subtle cursor-not-allowed'
                        }`}
             aria-label="Send message"
           >
             <svg
-              className={iconSize}
+              className="size-5"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -247,6 +265,8 @@ export function ChatInput({
   const handleRemoveImage = () => {
     if (image) {
       setImage(undefined);
+      if (input) chatDrafts.set(draftId, { text: input });
+      else chatDrafts.delete(draftId);
       setImageError('');
     } else {
       onClearActiveImage();
@@ -303,23 +323,17 @@ export function ChatInput({
     </div>
   ) : null;
 
-  // When embedded in empty state, render just the input (no disclaimers)
-  if (embedded) {
-    return (
-      <form onSubmit={handleSubmit} className="w-full max-w-xl">
-        {attachment}
-        {inputField}
-        {charCounter}
-      </form>
-    );
-  }
-
   return (
-    <div className="shrink-0 bg-bg-base px-2 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-4 sm:pt-4 sm:pb-10">
+    <div className="chat-composer shrink-0 bg-bg-base px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:pt-3 lg:pb-5">
       <form onSubmit={handleSubmit} className="max-w-3xl mx-auto">
         {attachment}
         {inputField}
         {charCounter}
+        {showDisclaimer && (
+          <p className="mt-2 text-center text-sm text-text-muted sm:text-xs">
+            This app is unofficial and not endorsed by Quilibrium Inc.
+          </p>
+        )}
       </form>
     </div>
   );

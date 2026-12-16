@@ -644,6 +644,39 @@ a.link-muted:hover {
   height: var(--app-height, 100dvh);
 }
 
+.app-shell {
+  top: var(--app-top, 0px);
+}
+
+.composer-surface:has(textarea:focus) {
+  background-color: color-mix(in srgb, var(--color-input-bg) 97%, var(--color-input-focus));
+}
+
+@media (pointer: coarse) {
+  .chat-composer {
+    --covered-bottom: max(0px, 100dvh - var(--app-height, 100dvh) - var(--app-top, 0px));
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px) - var(--covered-bottom));
+  }
+}
+
+@media (forced-colors: active) {
+  .composer-surface:has(textarea:focus) {
+    outline: 2px solid Highlight;
+  }
+}
+
+@media (horizontal-viewport-segments: 2) and (min-width: 64rem) {
+  .app-shell > #chat-sidebar:not([inert]) {
+    width: env(viewport-segment-width 0 0, 18rem);
+  }
+
+  .app-shell > .app-content {
+    flex: none;
+    width: env(viewport-segment-width 1 0, 50vw);
+    margin-left: auto;
+  }
+}
+
 /* Ensure the body and html also respect the safe height on mobile */
 @supports (height: 100dvh) {
   html, body {

@@ -173,7 +173,7 @@ test('new attachments replace earlier pixels and reopening preserves only the ma
   assert.ok(!JSON.stringify(messagesForChatRequest([user, reply, markerOnly, followUp], true)).includes(jpeg));
 });
 
-test('the composer picks up the live Free Mode capability and saves no image bytes', async t => {
+test('the Free Mode composer keeps image bytes and drafts private across chat changes', async t => {
   process.env.NEXT_PUBLIC_FREE_MODE = 'true';
   const dom = new JSDOM('<div id="chat"></div>', { url: 'http://localhost/' });
   const { window } = dom;
@@ -210,17 +210,19 @@ test('the composer picks up the live Free Mode capability and saves no image byt
   });
   Object.defineProperty(window.HTMLCanvasElement.prototype, 'toDataURL', { value: () => imageUrl });
   window.localStorage.setItem('welcome-effects', 'false');
+  window.localStorage.setItem('selected-provider', JSON.stringify('openrouter'));
 
   const bodies: { messages: UIMessage[]; model?: string }[] = [];
   let resolveConfig: (response: Response) => void = () => {};
   const config = new Promise<Response>(resolve => { resolveConfig = resolve; });
   const unexpectedRequests: string[] = [];
+  let pendingReply: ReadableStream<Uint8Array> | undefined;
   t.mock.method(globalThis, 'fetch', async (url: string, init?: RequestInit) => {
-    if (url === '/api/bot-config') return config;
+    if (url === '/api/bot-config') return (await config).clone();
     if (url === '/api/auth/chutes/status') return Response.json({ available: false });
     if (url === '/api/chat') {
       bodies.push(JSON.parse(String(init?.body)));
-      return new Response('data: [DONE]\n\n', { headers: { 'content-type': 'text/event-stream' } });
+      return new Response(pendingReply ?? 'data: [DONE]\n\n', { headers: { 'content-type': 'text/event-stream' } });
     }
     // Iconify can ask its CDN for icons in the DOM test. Keep it offline.
     if (String(url).startsWith('https://api.iconify.design/')) return new Response(null, { status: 404 });
@@ -239,19 +241,36 @@ test('the composer picks up the live Free Mode capability and saves no image byt
   const element = window.document.querySelector('#chat')!;
   const root = createRoot(element);
   const button = (label: string) => element.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`);
-  try {
-    await act(async () => root.render(createElement(TooltipProvider, null, createElement(ChatContainer, {
+  let mount = 0;
+  const renderChat = (conversationId: string | null) =>
+    act(async () => root.render(createElement(TooltipProvider, null, createElement(ChatContainer, {
+      key: ++mount,
       providerId: 'openrouter',
       onProviderChange() {},
       apiKey: '',
       onApiKeyChange() {},
       model: 'stale-model',
-      conversationId: null,
+      conversationId,
       turnstileToken: '',
     }))));
+
+  try {
+    await renderChat(null);
     assert.equal(button('Attach an image'), null);
     await act(async () => resolveConfig(Response.json({ model })));
     assert.ok(button('Attach an image'));
+
+    const rotate = button('Show more example questions');
+    assert.ok(rotate);
+    const exampleList = window.document.getElementById(rotate.getAttribute('aria-controls')!);
+    assert.ok(exampleList);
+    const firstExamples = exampleList.textContent;
+    await act(async () => rotate.click());
+    assert.notEqual(exampleList.textContent, firstExamples);
+    assert.match(exampleList.textContent ?? '', /consensus/);
+    assert.equal(exampleList.querySelectorAll('button:not([aria-controls])').length, 3);
+    assert.equal(rotate.previousElementSibling, rotate.parentElement?.querySelector('button:not([aria-controls])'));
+    assert.equal(bodies.length, 0);
 
     const picker = element.querySelector<HTMLInputElement>('input[type=file]')!;
     const file = new window.File([Buffer.from(jpeg, 'base64')], 'screenshot.jpg', { type: IMAGE_MEDIA_TYPE });
@@ -260,13 +279,16 @@ test('the composer picks up the live Free Mode capability and saves no image byt
     assert.ok(element.querySelector('img[alt="Selected image"]'));
     assert.ok(button('Send message')?.disabled, 'An image needs a question');
 
-    const submit = async (text: string) => {
+    const fill = async (text: string) => {
       const textarea = element.querySelector('textarea')!;
       const setValue = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value')?.set;
       await act(async () => {
         setValue?.call(textarea, text);
         textarea.dispatchEvent(new window.Event('input', { bubbles: true }));
       });
+    };
+    const submit = async (text: string) => {
+      await fill(text);
       assert.equal(button('Send message')?.disabled, false);
       await act(async () => button('Send message')?.click());
     };
@@ -284,7 +306,78 @@ test('the composer picks up the live Free Mode capability and saves no image byt
     await act(async () => clear.click());
     await submit('Where is the documentation?');
     assert.ok(!JSON.stringify(bodies[2].messages).includes(jpeg));
+
+    const original = useConversationStore.getState().activeId!;
+    await fill('Draft for the image chat');
+    await renderChat(null);
+    assert.equal(element.querySelector('textarea')?.value, '');
+    await fill('Draft for another chat');
+    const newPicker = element.querySelector<HTMLInputElement>('input[type=file]')!;
+    Object.defineProperty(newPicker, 'files', { value: [file] });
+    await act(async () => newPicker.dispatchEvent(new window.Event('change', { bubbles: true })));
+    assert.ok(element.querySelector('img[alt="Selected image"]'));
+    const examples = Array.from(element.querySelectorAll('button')).find((candidate) => candidate.textContent === 'Examples');
+    assert.ok(examples);
+    await act(async () => examples.click());
+    assert.equal(bodies[3].messages.at(-1)?.parts[0]?.type, 'text');
+    assert.deepEqual(bodies[3].messages.at(-1)?.parts[0], { type: 'text', text: '/examples' });
+    assert.ok(!JSON.stringify(bodies[3].messages).includes('Draft for another chat'));
+    assert.ok(!JSON.stringify(bodies[3].messages).includes(jpeg));
+    await renderChat(null);
+    assert.equal(element.querySelector('textarea')?.value, 'Draft for another chat');
+    assert.ok(element.querySelector('img[alt="Selected image"]'));
+    window.localStorage.setItem('show-example-questions', 'false');
+    await renderChat(null);
+    assert.equal(button('Show more example questions'), null);
+    assert.doesNotMatch(element.textContent ?? '', /What is Quilibrium\?/);
+    assert.match(element.textContent ?? '', /Help.*Examples.*Sources/);
+    window.localStorage.removeItem('show-example-questions');
+    await renderChat(original);
+    assert.equal(element.querySelector('textarea')?.value, 'Draft for the image chat');
+    assert.ok(!JSON.stringify(Object.values(window.localStorage)).includes('Draft for'));
+
+    let reply!: ReadableStreamDefaultController<Uint8Array>;
+    pendingReply = new ReadableStream({ start(controller) { reply = controller; } });
+    await submit('Keep this turn after switching');
+    const history = () => useConversationStore.getState().conversations.find(({ id }) => id === original)?.messages;
+    assert.equal(history()?.at(-1)?.content, 'Keep this turn after switching');
+    await act(async () => {
+      const chunks = [
+        { type: 'start', messageId: 'partial-reply' },
+        { type: 'text-start', id: 'text' },
+        { type: 'text-delta', id: 'text', delta: 'Visible partial reply' },
+      ];
+      reply.enqueue(new TextEncoder().encode(chunks.map((part) => `data: ${JSON.stringify(part)}\n\n`).join('')));
+    });
+    assert.match(element.textContent ?? '', /Visible partial reply/);
+    await renderChat(null);
+    assert.equal(history()?.at(-1)?.content, 'Visible partial reply');
+    await act(async () => reply.close());
     assert.deepEqual(unexpectedRequests, []);
+
+    await t.test('the development home page enables chat with a Turnstile key configured', async () => {
+      const { NODE_ENV, NEXT_PUBLIC_TURNSTILE_SITE_KEY } = process.env;
+      Object.assign(process.env, {
+        NODE_ENV: 'development',
+        NEXT_PUBLIC_TURNSTILE_SITE_KEY: 'fixture-site-key',
+      });
+      try {
+        const { default: HomePage } = await import('@/app/page');
+        await act(async () => useConversationStore.getState().setActive(null));
+        await act(async () => root.render(createElement(TooltipProvider, null, createElement(HomePage))));
+        const composer = element.querySelector<HTMLElement>('.chat-composer');
+        assert.ok(composer);
+        assert.equal(composer.querySelector('textarea')?.disabled, false);
+        assert.match(composer.querySelector('form > p:last-child')?.textContent ?? '', /This app is unofficial/);
+        assert.equal(element.querySelector('[aria-label="Security verification"]'), null);
+        assert.deepEqual(unexpectedRequests, []);
+      } finally {
+        if (NODE_ENV === undefined) Reflect.deleteProperty(process.env, 'NODE_ENV');
+        else Object.assign(process.env, { NODE_ENV });
+        if (NEXT_PUBLIC_TURNSTILE_SITE_KEY === undefined) delete process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+        else process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY = NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+      }
+    });
   } finally {
     await act(async () => root.unmount());
     window.close();

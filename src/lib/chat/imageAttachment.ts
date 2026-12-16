@@ -28,7 +28,16 @@ export function removeImageBytes(message: UIMessage): UIMessage {
 }
 
 export function messagesForChatRequest(messages: UIMessage[], supportsImages: boolean) {
-  const latest = supportsImages ? messages.findLast(hasImageAttachment) : undefined;
+  let latest: UIMessage | undefined;
+  if (supportsImages) {
+    for (let index = messages.length - 1; index >= 0; index--) {
+      const message = messages[index];
+      if (hasImageAttachment(message)) {
+        latest = message;
+        break;
+      }
+    }
+  }
   return messages.map(message => message === latest ? message : removeImageBytes(message));
 }
 

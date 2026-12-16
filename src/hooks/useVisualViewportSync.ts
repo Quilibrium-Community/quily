@@ -32,6 +32,8 @@ export function useVisualViewportSync() {
       // iOS "pans" the page when the keyboard opens: re-anchor to the top so the
       // resized layout stays fully visible.
       if (window.scrollY !== 0) window.scrollTo(0, 0);
+      const top = Math.max(0, Math.min(vv.offsetTop, window.innerHeight - vv.height));
+      root.style.setProperty('--app-top', `${top}px`);
     };
 
     sync();
@@ -41,6 +43,7 @@ export function useVisualViewportSync() {
       vv.removeEventListener('resize', sync);
       vv.removeEventListener('scroll', sync);
       root.style.removeProperty('--app-height');
+      root.style.removeProperty('--app-top');
     };
   }, []);
 }

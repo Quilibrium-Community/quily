@@ -31,6 +31,8 @@ import { useTurnstileSession } from '@/src/hooks/useTurnstileSession';
  *   but this page component does not.
  */
 const isFreeMode = process.env.NEXT_PUBLIC_FREE_MODE === 'true';
+// The chat API already accepts requests without a token in development.
+const requiresTurnstile = process.env.NODE_ENV !== 'development';
 
 export default function HomePage() {
   // API key and model from localStorage
@@ -61,7 +63,7 @@ export default function HomePage() {
 
   // Check if user already has a verified Turnstile session cookie.
   // The cookie is HttpOnly so the client can't read it directly.
-  const { verified: hasExistingSession, loading: turnstileLoading } = useTurnstileSession();
+  const { verified: hasExistingSession, loading: turnstileLoading } = useTurnstileSession(requiresTurnstile);
 
   // Turnstile bot protection state (lives here to persist across chat switches)
   // - null = waiting for verification (input disabled)
@@ -154,7 +156,7 @@ export default function HomePage() {
           onApiKeyChange={setApiKey}
           model={activeModel}
           conversationId={activeId}
-          turnstileToken={turnstileToken}
+          turnstileToken={requiresTurnstile ? turnstileToken : ''}
           onTurnstileTokenUsed={handleTurnstileTokenUsed}
         />
       </div>
@@ -163,7 +165,7 @@ export default function HomePage() {
           persists across chat switches. Uses 'interaction-only' appearance:
           most users never see it. Server sets session cookie after first
           successful verification. Skip entirely if session cookie exists. */}
-      {!hasExistingSession && (
+      {requiresTurnstile && !hasExistingSession && (
         <Turnstile
           onVerify={handleTurnstileVerify}
           verified={turnstileToken !== null}

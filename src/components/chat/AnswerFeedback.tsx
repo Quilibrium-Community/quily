@@ -101,7 +101,7 @@ export function AnswerFeedback({ answer, question }: { answer: string; question?
           <button
             type="button"
             aria-label={triggerLabel}
-            className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded hover:bg-surface/10 focus-visible:ring-2 focus-visible:ring-accent sm:min-h-0 sm:min-w-0 sm:hover:bg-transparent dark:hover:bg-surface/15 sm:dark:hover:bg-transparent"
+            className="flex size-11 cursor-pointer items-center justify-center rounded hover:bg-hover focus-visible:ring-2 focus-visible:ring-accent pointer-fine:sm:size-8"
           >
             <Icon name={issueUrl ? 'check' : 'thumbs-down'} size={20} className={issueUrl ? 'text-green-400' : 'text-gray-400 dark:text-gray-500'} />
           </button>
@@ -109,7 +109,7 @@ export function AnswerFeedback({ answer, question }: { answer: string; question?
       </Tooltip>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
-        <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto rounded-t-xl border border-border bg-bg-base p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:w-full sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:p-6">
+        <Dialog.Content className="fixed inset-x-0 top-[calc(var(--app-top,0px)+var(--app-height,100dvh))] z-50 max-h-[calc(var(--app-height,100dvh)-1rem)] -translate-y-full overflow-y-auto rounded-t-xl border border-border bg-bg-base p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl sm:inset-x-auto sm:left-1/2 sm:top-[calc(var(--app-top,0px)+var(--app-height,100dvh)/2)] sm:w-full sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:p-6">
           <Dialog.Title className="text-lg font-semibold text-text-primary">
             {previewSent ? 'Test submission complete' : issueUrl ? 'Feedback sent' : 'Report this answer'}
           </Dialog.Title>
@@ -144,7 +144,15 @@ export function AnswerFeedback({ answer, question }: { answer: string; question?
                 value={notes}
                 onChange={(event) => setNotes(event.target.value)}
                 disabled={sending}
-                className="w-full rounded-lg border border-border bg-bg-base p-3 text-base text-text-primary focus-visible:ring-2 focus-visible:ring-accent sm:text-sm"
+                className="w-full scroll-mb-16 rounded-lg border border-border bg-bg-base p-3 text-base text-text-primary focus-visible:ring-2 focus-visible:ring-accent"
+                onFocus={(event) => {
+                  const field = event.currentTarget;
+                  if (window.matchMedia('(pointer: coarse)').matches) {
+                    setTimeout(() => {
+                      if (field === document.activeElement) field.scrollIntoView({ block: 'end' });
+                    }, 300);
+                  }
+                }}
               />
               {reportQuestion && (
                 <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base text-text-primary sm:text-sm">

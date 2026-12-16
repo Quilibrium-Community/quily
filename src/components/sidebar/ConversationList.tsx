@@ -3,276 +3,59 @@
 import { useState, useRef, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import * as Dialog from '@radix-ui/react-dialog';
-import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { useConversationStore, Conversation } from '@/src/stores/conversationStore';
 import { Icon } from '@/src/components/ui/Icon';
+import { Tooltip } from '@/src/components/ui/Tooltip';
+import { ConversationActions } from '@/src/components/chat/ConversationActions';
 
-/**
- * Truncate text to max length with ellipsis.
- */
-function truncateTitle(title: string, maxLength: number = 30): string {
-  if (title.length <= maxLength) return title;
-  return title.slice(0, maxLength) + '...';
-}
+const conversationDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium' });
 
 interface ConversationListProps {
   onNavigate?: () => void;
-  /** Secondary nav items (About, Links) rendered at top of scroll area */
   secondaryNav?: React.ReactNode;
-  /** Callback when secondary nav scrolls out of view */
-  onSecondaryNavHidden?: (hidden: boolean) => void;
 }
 
-interface ConversationItemProps {
+export function ConversationItem({ conversation, isActive, onSelect, onStartSelection, preview }: {
   conversation: Conversation;
-  isActive: boolean;
+  isActive?: boolean;
   onSelect: () => void;
-  onStartSelection: () => void;
-  onTogglePinned: () => void;
-  onRename: (newTitle: string) => void;
-  onDelete: () => void;
-}
-
-function ConversationItem({
-  conversation,
-  isActive,
-  onSelect,
-  onStartSelection,
-  onTogglePinned,
-  onRename,
-  onDelete,
-}: ConversationItemProps) {
-  const [isRenaming, setIsRenaming] = useState(false);
-  const [renameValue, setRenameValue] = useState(conversation.title);
-  const [deleteConfirm, setDeleteConfirm] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const deleteTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
-  // Reset delete confirmation after 3 seconds or when menu closes
-  useEffect(() => {
-    return () => {
-      if (deleteTimeoutRef.current) {
-        clearTimeout(deleteTimeoutRef.current);
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    if (isRenaming && inputRef.current) {
-      inputRef.current.focus();
-      inputRef.current.select();
-    }
-  }, [isRenaming]);
-
-  const handleRenameSubmit = () => {
-    const trimmed = renameValue.trim();
-    if (trimmed && trimmed !== conversation.title) {
-      onRename(trimmed);
-    }
-    setIsRenaming(false);
-    setRenameValue(conversation.title);
-  };
-
-  const handleRenameCancel = () => {
-    setIsRenaming(false);
-    setRenameValue(conversation.title);
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      handleRenameSubmit();
-    } else if (e.key === 'Escape') {
-      e.preventDefault();
-      handleRenameCancel();
-    }
-  };
-
-  return (
-    <div
-      className={`
-        group relative
-        px-3 py-3 sm:py-2
-        rounded-lg
-        cursor-pointer
-        transition-colors
-        min-h-11 sm:min-h-0
-        ${
-          isActive
-            ? 'bg-surface/15 dark:bg-surface/20'
-            : 'hover:bg-surface/8 dark:hover:bg-surface/10'
-        }
-      `}
+  onStartSelection?: () => void;
+  preview?: string;
+}) {
+  const date = conversationDate.format(conversation.updatedAt);
+  const button = (
+    <button
+      type="button"
+      aria-current={isActive ? 'true' : undefined}
+      data-conversation-result
       onClick={(event) => {
-        if (isRenaming) return;
-        if (event.ctrlKey || event.metaKey) {
-          event.preventDefault();
-          onStartSelection();
-        } else {
-          onSelect();
-        }
+        if (onStartSelection && (event.ctrlKey || event.metaKey)) onStartSelection();
+        else onSelect();
       }}
+      className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-2 text-left"
     >
-      <div className="pr-8">
-        {isRenaming ? (
-          <input
-            ref={inputRef}
-            type="text"
-            value={renameValue}
-            onChange={(e) => setRenameValue(e.target.value)}
-            onBlur={handleRenameSubmit}
-            onKeyDown={handleKeyDown}
-            onClick={(e) => e.stopPropagation()}
-            className="
-              w-full
-              text-base sm:text-sm font-medium
-              bg-transparent
-              border-b border-text-primary/30
-              text-text-primary
-              outline-none
-              focus:border-text-primary
-            "
-          />
-        ) : (
-          <p
-            className={`text-base sm:text-sm font-medium truncate ${
-              isActive ? 'text-text-primary' : 'text-text-primary sm:text-text-muted'
-            }`}
-          >
-            {truncateTitle(conversation.title)}
-          </p>
-        )}
-      </div>
-
-      {/* Dropdown menu - always visible */}
-      <div className="absolute right-1 sm:right-2 top-1/2 -translate-y-1/2">
-        <DropdownMenu.Root>
-          <DropdownMenu.Trigger asChild>
-            <button
-              onClick={(e) => e.stopPropagation()}
-              className="
-                p-2.5 sm:p-1.5 rounded
-                min-w-11 min-h-11 sm:min-w-0 sm:min-h-0
-                flex items-center justify-center
-                text-gray-400 dark:text-gray-500
-                hover:text-text-primary
-                hover:bg-surface/15 dark:hover:bg-surface/20
-                transition-all
-              "
-              aria-label="Chat options"
-            >
-              <Icon name="more-horizontal" size={18} className="sm:w-4 sm:h-4" />
-            </button>
-          </DropdownMenu.Trigger>
-
-          <DropdownMenu.Portal>
-            <DropdownMenu.Content
-              className="
-                min-w-44 p-1.5 sm:p-1
-                bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700
-                rounded-lg shadow-xl
-                animate-in fade-in-0 zoom-in-95
-                z-50
-              "
-              sideOffset={5}
-              align="end"
-            >
-              <DropdownMenu.Item
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onTogglePinned();
-                }}
-                className="
-                  flex items-center gap-3 sm:gap-2 px-3 sm:px-2 py-3 sm:py-1.5
-                  min-h-11 sm:min-h-0
-                  text-base sm:text-sm text-text-primary
-                  rounded cursor-pointer
-                  outline-none
-                  hover:bg-surface/10 dark:hover:bg-surface/15
-                  focus:bg-surface/10 dark:focus:bg-surface/15
-                "
-              >
-                <Icon
-                  name={conversation.pinned ? 'lucide:pin-off' : 'lucide:pin'}
-                  size={18}
-                  className="sm:w-4 sm:h-4"
-                />
-                {conversation.pinned ? 'Unpin' : 'Pin'}
-              </DropdownMenu.Item>
-
-              <DropdownMenu.Item
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsRenaming(true);
-                }}
-                className="
-                  flex items-center gap-3 sm:gap-2 px-3 sm:px-2 py-3 sm:py-1.5
-                  min-h-11 sm:min-h-0
-                  text-base sm:text-sm text-text-primary
-                  rounded cursor-pointer
-                  outline-none
-                  hover:bg-surface/10 dark:hover:bg-surface/15
-                  focus:bg-surface/10 dark:focus:bg-surface/15
-                "
-              >
-                <Icon name="edit-2" size={18} className="sm:w-4 sm:h-4" />
-                Rename
-              </DropdownMenu.Item>
-
-              <DropdownMenu.Item
-                onClick={(event) => event.stopPropagation()}
-                onSelect={onStartSelection}
-                className="
-                  flex items-center gap-3 sm:gap-2 px-3 sm:px-2 py-3 sm:py-1.5
-                  min-h-11 sm:min-h-0 text-base sm:text-sm text-text-primary
-                  rounded cursor-pointer outline-none
-                  hover:bg-surface/10 dark:hover:bg-surface/15
-                  focus:bg-surface/10 dark:focus:bg-surface/15
-                "
-              >
-                <Icon name="check-square" size={18} className="sm:w-4 sm:h-4" />
-                Select chats
-              </DropdownMenu.Item>
-
-              <DropdownMenu.Item
-                onClick={(e) => {
-                  e.stopPropagation();
-                  e.preventDefault();
-                  if (deleteConfirm) {
-                    onDelete();
-                    setDeleteConfirm(false);
-                  } else {
-                    setDeleteConfirm(true);
-                    // Auto-reset after 3 seconds
-                    if (deleteTimeoutRef.current) {
-                      clearTimeout(deleteTimeoutRef.current);
-                    }
-                    deleteTimeoutRef.current = setTimeout(() => {
-                      setDeleteConfirm(false);
-                    }, 3000);
-                  }
-                }}
-                onSelect={(e) => e.preventDefault()}
-                className={`
-                  flex items-center gap-3 sm:gap-2 px-3 sm:px-2 py-3 sm:py-1.5
-                  min-h-11 sm:min-h-0
-                  text-base sm:text-sm
-                  rounded cursor-pointer
-                  outline-none
-                  transition-colors
-                  ${deleteConfirm
-                    ? 'text-white bg-red-500 dark:bg-red-600 hover:bg-red-600 dark:hover:bg-red-700'
-                    : 'text-red-500 dark:text-red-400 hover:bg-red-500/10 dark:hover:bg-red-400/10 focus:bg-red-500/10 dark:focus:bg-red-400/10'
-                  }
-                `}
-              >
-                <Icon name="trash-2" size={18} className="sm:w-4 sm:h-4" />
-                {deleteConfirm ? 'Sure?' : 'Delete'}
-              </DropdownMenu.Item>
-            </DropdownMenu.Content>
-          </DropdownMenu.Portal>
-        </DropdownMenu.Root>
-      </div>
+      {preview !== undefined && conversation.pinned && <Icon name="lucide:pin" size={14} className="shrink-0 text-accent" />}
+      <span className="min-w-0">
+        <span className="block truncate text-base font-medium text-text-primary lg:text-sm">{conversation.title}</span>
+        {preview && <span className="mt-1 line-clamp-2 wrap-anywhere text-sm text-text-muted">{preview}</span>}
+        {preview !== undefined && <time className="mt-0.5 block text-sm text-text-muted lg:text-xs">{date}</time>}
+      </span>
+    </button>
+  );
+  return (
+    <div className={`flex min-w-0 items-center gap-2 rounded-xl px-1 ${isActive ? 'bg-hover-strong' : 'hover:bg-hover'}`}>
+      <ConversationActions conversation={conversation} onStartSelection={onStartSelection}>
+        {preview === undefined ? (
+          <Tooltip side="right" content={
+            <span className="block max-w-56 wrap-anywhere">
+              {conversation.title}
+              <time className="mt-1 block font-normal">{date}</time>
+            </span>
+          }>
+            {button}
+          </Tooltip>
+        ) : button}
+      </ConversationActions>
     </div>
   );
 }
@@ -284,17 +67,14 @@ function ConversationItem({
  * Waits for hydration before rendering to prevent SSR mismatch.
  * New Chat button and Settings are handled by parent Sidebar component.
  */
-export function ConversationList({ onNavigate, secondaryNav, onSecondaryNavHidden }: ConversationListProps = {}) {
+export function ConversationList({ onNavigate, secondaryNav }: ConversationListProps = {}) {
   const router = useRouter();
   const pathname = usePathname();
   const conversations = useConversationStore((s) => s.conversations);
   const activeId = useConversationStore((s) => s.activeId);
   const hasHydrated = useConversationStore((s) => s._hasHydrated);
   const setActive = useConversationStore((s) => s.setActive);
-  const deleteConversation = useConversationStore((s) => s.deleteConversation);
   const deleteConversations = useConversationStore((s) => s.deleteConversations);
-  const togglePinned = useConversationStore((s) => s.togglePinned);
-  const updateTitle = useConversationStore((s) => s.updateTitle);
   const [selectedIds, setSelectedIds] = useState<Set<string> | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
@@ -302,9 +82,7 @@ export function ConversationList({ onNavigate, secondaryNav, onSecondaryNavHidde
   const [pinnedCollapsed, setPinnedCollapsed] = useState(false);
   const [recentsCollapsed, setRecentsCollapsed] = useState(false);
 
-  // Refs for scroll tracking
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const secondaryNavRef = useRef<HTMLDivElement>(null);
 
   const selecting = selectedIds !== null && conversations.length > 0;
   const pinnedExpanded = selecting || !pinnedCollapsed;
@@ -318,28 +96,6 @@ export function ConversationList({ onNavigate, secondaryNav, onSecondaryNavHidde
       setShowDeleteConfirm(false);
     }
   }, [selecting]);
-
-  // Track when secondary nav scrolls out of view
-  useEffect(() => {
-    if (!secondaryNav || !onSecondaryNavHidden) return;
-
-    const scrollContainer = scrollContainerRef.current;
-    const secondaryNavEl = secondaryNavRef.current;
-    if (!scrollContainer || !secondaryNavEl) return;
-
-    const handleScroll = () => {
-      const scrollTop = scrollContainer.scrollTop;
-      // Show separator as soon as user starts scrolling (threshold of 8px)
-      const isHidden = scrollTop > 8;
-      onSecondaryNavHidden(isHidden);
-    };
-
-    scrollContainer.addEventListener('scroll', handleScroll, { passive: true });
-    // Initial check
-    handleScroll();
-
-    return () => scrollContainer.removeEventListener('scroll', handleScroll);
-  }, [secondaryNav, onSecondaryNavHidden]);
 
   // Show skeleton while hydrating
   if (!hasHydrated) {
@@ -405,12 +161,9 @@ export function ConversationList({ onNavigate, secondaryNav, onSecondaryNavHidde
     <ConversationItem
       key={conversation.id}
       conversation={conversation}
-      isActive={activeId === conversation.id}
+      isActive={pathname === '/' && activeId === conversation.id}
       onSelect={() => handleSelect(conversation.id)}
       onStartSelection={() => setSelectedIds(new Set([conversation.id]))}
-      onTogglePinned={() => togglePinned(conversation.id)}
-      onRename={(newTitle) => updateTitle(conversation.id, newTitle)}
-      onDelete={() => deleteConversation(conversation.id)}
     />
   );
 
@@ -418,11 +171,11 @@ export function ConversationList({ onNavigate, secondaryNav, onSecondaryNavHidde
     <>
       <div
         ref={scrollContainerRef}
-        className="flex-1 min-h-0 overflow-y-auto px-2 pb-2 space-y-1 sidebar-scrollbar"
+        className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-2 pb-2 space-y-1 sidebar-scrollbar"
       >
         {/* Secondary nav items scroll away naturally under the fixed nav */}
         {secondaryNav && (
-          <div ref={secondaryNavRef}>
+          <div>
             {secondaryNav}
           </div>
         )}
@@ -437,67 +190,22 @@ export function ConversationList({ onNavigate, secondaryNav, onSecondaryNavHidde
             No conversations yet
           </p>
         ) : (
-          <>
-            {/* Pinned section */}
-            {pinnedConversations.length > 0 && (
-              <div className="mb-2">
-                <button
-                  onClick={() => setPinnedCollapsed(!pinnedCollapsed)}
-                  aria-expanded={pinnedExpanded}
-                  disabled={selecting}
-                  className="
-                    w-full flex items-center gap-2 sm:gap-1 px-3 py-2.5 sm:py-1
-                    min-h-11 sm:min-h-0
-                    text-sm sm:text-xs font-medium text-text-primary sm:text-gray-500 sm:dark:text-gray-400 uppercase tracking-wider
-                    hover:text-text-primary transition-colors
-                  "
-                >
-                  <Icon
-                    name="chevron-down"
-                    size={14}
-                    className={`sm:w-3 sm:h-3 transition-transform ${pinnedExpanded ? '' : '-rotate-90'}`}
-                  />
-                  Pinned
-                </button>
-                {pinnedExpanded && (
-                  <div className="space-y-1">
-                    {pinnedConversations.map(renderConversation)}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Recents section */}
-            {recentConversations.length > 0 && (
-              <div>
-                {pinnedConversations.length > 0 && (
-                  <button
-                    onClick={() => setRecentsCollapsed(!recentsCollapsed)}
-                    aria-expanded={recentsExpanded}
-                    disabled={selecting}
-                    className="
-                      w-full flex items-center gap-2 sm:gap-1 px-3 py-2.5 sm:py-1
-                      min-h-11 sm:min-h-0
-                      text-sm sm:text-xs font-medium text-text-primary sm:text-gray-500 sm:dark:text-gray-400 uppercase tracking-wider
-                      hover:text-text-primary transition-colors
-                    "
-                  >
-                    <Icon
-                      name="chevron-down"
-                      size={14}
-                      className={`sm:w-3 sm:h-3 transition-transform ${recentsExpanded ? '' : '-rotate-90'}`}
-                    />
-                    Recents
-                  </button>
-                )}
-                {(recentsExpanded || pinnedConversations.length === 0) && (
-                  <div className="space-y-1">
-                    {recentConversations.map(renderConversation)}
-                  </div>
-                )}
-              </div>
-            )}
-          </>
+          [
+            { label: 'Pinned', icon: 'lucide:pin', items: pinnedConversations, expanded: pinnedExpanded, toggle: setPinnedCollapsed },
+            { label: 'Recent', icon: 'clock', items: recentConversations, expanded: recentsExpanded, toggle: setRecentsCollapsed },
+          ].map(({ label, icon, items, expanded, toggle }) => items.length > 0 && (
+            <section key={label} aria-label={label} className="mb-2">
+              <button type="button" onClick={() => toggle((collapsed) => !collapsed)}
+                aria-expanded={expanded} disabled={selecting}
+                className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-medium text-text-muted hover:bg-hover hover:text-text-primary">
+                <Icon name={icon} size={16} className="text-accent" />
+                <span className="flex-1">{label}</span>
+                <span>{items.length}</span>
+                <Icon name="chevron-down" size={16} className={expanded ? '' : '-rotate-90'} />
+              </button>
+              {expanded && <div className="space-y-1">{items.map(renderConversation)}</div>}
+            </section>
+          ))
         )}
       </div>
       {selecting && (

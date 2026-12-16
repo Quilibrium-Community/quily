@@ -33,6 +33,7 @@ import {
 import { verifyTurnstileToken } from '@/src/lib/turnstile';
 import { IMAGE_MEDIA_TYPE, supportsChatImages } from '@/src/lib/chat/imageAttachment';
 import { readChatImage } from '@/src/lib/chat/readImageAttachment';
+import { EXAMPLE_QUESTION_GROUPS } from '@/src/lib/chat/exampleQuestions';
 
 const IMAGE_PROVIDER_ERROR = 'OpenRouter could not answer with the image. An eligible image endpoint may be unavailable. Retry with the image or stop including it.';
 
@@ -160,24 +161,9 @@ Just ask me anything about Quilibrium!`,
 
 Here are some questions you can ask me:
 
-**Getting Started:**
-- "What is Quilibrium?"
-- "How do I set up a Quilibrium node?"
-- "What are the system requirements for running a node?"
-
-**Technical Concepts:**
-- "How does Quilibrium's consensus mechanism work?"
-- "What is the role of the MPC (Multi-Party Computation) in Quilibrium?"
-- "Explain Quilibrium's approach to privacy"
-
-**Node Operations:**
-- "How do I check if my node is running correctly?"
-- "What ports need to be open for a Quilibrium node?"
-- "How do I update my node to the latest version?"
-
-**Ecosystem:**
-- "What is QConsole?"
-- "How does S3 storage work on Quilibrium?"
+${EXAMPLE_QUESTION_GROUPS.map(({ title, questions }) =>
+    `**${title}:**\n${questions.map((question) => `- "${question}"`).join('\n')}`
+  ).join('\n\n')}
 
 ---
 
