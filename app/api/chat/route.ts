@@ -1,6 +1,8 @@
 import {
+  APICallError,
   createUIMessageStream,
   createUIMessageStreamResponse,
+  RetryError,
   streamText,
   type UIMessageChunk,
 } from 'ai';
@@ -29,6 +31,32 @@ import {
   getServerRefreshToken,
 } from '@/src/lib/serverAuth';
 import { verifyTurnstileToken } from '@/src/lib/turnstile';
+import { IMAGE_MEDIA_TYPE, supportsChatImages } from '@/src/lib/chat/imageAttachment';
+import { readChatImage } from '@/src/lib/chat/readImageAttachment';
+
+const IMAGE_PROVIDER_ERROR = 'OpenRouter could not answer with the image. An eligible image endpoint may be unavailable. Retry with the image or stop including it.';
+
+function imageProviderError(error: unknown, isFreeMode: boolean) {
+  const cause = RetryError.isInstance(error) ? error.lastError : error;
+  const status = APICallError.isInstance(cause) ? cause.statusCode : undefined;
+  switch (status) {
+    case 401:
+    case 403:
+      return isFreeMode
+        ? 'OpenRouter rejected this image request. Try again later.'
+        : 'OpenRouter rejected this image request. Check your API key and account settings.';
+    case 402:
+      return isFreeMode
+        ? 'Free Mode has run out of OpenRouter credits. Try again later.'
+        : 'Your OpenRouter account has run out of credits. Add credits and retry.';
+    case 413:
+      return 'OpenRouter rejected the request size. Try a smaller image or start a new chat.';
+    case 429:
+      return 'OpenRouter is rate limiting image requests. Wait a moment and retry.';
+    default:
+      return IMAGE_PROVIDER_ERROR;
+  }
+}
 
 /** Development mode flag for verbose logging */
 const isDev = process.env.NODE_ENV === 'development';
@@ -495,10 +523,11 @@ async function handleChat(
   verification: { setCookie: boolean }
 ): Promise<Response> {
   try {
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
 
     // Basic validation without zod
-    if (!body.messages || !Array.isArray(body.messages)) {
+    if (!Array.isArray(body?.messages) || body.messages.some((message: unknown) =>
+      !message || typeof message !== 'object' || Array.isArray(message))) {
       return new Response(
         JSON.stringify({ error: 'messages array required' }),
         { status: 400, headers: { 'Content-Type': 'application/json' } }
@@ -586,14 +615,21 @@ async function handleChat(
     const apiKey = body.apiKey;
     const priorityDocIds = validatePriorityDocIds(body.priorityDocIds);
 
-    const messages = body.messages;
-    const model =
+    const messages: Record<string, unknown>[] = body.messages;
+    const attachment = readChatImage(messages);
+    if (attachment && 'error' in attachment) {
+      return Response.json({ message: attachment.error }, { status: attachment.status });
+    }
+
+    const isFreeMode = process.env.NEXT_PUBLIC_FREE_MODE === 'true';
+    const model = attachment && isFreeMode ? getDefaultFreeModel() : (
       body.model ||
       (provider === 'chutes'
         ? process.env.CHUTES_DEFAULT_MODEL || ''
-        : getDefaultFreeModel() || DEFAULT_OPENROUTER_CHAT_MODEL);
-
-    const isFreeMode = process.env.NEXT_PUBLIC_FREE_MODE === 'true';
+        : getDefaultFreeModel() || DEFAULT_OPENROUTER_CHAT_MODEL));
+    if (attachment && !supportsChatImages(provider, model)) {
+      return Response.json({ message: 'Images require DeepSeek V4.1 Flash 1214 on OpenRouter.' }, { status: 400 });
+    }
 
     if (provider === 'openrouter') {
       // In free mode, use the server-side OPENROUTER_API_KEY; otherwise require client key
@@ -621,14 +657,15 @@ async function handleChat(
     }
 
     const rawUserQuery = getMessageContent(lastUserMessage);
-    if (!rawUserQuery) {
+    if (!rawUserQuery.trim()) {
       return new Response(
-        JSON.stringify({ error: 'Empty user message' }),
+        JSON.stringify({ error: attachment ? 'Add a question to send with your image.' : 'Empty user message' }),
         { status: 400, headers: { 'Content-Type': 'application/json' } }
       );
     }
 
     // Check if this is a command (use raw query for exact command matching)
+    const hasNewImage = attachment?.messageIndex === messages.lastIndexOf(lastUserMessage);
     const commandResponse = getCommandResponse(rawUserQuery);
 
     // Normalize query for RAG retrieval (handles "Q" → "Quilibrium", misspellings, etc.)
@@ -644,6 +681,9 @@ async function handleChat(
     const previousAssistant = previousMessages.find((message: Record<string, unknown>) => getMessageRole(message) === 'assistant');
     const correctionTurn = previousAssistant && botAskedForCorrection(getMessageContent(previousAssistant));
     const statsCommand = /^(?:(?:network\s+)?stats?|\/stats?)$/i.test(rawUserQuery.trim());
+    if (hasNewImage && (commandResponse || statsCommand)) {
+      return Response.json({ message: 'Commands use live or predefined answers. Send the command without an image, or ask a question about the image.' }, { status: 400 });
+    }
     const liveStats = statsCommand ? await computeStats().then(formatWebStats, error => {
       console.error('Stats fetch error:', error);
       return undefined;
@@ -654,6 +694,9 @@ async function handleChat(
       request.signal,
     );
     if (verified) {
+      if (hasNewImage) {
+        return Response.json({ message: 'This question has a verified status answer. Ask it without the image, or ask what the image shows.' }, { status: 400 });
+      }
       const text = statsCommand && !liveStats ? "A live Explorer check failed.\n\n" + verified.text : verified.text;
       const stream = createUIMessageStream({
         execute: ({ writer }) => {
@@ -804,7 +847,7 @@ async function handleChat(
     // the tool list AND the system prompt. Describing the tool while not passing
     // it makes the model emit the call as visible text, which the client strips
     // to the end of the message — a silent way to lose the whole answer.
-    const issueToolAvailable = Boolean(process.env.GITHUB_TOKEN);
+    const issueToolAvailable = !attachment && Boolean(process.env.GITHUB_TOKEN);
 
     // Embedding configuration for RAG
     const embeddingProvider = useChutesEmbeddings ? 'chutes' : 'openrouter';
@@ -1265,6 +1308,15 @@ async function handleChat(
       } else {
         // OpenRouter and other providers: use standard toUIMessageStream()
         const openrouterRouting = provider === 'openrouter' ? getOpenRouterChatRouting() : undefined;
+        const answerMessages = attachment ? llmMessages.map((message, index) =>
+          index === attachment.messageIndex ? {
+            role: 'user' as const,
+            content: [
+              { type: 'text' as const, text: message.content },
+              { type: 'image' as const, image: attachment.image, mediaType: IMAGE_MEDIA_TYPE },
+            ],
+          } : message
+        ) : llmMessages;
         // Reasoning toggle. deepseek-v4-flash emits `delta.reasoning` before `delta.content`,
         // so with reasoning ON the user stares at a blank screen for the whole reasoning phase
         // (measured 3-4s of that gap in the A/B, see .agents/reports/*-reasoning-ab.md). Quily is
@@ -1273,7 +1325,11 @@ async function handleChat(
         // re-enables it. Passed as a raw setting because the SDK type requires max_tokens/effort
         // even for the pure-disable case, which the OpenRouter API does not.
         const modelSettings: Record<string, unknown> = {};
-        if (openrouterRouting) modelSettings.provider = openrouterRouting;
+        if (attachment) {
+          modelSettings.provider = { ...openrouterRouting, zdr: true, data_collection: 'deny' };
+        } else if (openrouterRouting) {
+          modelSettings.provider = openrouterRouting;
+        }
         Object.assign(modelSettings, reasoningSettings());
         const openrouterModel = Object.keys(modelSettings).length > 0
           ? (modelProvider as ReturnType<typeof createOpenRouter>)(
@@ -1320,7 +1376,7 @@ async function handleChat(
               // message. Using it would let the retry erase the answer it exists
               // to rescue.
               system: `${systemPromptNoTool}\n\n${ANSWER_ONLY_INSTRUCTION}`,
-              messages: llmMessages,
+              messages: answerMessages,
               abortSignal: request.signal,
               // textStream silently DROPS error parts rather than throwing, and
               // streamText's default onError only console.errors. Without this
@@ -1334,7 +1390,7 @@ async function handleChat(
               // retry produced no text AND no error was written, leaving total
               // silence — the exact failure this recovery exists to prevent.
               onError: (error) => {
-                const msg = error.error instanceof Error ? error.error.message : String(error.error);
+                const msg = attachment ? imageProviderError(error.error, isFreeMode) : error.error instanceof Error ? error.error.message : String(error.error);
                 console.error('[tool-only-retry] Recovery stream error:', msg);
                 retryErrors.push(`tool-only-retry: ${msg}`);
               },
@@ -1373,7 +1429,7 @@ async function handleChat(
             writer.write({ type: 'text-end', id });
             return out;
           } catch (e) {
-            console.error('[tool-only-retry] Recovery failed:', e);
+            console.error('[tool-only-retry] Recovery failed:', attachment ? IMAGE_PROVIDER_ERROR : e);
             return '';
           }
         };
@@ -1381,12 +1437,12 @@ async function handleChat(
         const result = streamText({
           model: streamModel,
           system: `${systemPrompt}\n\n${ANSWER_ONLY_INSTRUCTION}`,
-          messages: llmMessages,
+          messages: answerMessages,
           abortSignal: request.signal,
           ...(issueToolAvailable ? { tools: ragTools } : {}),
           onChunk: () => logTiming(),
           onError: (error) => {
-            const msg = error.error instanceof Error ? error.error.message : String(error.error);
+            const msg = attachment ? imageProviderError(error.error, isFreeMode) : error.error instanceof Error ? error.error.message : String(error.error);
             console.error('LLM streaming error:', msg);
             debugErrors.push(`llm: ${msg}`);
             writeError(writer, 'llm', msg);
@@ -1398,8 +1454,8 @@ async function handleChat(
         const uiStream = result.toUIMessageStream({
           sendReasoning: false,
           onError: (error: unknown) => {
-            const msg = error instanceof Error ? error.message : 'An error occurred while streaming the response.';
-            console.error('UI message stream error:', error);
+            const msg = attachment ? imageProviderError(error, isFreeMode) : error instanceof Error ? error.message : 'An error occurred while streaming the response.';
+            console.error('UI message stream error:', attachment ? msg : error);
             debugErrors.push(`ui-stream: ${msg}`);
             writeError(writer, 'ui-stream', msg);
             return msg;
@@ -1486,7 +1542,7 @@ async function handleChat(
               writeDebug({
                 phase: 'stream-finished',
                 outputLength: text.length,
-                outputPreview: acceptedText.slice(0, 300),
+                outputPreview: attachment ? undefined : acceptedText.slice(0, 300),
                 draftingLeak,
                 toolCallNames: (tools || []).map((t) => t.toolName),
                 toolOnlyRecoveredChars: recovered.length,
@@ -1496,7 +1552,7 @@ async function handleChat(
                 retryErrors,
               }, writer);
             } catch (e) {
-              writeDebug({ phase: 'stream-finished', error: String(e), errors: debugErrors }, writer);
+              writeDebug({ phase: 'stream-finished', error: attachment ? IMAGE_PROVIDER_ERROR : String(e), errors: debugErrors }, writer);
             }
 
             // Send RAG quality for confidence indicator
@@ -1537,6 +1593,7 @@ async function handleChat(
             }
 
             // Handle correction issue creation (same dual approach as Chutes path)
+            if (attachment) return;
             try {
               const lastAssistantMsg = [...llmMessages].reverse().find((m) => m.role === 'assistant');
               const lastUserMsg = [...llmMessages].reverse().find((m) => m.role === 'user');
@@ -1642,8 +1699,8 @@ async function handleChat(
       }
     },
     onError: (error) => {
-      console.error('createUIMessageStream error:', error);
-      return error instanceof Error ? error.message : 'An error occurred.';
+      console.error('createUIMessageStream error:', attachment ? IMAGE_PROVIDER_ERROR : error);
+      return attachment ? imageProviderError(error, isFreeMode) : error instanceof Error ? error.message : 'An error occurred.';
     },
   });
 

@@ -11,6 +11,7 @@ import { FollowUpQuestions } from './FollowUpQuestions';
 import { AnswerFeedback } from './AnswerFeedback';
 import { CopyButton } from '@/src/components/ui/CopyButton';
 import { Icon } from '@/src/components/ui/Icon';
+import { hasImageAttachment } from '@/src/lib/chat/imageAttachment';
 import type { UIMessage } from '@ai-sdk/react';
 
 interface MessageBubbleProps {
@@ -153,9 +154,15 @@ export const MessageBubble = memo(function MessageBubble({
   const showConfidenceWarning = ragQuality === 'low';
 
   if (isUser) {
+    const image = message.parts.find(part => part.type === 'file');
     return (
       <div className="flex justify-end mb-6">
         <div className="min-w-0 max-w-[85%] sm:max-w-[70%] bg-surface/10 dark:bg-surface/15 text-text-primary rounded-2xl px-4 py-3">
+          {image ? (
+            <img src={image.url} alt="Attached image" className="mb-2 max-h-56 max-w-full rounded-lg object-contain" />
+          ) : hasImageAttachment(message) && (
+            <p className="mb-2 text-sm text-text-subtle sm:text-xs">Image no longer available for follow-ups</p>
+          )}
           <p className="whitespace-pre-wrap" style={{ fontSize: 'calc(0.9375rem * var(--chat-font-scale, 1))' }}>{textContent}</p>
         </div>
       </div>

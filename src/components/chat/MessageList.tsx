@@ -6,7 +6,7 @@ import { useWelcomeEffects } from '@/src/hooks/useWelcomeEffects';
 import { useShowFollowUpQuestions } from '@/src/hooks/useShowFollowUpQuestions';
 import { MessageBubble } from './MessageBubble';
 import { ThinkingProcess, ThinkingStep } from './ThinkingProcess';
-import { ChatInput } from './ChatInput';
+import { ChatInput, type ChatInputProps } from './ChatInput';
 import { useScrollAnchor } from '@/src/hooks/useScrollAnchor';
 import type { UIMessage } from '@ai-sdk/react';
 import { Logo } from '@/src/components/ui/Logo';
@@ -34,13 +34,7 @@ interface MessageListProps {
   /** RAG quality signal for confidence callout */
   ragQuality?: 'high' | 'low' | 'none' | null;
   /** Input props for embedding in empty state */
-  inputProps?: {
-    onSubmit: (text: string) => void;
-    onStop: () => void;
-    isStreaming: boolean;
-    disabled: boolean;
-    disabledMessage?: string;
-  };
+  inputProps?: ChatInputProps;
 }
 
 /** Throttle interval for scroll updates during streaming (ms) */
@@ -179,14 +173,7 @@ export function MessageList({ messages, status, error, streamError, rateLimitErr
 
             {/* Embedded chat input */}
             {inputProps && (
-              <ChatInput
-                onSubmit={inputProps.onSubmit}
-                onStop={inputProps.onStop}
-                isStreaming={inputProps.isStreaming}
-                disabled={inputProps.disabled}
-                disabledMessage={inputProps.disabledMessage}
-                embedded
-              />
+              <ChatInput {...inputProps} embedded />
             )}
           </div>
         </div>
