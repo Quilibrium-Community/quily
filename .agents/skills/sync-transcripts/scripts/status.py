@@ -7,9 +7,9 @@ Usage:
     python status.py --json    # Output as JSON (for programmatic use)
 
 All data is stored within the skill folder:
-- Raw transcripts: .claude/skills/sync-transcripts/transcripts/raw/
-- Cleaned transcripts: .claude/skills/sync-transcripts/transcripts/cleaned/
-- Tracking data: .claude/skills/sync-transcripts/transcripts/processed.json
+- Raw transcripts: .agents/skills/sync-transcripts/transcripts/raw/
+- Cleaned transcripts: .agents/skills/sync-transcripts/transcripts/cleaned/
+- Tracking data: .agents/skills/sync-transcripts/transcripts/processed.json
 """
 
 import json
@@ -20,7 +20,7 @@ from pathlib import Path
 
 def get_skill_root() -> Path:
     """Get the skill root directory."""
-    # Script is at .claude/skills/sync-transcripts/scripts/status.py
+    # Script is at .agents/skills/sync-transcripts/scripts/status.py
     return Path(__file__).parent.parent
 
 

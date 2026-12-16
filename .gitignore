@@ -121,7 +121,7 @@ CLAUDE.md
 .vps/config.local.md
 
 # VPS ops skill (committed, but local config is not)
-.claude/skills/vps-ops/config.local.md
+.agents/skills/vps-ops/config.local.md
 
 # MCP config (local dev tool)
 .mcp.json
@@ -133,9 +133,10 @@ CLAUDE.md
 results/
 scripts/eval/.eval-server.pid
 
-# .agents folder - only commit docs/
+# .agents folder - only commit docs/ and skills/
 .agents/*
 !.agents/docs/
+!.agents/skills/
 
 # ── GSD baseline (auto-generated) ──
 .gsd/activity/

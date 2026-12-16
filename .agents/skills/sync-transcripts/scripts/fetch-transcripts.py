@@ -9,7 +9,7 @@ Usage:
 
 Requires:
     - yt-dlp: pip install yt-dlp
-    - Cookies file at .claude/skills/sync-transcripts/cookies.txt
+    - Cookies file at .agents/skills/sync-transcripts/cookies.txt
 
 The script:
 1. Downloads VTT subtitles from YouTube
@@ -18,9 +18,9 @@ The script:
 4. Names files as: YYYY-MM-DD_Title_[video_id].en.txt
 
 All data is stored within the skill folder:
-- Raw transcripts: .claude/skills/sync-transcripts/transcripts/raw/
-- Cleaned transcripts: .claude/skills/sync-transcripts/transcripts/cleaned/
-- Tracking data: .claude/skills/sync-transcripts/transcripts/processed.json
+- Raw transcripts: .agents/skills/sync-transcripts/transcripts/raw/
+- Cleaned transcripts: .agents/skills/sync-transcripts/transcripts/cleaned/
+- Tracking data: .agents/skills/sync-transcripts/transcripts/processed.json
 """
 
 import subprocess
@@ -34,7 +34,7 @@ DEFAULT_PLAYLIST = "https://www.youtube.com/playlist?list=PLnhsXXDZIsK7CTdt14TM9
 
 def get_skill_root() -> Path:
     """Get the skill root directory."""
-    # Script is at .claude/skills/sync-transcripts/scripts/fetch-transcripts.py
+    # Script is at .agents/skills/sync-transcripts/scripts/fetch-transcripts.py
     return Path(__file__).parent.parent
 
 

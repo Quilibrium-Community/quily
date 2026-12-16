@@ -13,7 +13,7 @@ related_tasks: []
 
 # Update News Skill
 
-The [update-news skill](../../.claude/skills/update-news/SKILL.md) covers changes to roadmap, release and availability claims in curated knowledge-base content.
+The [update-news skill](../../.agents/skills/update-news/SKILL.md) covers changes to roadmap, release and availability claims in curated knowledge-base content.
 
 Quily retrieves individual chunks. A warning above an obsolete prediction can appear in a different chunk, and the warning itself can become obsolete. Edit the affected transcript passage directly when a claim is superseded. Preserve useful history as a dated summary and keep the original recording date and source URL. Put the latest confirmed state in a maintained custom reference, such as [Mainnet Status](../../docs/custom/Mainnet-Status-What-Is-Live.md).
 

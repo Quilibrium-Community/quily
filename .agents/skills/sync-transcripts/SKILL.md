@@ -20,7 +20,7 @@ Manage YouTube livestream transcriptions for the Quilibrium chatbot knowledge ba
 All transcript data is stored within this skill folder:
 
 ```
-.claude/skills/sync-transcripts/
+.agents/skills/sync-transcripts/
 ├── SKILL.md                    # This file
 ├── cookies.txt                 # YouTube auth cookies (gitignored)
 ├── .gitignore                  # Excludes sensitive/temp files
@@ -202,7 +202,7 @@ YouTube requires authentication for some content. One-time setup:
 
 1. Install "Get cookies.txt LOCALLY" browser extension
 2. Go to youtube.com while logged in
-3. Export cookies to `.claude/skills/sync-transcripts/cookies.txt`
+3. Export cookies to `.agents/skills/sync-transcripts/cookies.txt`
 
 The cookies file is gitignored for security.
 
