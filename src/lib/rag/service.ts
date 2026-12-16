@@ -1,4 +1,5 @@
 import { APICallError, generateText } from 'ai';
+import type { ModelMessage } from 'ai';
 import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 import { createChutes } from '@chutes-ai/ai-sdk-provider';
 import { retrieveWithReranking } from './retriever';
@@ -159,10 +160,14 @@ function getChuteUrl(slug: string): string {
 }
 
 export async function processQuery(
-  options: PrepareQueryOptions & { deadline?: number },
+  options: PrepareQueryOptions & { deadline?: number; imageUrls?: URL[] },
 ): Promise<ProcessQueryResult> {
+  const imageUrls = options.imageUrls ?? [];
+  const hasImages = imageUrls.length > 0;
+  const issueToolAvailable = !hasImages && (options.issueToolAvailable ?? true);
   const previousQuestion = options.conversationHistory.slice().reverse().find(message => message.role === 'user')?.content;
-  const verified = await resolveVerifiedStatus(options.query, previousQuestion, options.abortSignal);
+  const verified = hasImages ? null
+    : await resolveVerifiedStatus(options.query, previousQuestion, options.abortSignal);
   if (verified) {
     return {
       ...verified, followUpQuestions: null, toolCalls: [],
@@ -171,7 +176,7 @@ export async function processQuery(
     };
   }
   const t0 = Date.now();
-  const prepared = await prepareQuery(options);
+  const prepared = await prepareQuery({ ...options, issueToolAvailable });
   console.log(`[processQuery] prepareQuery took ${Date.now() - t0}ms`);
 
   const llmProvider = options.llmProvider || 'openrouter';
@@ -183,12 +188,26 @@ export async function processQuery(
   // questions. The LOW RELEVANCE WARNING injected into the context block
   // guards against hallucination on topics without good documentation.
 
-  const messages: Array<{ role: 'user' | 'assistant'; content: string }> = [
+  const messages: ModelMessage[] = [
     ...options.conversationHistory,
-    { role: 'user' as const, content: options.query },
+    {
+      role: 'user',
+      content: hasImages
+        ? [
+            { type: 'text', text: options.query },
+            ...imageUrls.map((image) => ({ type: 'image' as const, image })),
+          ]
+        : options.query,
+    },
   ];
 
-  const modelsToTry = [...new Set([primaryModel, ...getFallbackModels(llmProvider)])];
+  // The text fallback chain includes models that cannot consume images.
+  const modelsToTry = hasImages
+    ? [DEFAULT_OPENROUTER_CHAT_MODEL]
+    : [...new Set([primaryModel, ...getFallbackModels(llmProvider)])];
+  const imageInstruction = hasImages
+    ? '\n\nUse the attached images as evidence for what is visible. Distinguish your observations from claims supported by the documentation.'
+    : '';
   const providerRouting = llmProvider === 'openrouter' ? getOpenRouterChatRouting() : undefined;
   let lastError: unknown;
   let lastEmpty: ProcessQueryResult | undefined;
@@ -223,13 +242,13 @@ export async function processQuery(
         modelSignal?.throwIfAborted();
         const result = await generateText({
           model: aiModel,
-          system: `${prepared.systemPrompt}\n\n${ANSWER_ONLY_INSTRUCTION}`,
+          system: `${prepared.systemPrompt}${imageInstruction}\n\n${ANSWER_ONLY_INSTRUCTION}`,
           messages,
           // Honour the flag rather than hardcoding. `issueToolAvailable: false`
           // previously type-checked here and silently produced the mismatch in
           // the opposite direction: a prompt saying "you have no issue-filing
           // tool" while the model was handed one. The two must never disagree.
-          ...(options.issueToolAvailable ?? true ? { tools: ragTools } : {}),
+          ...(issueToolAvailable ? { tools: ragTools } : {}),
           maxOutputTokens: MAX_OUTPUT_TOKENS,
           abortSignal: modelSignal,
         });

@@ -14,9 +14,26 @@ import { evidence, type EvidenceFixture } from './fixtures';
 import { runFixture } from './run-fixture';
 import type { ParsedResponse } from '../types';
 import { buildSystemPrompt, type RelevanceQuality } from '../../../src/lib/rag/prompt';
+import { DEFAULT_OPENROUTER_CHAT_MODEL } from '../../../src/lib/openrouter';
 
 const MODEL = 'fixture/model';
 const DISCLAIMER = /I can make mistakes/;
+
+test('Discord forwards an attached screenshot as an image input', async () => {
+  const { discord } = await runFixture(evidence.high, DEFAULT_OPENROUTER_CHAT_MODEL, {
+    answer: 'The screenshot shows a deployment error.',
+    discordImageUrl: 'https://cdn.discordapp.com/attachments/1/2/screenshot.png?ex=123&hm=fixture',
+  });
+  assert.equal(discord.text, 'The screenshot shows a deployment error.');
+});
+
+test('Discord sends an uploaded GIF as a PNG and labels its answer as first-frame analysis', async () => {
+  const { discord } = await runFixture(evidence.high, DEFAULT_OPENROUTER_CHAT_MODEL, {
+    answer: 'The image shows a red rectangle.',
+    discordImageUrl: 'https://cdn.discordapp.com/attachments/1/2/example.gif?ex=123&hm=fixture',
+  });
+  assert.match(discord.text, /first frame of the GIF/);
+});
 
 test('the shared prompt distinguishes Hypersnap from QConsole node hosting', () => {
   const prompt = buildSystemPrompt('', 0);
