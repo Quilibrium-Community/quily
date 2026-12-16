@@ -3,24 +3,10 @@
  */
 
 /**
- * Recommended models for the chat interface dropdown.
- * DeepSeek V3 is recommended for best reasoning at low cost.
- * Open-source models are listed first, followed by proprietary options.
+ * Pin the default chat model so provider alias updates cannot change the
+ * snapshot used by web and Discord chat.
  */
-
-/**
- * Default chat model: DeepSeek V4.1 Flash, pinned to the 2026-10-17 snapshot.
- *
- * The previous `~deepseek/deepseek-v4-flash-latest` alias only follows the V4
- * family, so it never picked up V4.1. In a blind graded comparison on 25
- * accuracy cases (2026-11-26) with the same passages and prompt, this snapshot
- * scored 57/75 against 45/75 for V4 Flash 0731, with less than half the
- * unsupported details, at about the same price per answer. Pinned because the
- * measurement applies to this exact revision. The monthly model scout
- * (`.github/workflows/monthly-model-scout.yml`) reports newer revisions; rerun
- * `scripts/eval/accuracy-replay.ts --answer-model` before moving the pin.
- */
-export const DEFAULT_OPENROUTER_CHAT_MODEL = 'deepseek/deepseek-v4.1-flash-1017';
+export const DEFAULT_OPENROUTER_CHAT_MODEL = 'deepseek/deepseek-v4.1-flash-1214';
 
 export const DEFAULT_MODEL_ID =
   process.env.NEXT_PUBLIC_DEFAULT_MODEL_ID || DEFAULT_OPENROUTER_CHAT_MODEL;
@@ -45,8 +31,8 @@ const BASE_RECOMMENDED_MODELS: ModelMetadata[] = [
   // Open Source Models - Recommended
   {
     id: DEFAULT_OPENROUTER_CHAT_MODEL,
-    name: 'DeepSeek V4.1 Flash',
-    description: 'Best open-source value. Fewer unsupported claims than V4 Flash at a similar price.',
+    name: 'DeepSeek V4.1 Flash 1214',
+    description: 'Open-weight model for general chat and reasoning.',
     isOpenSource: true,
     isRecommended: true,
   },
