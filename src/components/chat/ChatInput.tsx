@@ -1,16 +1,23 @@
 'use client';
 
-import { useState, useRef, useEffect, FormEvent, KeyboardEvent } from 'react';
+import { useState, useRef, useEffect, FormEvent, KeyboardEvent, type ChangeEvent } from 'react';
+import { Icon } from '@/src/components/ui/Icon';
+import type { ChatImage } from '@/src/lib/chat/imageAttachment';
+import { IMAGE_ACCEPT, prepareChatImage } from '@/src/lib/chat/prepareImage';
 
 /** Maximum characters allowed in a single message (~1,000 tokens) */
 const MAX_LENGTH = 4000;
 
-interface ChatInputProps {
-  onSubmit: (text: string) => void;
+export interface ChatInputProps {
+  onSubmit: (text: string, image?: ChatImage) => void;
   onStop: () => void;
   isStreaming: boolean;
   disabled: boolean;
   disabledMessage?: string;
+  supportsImages: boolean;
+  hasActiveImage: boolean;
+  onClearActiveImage: () => void;
+  onRetryImage?: () => void;
   /** When true, renders without outer padding/background for embedding in empty state */
   embedded?: boolean;
 }
@@ -29,9 +36,17 @@ export function ChatInput({
   isStreaming,
   disabled,
   disabledMessage,
+  supportsImages,
+  hasActiveImage,
+  onClearActiveImage,
+  onRetryImage,
   embedded = false,
 }: ChatInputProps) {
   const [input, setInput] = useState('');
+  const [image, setImage] = useState<ChatImage>();
+  const [imageError, setImageError] = useState('');
+  const [preparingImage, setPreparingImage] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   // On touch screens Enter inserts a newline (sending goes through the button,
   // like messaging apps); on desktop Enter sends.
   const [isCoarsePointer, setIsCoarsePointer] = useState(false);
@@ -71,10 +86,26 @@ export function ChatInput({
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const trimmedInput = input.trim();
-    if (trimmedInput && !disabled && !isStreaming && !isOverLimit) {
-      onSubmit(trimmedInput);
+    if (canSend && !isStreaming) {
+      onSubmit(input.trim(), image);
       setInput('');
+      setImage(undefined);
+      setImageError('');
+    }
+  };
+
+  const handleImageChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setPreparingImage(true);
+    setImageError('');
+    try {
+      setImage(await prepareChatImage(file));
+    } catch (error) {
+      setImageError(error instanceof Error ? error.message : 'This image could not be prepared.');
+    } finally {
+      setPreparingImage(false);
     }
   };
 
@@ -84,7 +115,7 @@ export function ChatInput({
     const isModifierEnter = (e.ctrlKey || e.metaKey) && e.key === 'Enter';
     const isPlainEnter = e.key === 'Enter' && !e.shiftKey && !isCoarsePointer;
 
-    if (isModifierEnter || isPlainEnter) {
+    if (!e.nativeEvent.isComposing && (isModifierEnter || isPlainEnter)) {
       e.preventDefault();
       handleSubmit(e as unknown as FormEvent);
     }
@@ -99,6 +130,7 @@ export function ChatInput({
   const hasText = input.trim().length > 0;
   const charCount = input.length;
   const isOverLimit = charCount > MAX_LENGTH;
+  const canSend = hasText && !disabled && !isOverLimit && !preparingImage && (!image || supportsImages);
   const showCounter = charCount >= MAX_LENGTH * 0.8;
   const isWarning = charCount >= MAX_LENGTH * 0.9;
 
@@ -109,12 +141,31 @@ export function ChatInput({
   const buttonWrapPad = embedded ? 'p-1.5 sm:p-2' : 'p-1 sm:p-2';
   const iconSize = embedded ? 'w-5 h-5' : 'w-5 h-5 sm:w-4 sm:h-4';
   const textareaSize = embedded ? 'py-4 min-h-14' : 'py-3.5 sm:py-3 min-h-13 sm:min-h-12';
+  const showPicker = supportsImages;
 
   const inputField = (
     <div className={`relative flex items-end rounded-xl border bg-input-bg shadow-input transition-all
                     ${disabled
                       ? 'border-border-strong'
                       : 'border-border-strong focus-within:bg-input-bg-focus focus-within:border-border-focus focus-within:shadow-input-focus'}`}>
+      {showPicker && (
+        <div className="mb-1 ml-1 shrink-0">
+          <input ref={fileInputRef} type="file" accept={IMAGE_ACCEPT} hidden onChange={handleImageChange} />
+          <button
+            type="button"
+            aria-label={image ? 'Replace attached image' : 'Attach an image'}
+            title="Attach a JPEG, PNG, or WebP"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={disabled || isStreaming || preparingImage}
+            className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg text-text-base hover:bg-btn-secondary focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:text-text-subtle"
+          >
+            <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21.4 11.6l-9.2 9.2a5.5 5.5 0 0 1-7.8-7.8l9.3-9.2a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6l8.4-8.4" />
+            </svg>
+          </button>
+        </div>
+      )}
       <textarea
         ref={textareaRef}
         value={input}
@@ -125,12 +176,13 @@ export function ChatInput({
         maxLength={MAX_LENGTH}
         disabled={disabled || isStreaming}
         rows={1}
-        className={`min-w-0 flex-1 resize-none bg-transparent pl-3 sm:pl-4 pr-2 text-base text-text-base
+        aria-label="Message"
+        className={`min-w-0 flex-1 resize-none bg-transparent pr-2 text-base text-text-base
                    placeholder-text-subtle
                    focus:outline-none
                    disabled:cursor-not-allowed
                    max-h-48 overflow-hidden input-scrollbar
-                   scroll-mb-16 ${textareaSize}`}
+                   scroll-mb-16 ${showPicker ? 'pl-2' : 'pl-3 sm:pl-4'} ${textareaSize}`}
       />
 
       <div className={`shrink-0 ${buttonWrapPad} self-end`}>
@@ -157,11 +209,11 @@ export function ChatInput({
         ) : (
           <button
             type="submit"
-            disabled={disabled || !hasText || isOverLimit}
+            disabled={!canSend}
             className={`${buttonSize} rounded-lg transition-all
                        focus:outline-none focus:ring-2 focus:ring-input-focus focus:ring-offset-2 focus:ring-offset-bg-muted
                        flex items-center justify-center
-                       ${hasText && !disabled && !isOverLimit
+                       ${canSend
                          ? 'bg-gradient-to-br from-gradient-from to-gradient-to hover:from-gradient-from-hover hover:to-gradient-to-hover text-white cursor-pointer'
                          : 'bg-btn-secondary text-text-subtle cursor-not-allowed'
                        }`}
@@ -186,6 +238,56 @@ export function ChatInput({
     </div>
   );
 
+  const attachment = (
+    <>
+      {image && (
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-border-strong p-2 text-base sm:text-sm">
+          <img src={image.url} alt="Selected image" className="h-14 w-14 shrink-0 rounded object-contain" />
+          <p className="min-w-0 flex-1">
+            Add a question to send this image to OpenRouter and its inference provider.
+          </p>
+          <button
+            type="button"
+            aria-label="Remove attached image"
+            disabled={preparingImage}
+            onClick={() => { setImage(undefined); setImageError(''); }}
+            className="flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg hover:bg-btn-secondary focus-visible:ring-2 focus-visible:ring-input-focus"
+          >
+            <Icon name="x" />
+          </button>
+        </div>
+      )}
+      {hasActiveImage && !image && !isStreaming && (
+        <div className="mb-2 flex items-center gap-2 text-sm sm:text-xs">
+          <span className="flex-1">The latest image is included in follow-up questions while this chat is open.</span>
+          <button
+            type="button"
+            onClick={onClearActiveImage}
+            className="min-h-11 min-w-11 cursor-pointer rounded-lg px-2 underline focus-visible:ring-2 focus-visible:ring-input-focus"
+          >
+            Stop including image
+          </button>
+        </div>
+      )}
+      {onRetryImage && !image && !isStreaming && (
+        <button
+          type="button"
+          onClick={onRetryImage}
+          disabled={disabled || preparingImage}
+          className="mb-2 min-h-11 cursor-pointer rounded-lg border border-border-strong px-3 text-base focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed sm:text-sm"
+        >
+          Retry with image
+        </button>
+      )}
+      {preparingImage && <p role="status" className="mb-2 text-sm sm:text-xs">Preparing image…</p>}
+      {(imageError || (image && !supportsImages)) && (
+        <p role="alert" className="mb-2 text-base text-error sm:text-sm">
+          {imageError || 'Remove the image or select DeepSeek V4.1 Flash 1214 on OpenRouter.'}
+        </p>
+      )}
+    </>
+  );
+
   const charCounter = showCounter ? (
     <div className={`text-right text-xs mt-1 mr-1 tabular-nums ${isWarning ? 'text-error' : 'text-text-subtle'}`}>
       {charCount.toLocaleString()} / {MAX_LENGTH.toLocaleString()}
@@ -196,6 +298,7 @@ export function ChatInput({
   if (embedded) {
     return (
       <form onSubmit={handleSubmit} className="w-full max-w-xl">
+        {attachment}
         {inputField}
         {charCounter}
       </form>
@@ -205,6 +308,7 @@ export function ChatInput({
   return (
     <div className="shrink-0 bg-bg-base px-2 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-4 sm:pt-4 sm:pb-10">
       <form onSubmit={handleSubmit} className="max-w-3xl mx-auto">
+        {attachment}
         {inputField}
         {charCounter}
       </form>

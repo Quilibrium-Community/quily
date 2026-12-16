@@ -13,6 +13,15 @@ import { useConversationStore, Message } from '@/src/stores/conversationStore';
 import { useChutesSession } from '@/src/hooks/useChutesSession';
 import { useLocalStorage } from '@/src/hooks/useLocalStorage';
 import { getChutesExternalApiKey } from '@/src/lib/chutesApiKey';
+import {
+  hasImageAttachment,
+  hasImageBytes,
+  MAX_IMAGE_CHAT_BODY_BYTES,
+  messagesForChatRequest,
+  removeImageBytes,
+  supportsChatImages,
+  type ChatImage,
+} from '@/src/lib/chat/imageAttachment';
 import type { ThinkingStep } from './ThinkingProcess';
 
 interface ChatContainerProps {
@@ -184,23 +193,41 @@ export function ChatContainer({
   // when retrieval fails, the LLM errors, or the model returns an empty response.
   // Distinct from useChat's `error`, which only fires for fatal HTTP/network failures.
   const [streamError, setStreamError] = useState<{ source: string; message: string } | null>(null);
+  const [freeModel, setFreeModel] = useState<string | null>(null);
+  const lastRequestHadImage = useRef(false);
+  const imageRequestRetryable = useRef(true);
+  const supportsImages = supportsChatImages(
+    isFreeMode ? 'openrouter' : providerId,
+    isFreeMode ? freeModel : model
+  );
 
-  // Create transport with API endpoint and body parameters
-  // Memoize to prevent recreating on every render
-  // Uses prepareSendMessagesRequest to extract priority doc IDs from the current message state
+  useEffect(() => {
+    if (!isFreeMode) return;
+    const controller = new AbortController();
+    fetch('/api/bot-config', { signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => { if (!controller.signal.aborted) setFreeModel(data?.model ?? null); })
+      .catch(() => { /* Keep the image picker disabled when the live model is unknown. */ });
+    return () => controller.abort();
+  }, []);
+
   const transport = useMemo(
     () =>
       new DefaultChatTransport({
         api: '/api/chat',
         prepareSendMessagesRequest({ messages: reqMessages }) {
+          const outgoing = messagesForChatRequest(reqMessages, supportsImages);
+          const sendsImage = outgoing.some(hasImageBytes);
+          lastRequestHadImage.current = sendsImage;
+          imageRequestRetryable.current = true;
           const token = turnstileTokenRef.current;
           if (token) onTurnstileTokenUsed?.();
           return {
             body: {
-              messages: reqMessages,
+              messages: outgoing,
               provider: providerId,
               apiKey,
-              model,
+              model: isFreeMode && sendsImage ? undefined : model,
               embeddingModel: providerId === 'chutes' ? chutesEmbeddingModel : undefined,
               chutesApiKey: chutesExternalApiKey || undefined,
               priorityDocIds: extractPriorityDocIds(reqMessages),
@@ -215,6 +242,11 @@ export function ChatContainer({
           setRateLimitError(null);
           setStreamError(null);
 
+          if (lastRequestHadImage.current && typeof options?.body === 'string' &&
+              new TextEncoder().encode(options.body).byteLength > MAX_IMAGE_CHAT_BODY_BYTES) {
+            imageRequestRetryable.current = false;
+            throw new Error('This chat is too large to send with an image. Start a new chat or stop including the image.');
+          }
           const response = await fetch(url, options);
 
           if (response.status === 429) {
@@ -229,17 +261,26 @@ export function ChatContainer({
 
           // Free mode: detect credit exhaustion and fall back to ProviderSetup
           if (response.status === 402 && isFreeMode) {
-            const data = await response.json().catch(() => ({}));
+            const data = await response.clone().json().catch(() => ({}));
             if (data.code === 'free_credits_exhausted') {
               setFreeCreditsExhausted(true);
               throw new Error(data.message || 'Free credits exhausted');
             }
           }
 
+          if (lastRequestHadImage.current && response.status >= 400 && response.status < 500 && response.status !== 408) {
+            imageRequestRetryable.current = false;
+            const data = await response.json().catch(() => ({}));
+            const message = response.status === 413
+              ? 'This request is too large. Try a smaller image or start a new chat.'
+              : 'The image request was rejected.';
+            throw new Error(data.message || data.error || message);
+          }
+
           return response;
         },
       }),
-    [apiKey, model, providerId, chutesEmbeddingModel, chutesExternalApiKey, onTurnstileTokenUsed]
+    [apiKey, model, providerId, chutesEmbeddingModel, chutesExternalApiKey, onTurnstileTokenUsed, supportsImages]
   );
 
   // Handle data parts from the stream (status updates and follow-up questions)
@@ -289,7 +330,7 @@ export function ChatContainer({
   const chatIdRef = useRef<string>(conversationId || 'new-chat');
 
   // Configure useChat with the transport and data handler
-  const { messages, status, error, stop, sendMessage, setMessages } = useChat({
+  const { messages, status, error, stop, sendMessage, setMessages, regenerate } = useChat({
     id: chatIdRef.current,
     transport,
     onData: handleData,
@@ -324,6 +365,7 @@ export function ChatContainer({
       return {
         id: msg.id,
         role: msg.role,
+        metadata: msg.hadImage ? { hadImage: true } : undefined,
         parts,
       };
     });
@@ -364,8 +406,8 @@ export function ChatContainer({
 
   // Handle message submission
   const handleSubmit = useCallback(
-    (text: string) => {
-      if (!hasAccess) return;
+    (text: string, image?: ChatImage) => {
+      if (!hasAccess || (image && !supportsImages)) return;
 
       // Lazily create the conversation on the first message so we don't litter
       // the sidebar with empty conversations every time the user opens a fresh
@@ -384,11 +426,10 @@ export function ChatContainer({
       setCorrectionIssueUrl(null);
       setRagQuality(null);
 
-      sendMessage({
-        text,
-      });
+      if (image) setMessages(previous => previous.map(removeImageBytes));
+      void sendMessage({ text, files: image ? [image] : undefined });
     },
-    [hasAccess, sendMessage, addConversation]
+    [hasAccess, supportsImages, sendMessage, setMessages, addConversation]
   );
 
   // Handle stop generation
@@ -454,6 +495,7 @@ export function ChatContainer({
           id: msg.id,
           role: msg.role as 'user' | 'assistant',
           content: textContent,
+          hadImage: hasImageAttachment(msg) || undefined,
           sources: sources && sources.length > 0 ? sources : undefined,
         };
       });
@@ -510,12 +552,19 @@ export function ChatContainer({
   // For normal users: happens automatically in background (instant)
   // For suspicious users: need to complete checkbox challenge first
   const needsVerification = !isVerified;
+  const hasActiveImage = supportsImages && messages.some(hasImageBytes);
+  const canRetryImage = hasActiveImage && lastRequestHadImage.current && imageRequestRetryable.current &&
+    (Boolean(error) || ['llm', 'ui-stream', 'empty-response'].includes(streamError?.source ?? ''));
 
   // Common input props used in both embedded and bottom positions
   const inputProps = {
     onSubmit: handleSubmit,
     onStop: handleStop,
     isStreaming,
+    supportsImages,
+    hasActiveImage,
+    onClearActiveImage: () => setMessages(previous => previous.map(removeImageBytes)),
+    onRetryImage: canRetryImage && !rateLimitError ? () => { void regenerate(); } : undefined,
     disabled: !hasAccess || chutesLoading || needsVerification,
     disabledMessage: needsVerification
       ? 'Verifying you are human...'
@@ -545,13 +594,7 @@ export function ChatContainer({
 
       {/* Only show bottom input when not in empty state */}
       {!isEmpty && (
-        <ChatInput
-          onSubmit={inputProps.onSubmit}
-          onStop={inputProps.onStop}
-          isStreaming={inputProps.isStreaming}
-          disabled={inputProps.disabled}
-          disabledMessage={inputProps.disabledMessage}
-        />
+        <ChatInput {...inputProps} />
       )}
     </div>
   );
