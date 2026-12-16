@@ -278,7 +278,8 @@ test('the composer picks up the live Free Mode capability and saves no image byt
 
     await submit('Where are the logs?');
     assert.match(JSON.stringify(bodies[1].messages), /data:image\/jpeg;base64/);
-    const clear = [...element.querySelectorAll('button')].find(item => item.textContent === 'Stop including image');
+    assert.ok(element.querySelector('img[alt="Image attached to follow-up questions"]'));
+    const clear = button('Remove image from follow-up questions');
     assert.ok(clear);
     await act(async () => clear.click());
     await submit('Where is the documentation?');

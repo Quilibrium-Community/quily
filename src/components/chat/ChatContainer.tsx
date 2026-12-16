@@ -552,8 +552,10 @@ export function ChatContainer({
   // For normal users: happens automatically in background (instant)
   // For suspicious users: need to complete checkbox challenge first
   const needsVerification = !isVerified;
-  const hasActiveImage = supportsImages && messages.some(hasImageBytes);
-  const canRetryImage = hasActiveImage && lastRequestHadImage.current && imageRequestRetryable.current &&
+  const activeImage = supportsImages
+    ? messages.findLast(hasImageAttachment)?.parts.find(part => part.type === 'file')
+    : undefined;
+  const canRetryImage = activeImage && lastRequestHadImage.current && imageRequestRetryable.current &&
     (Boolean(error) || ['llm', 'ui-stream', 'empty-response'].includes(streamError?.source ?? ''));
 
   // Common input props used in both embedded and bottom positions
@@ -562,7 +564,7 @@ export function ChatContainer({
     onStop: handleStop,
     isStreaming,
     supportsImages,
-    hasActiveImage,
+    activeImage,
     onClearActiveImage: () => setMessages(previous => previous.map(removeImageBytes)),
     onRetryImage: canRetryImage && !rateLimitError ? () => { void regenerate(); } : undefined,
     disabled: !hasAccess || chutesLoading || needsVerification,
