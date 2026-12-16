@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, FormEvent, KeyboardEvent, type ChangeEvent } from 'react';
 import { Icon } from '@/src/components/ui/Icon';
+import { Tooltip } from '@/src/components/ui/Tooltip';
 import type { ChatImage } from '@/src/lib/chat/imageAttachment';
 import { IMAGE_ACCEPT, prepareChatImage } from '@/src/lib/chat/prepareImage';
 
@@ -15,7 +16,7 @@ export interface ChatInputProps {
   disabled: boolean;
   disabledMessage?: string;
   supportsImages: boolean;
-  hasActiveImage: boolean;
+  activeImage?: ChatImage;
   onClearActiveImage: () => void;
   onRetryImage?: () => void;
   /** When true, renders without outer padding/background for embedding in empty state */
@@ -37,7 +38,7 @@ export function ChatInput({
   disabled,
   disabledMessage,
   supportsImages,
-  hasActiveImage,
+  activeImage,
   onClearActiveImage,
   onRetryImage,
   embedded = false,
@@ -137,7 +138,7 @@ export function ChatInput({
   // Sizes - larger when embedded in welcome screen, original size in normal chat.
   // On mobile the send button is always >= 44px (touch target), shrinking to the
   // original size from sm: upward so desktop is unchanged.
-  const buttonSize = embedded ? 'h-11 w-11 p-2.5 sm:h-10 sm:w-10' : 'h-11 w-11 p-2.5 sm:h-8 sm:w-8 sm:p-2';
+  const buttonSize = embedded ? 'h-11 w-11 sm:h-10 sm:w-10' : 'h-11 w-11 sm:h-8 sm:w-8';
   const buttonWrapPad = embedded ? 'p-1.5 sm:p-2' : 'p-1 sm:p-2';
   const iconSize = embedded ? 'w-5 h-5' : 'w-5 h-5 sm:w-4 sm:h-4';
   const textareaSize = embedded ? 'py-4 min-h-14' : 'py-3.5 sm:py-3 min-h-13 sm:min-h-12';
@@ -149,21 +150,24 @@ export function ChatInput({
                       ? 'border-border-strong'
                       : 'border-border-strong focus-within:bg-input-bg-focus focus-within:border-border-focus focus-within:shadow-input-focus'}`}>
       {showPicker && (
-        <div className="mb-1 ml-1 shrink-0">
+        <div className={`shrink-0 ${buttonWrapPad} pr-2`}>
           <input ref={fileInputRef} type="file" accept={IMAGE_ACCEPT} hidden onChange={handleImageChange} />
-          <button
-            type="button"
-            aria-label={image ? 'Replace attached image' : 'Attach an image'}
-            title="Attach a JPEG, PNG, or WebP"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={disabled || isStreaming || preparingImage}
-            className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg text-text-base hover:bg-btn-secondary focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:text-text-subtle"
-          >
-            <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21.4 11.6l-9.2 9.2a5.5 5.5 0 0 1-7.8-7.8l9.3-9.2a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6l8.4-8.4" />
-            </svg>
-          </button>
+          <Tooltip content={image ? 'Replace attached image' : 'Attach an image'}>
+            <button
+              type="button"
+              aria-label={image ? 'Replace attached image' : 'Attach an image'}
+              onClick={() => fileInputRef.current?.click()}
+              disabled={disabled || isStreaming || preparingImage}
+              className={`${buttonSize} flex items-center justify-center rounded-lg text-text-muted
+                         enabled:cursor-pointer enabled:hover:text-text-base focus-visible:ring-2 focus-visible:ring-input-focus
+                         disabled:cursor-not-allowed disabled:text-text-subtle`}
+            >
+              <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21.4 11.6l-9.2 9.2a5.5 5.5 0 0 1-7.8-7.8l9.3-9.2a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6l8.4-8.4" />
+              </svg>
+            </button>
+          </Tooltip>
         </div>
       )}
       <textarea
@@ -182,7 +186,7 @@ export function ChatInput({
                    focus:outline-none
                    disabled:cursor-not-allowed
                    max-h-48 overflow-hidden input-scrollbar
-                   scroll-mb-16 ${showPicker ? 'pl-2' : 'pl-3 sm:pl-4'} ${textareaSize}`}
+                   scroll-mb-16 ${showPicker ? 'pl-0' : 'pl-3 sm:pl-4'} ${textareaSize}`}
       />
 
       <div className={`shrink-0 ${buttonWrapPad} self-end`}>
@@ -238,34 +242,39 @@ export function ChatInput({
     </div>
   );
 
+  const previewImage = image ?? (isStreaming ? undefined : activeImage);
+
+  const handleRemoveImage = () => {
+    if (image) {
+      setImage(undefined);
+      setImageError('');
+    } else {
+      onClearActiveImage();
+    }
+  };
+
   const attachment = (
     <>
-      {image && (
-        <div className="mb-2 flex items-center gap-2 rounded-lg border border-border-strong p-2 text-base sm:text-sm">
-          <img src={image.url} alt="Selected image" className="h-14 w-14 shrink-0 rounded object-contain" />
-          <p className="min-w-0 flex-1">
-            Add a question to send this image to OpenRouter and its inference provider.
-          </p>
+      {previewImage && (
+        <div className="relative mb-2 w-fit">
+          <img
+            src={previewImage.url}
+            alt={image ? 'Selected image' : 'Image attached to follow-up questions'}
+            className="h-14 w-14 shrink-0 rounded object-contain"
+          />
           <button
             type="button"
-            aria-label="Remove attached image"
+            aria-label={image ? 'Remove attached image' : 'Remove image from follow-up questions'}
             disabled={preparingImage}
-            onClick={() => { setImage(undefined); setImageError(''); }}
-            className="flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg hover:bg-btn-secondary focus-visible:ring-2 focus-visible:ring-input-focus"
+            onClick={handleRemoveImage}
+            className="group absolute -right-4 -top-4 grid size-11 place-items-center rounded-full
+                       enabled:cursor-pointer focus-visible:outline-none disabled:cursor-not-allowed"
           >
-            <Icon name="x" />
-          </button>
-        </div>
-      )}
-      {hasActiveImage && !image && !isStreaming && (
-        <div className="mb-2 flex items-center gap-2 text-sm sm:text-xs">
-          <span className="flex-1">The latest image is included in follow-up questions while this chat is open.</span>
-          <button
-            type="button"
-            onClick={onClearActiveImage}
-            className="min-h-11 min-w-11 cursor-pointer rounded-lg px-2 underline focus-visible:ring-2 focus-visible:ring-input-focus"
-          >
-            Stop including image
+            <span className="grid size-6 place-items-center rounded-full border border-border-strong
+                             bg-bg-elevated text-text-base shadow-sm group-enabled:group-hover:bg-btn-secondary
+                             group-focus-visible:ring-2 group-focus-visible:ring-input-focus">
+              <Icon name="x" size={14} />
+            </span>
           </button>
         </div>
       )}
