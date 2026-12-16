@@ -10,7 +10,6 @@ import { ThinkingProcess, ThinkingStep } from './ThinkingProcess';
 import { useScrollAnchor } from '@/src/hooks/useScrollAnchor';
 import type { UIMessage } from '@ai-sdk/react';
 import { Logo } from '@/src/components/ui/Logo';
-import { Tooltip } from '@/src/components/ui/Tooltip';
 import { Icon } from '@/src/components/ui/Icon';
 import { EXAMPLE_QUESTION_GROUPS } from '@/src/lib/chat/exampleQuestions';
 
@@ -125,13 +124,11 @@ export function MessageList({ conversationId, quickActionsDisabled, messages, st
                   return (
                     <div key="last-example" className="flex min-w-0 max-w-full items-center gap-2">
                       {example}
-                      <Tooltip content="More example questions">
-                        <button type="button" aria-label="Show more example questions" aria-controls={exampleListId}
-                          onClick={() => setExampleGroup((group) => (group + 1) % EXAMPLE_QUESTION_GROUPS.length)}
-                          className={`${exampleButtonClass} grid size-11 shrink-0 place-items-center`}>
-                          <Icon name="refresh-cw" size={17} />
-                        </button>
-                      </Tooltip>
+                      <button type="button" aria-label="Show more example questions" aria-controls={exampleListId}
+                        onClick={() => setExampleGroup((group) => (group + 1) % EXAMPLE_QUESTION_GROUPS.length)}
+                        className={`${exampleButtonClass} grid size-11 shrink-0 place-items-center`}>
+                        <Icon name="refresh-cw" size={17} />
+                      </button>
                     </div>
                   );
                 })}
@@ -140,8 +137,8 @@ export function MessageList({ conversationId, quickActionsDisabled, messages, st
             {onQuickAction && (
               <div className="mb-4 mt-4 flex flex-wrap justify-center gap-2">
                 {QUICK_ACTIONS.map((action) => (
-                  <Tooltip key={action.command} content={action.description}>
                     <button
+                      key={action.command}
                       type="button"
                       disabled={quickActionsDisabled}
                       onClick={() => onQuickAction(action.command)}
@@ -152,7 +149,6 @@ export function MessageList({ conversationId, quickActionsDisabled, messages, st
                       </span>
                       {action.label}
                     </button>
-                  </Tooltip>
                 ))}
               </div>
             )}
