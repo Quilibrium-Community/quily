@@ -337,7 +337,11 @@ test('the Free Mode composer keeps image bytes and drafts private across chat ch
     assert.ok(!JSON.stringify(Object.values(window.localStorage)).includes('Draft for'));
 
     let reply!: ReadableStreamDefaultController<Uint8Array>;
-    pendingReply = new ReadableStream({ start(controller) { reply = controller; } });
+    let replyCancelled = false;
+    pendingReply = new ReadableStream({
+      start(controller) { reply = controller; },
+      cancel() { replyCancelled = true; },
+    });
     await submit('Keep this turn after switching');
     const history = () => useConversationStore.getState().conversations.find(({ id }) => id === original)?.messages;
     assert.equal(history()?.at(-1)?.content, 'Keep this turn after switching');
@@ -352,7 +356,8 @@ test('the Free Mode composer keeps image bytes and drafts private across chat ch
     assert.match(element.textContent ?? '', /Visible partial reply/);
     await renderChat(null);
     assert.equal(history()?.at(-1)?.content, 'Visible partial reply');
-    await act(async () => reply.close());
+    // Leaving a chat stops its request, so no tokens are spent on an unseen answer.
+    assert.equal(replyCancelled, true);
     assert.deepEqual(unexpectedRequests, []);
 
     await t.test('the development home page enables chat with a Turnstile key configured', async () => {
