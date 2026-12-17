@@ -32,6 +32,7 @@ export function Sidebar() {
   const { isSearchOpen, openSearch, closeSearch } = useSearch();
   const dismissRef = useRef<HTMLButtonElement>(null);
   const expandRef = useRef<HTMLButtonElement>(null);
+  const previousPathname = useRef(pathname);
   const drawerOpen = isOpen && !isDesktop;
   const isConnected = providerId === 'chutes' ? isChutesSignedIn : Boolean(apiKey);
   const isFreeMode = process.env.NEXT_PUBLIC_FREE_MODE === 'true';
@@ -43,6 +44,13 @@ export function Sidebar() {
       document.getElementById('open-chat-sidebar')?.focus({ preventScroll: true });
     };
   }, [drawerOpen]);
+
+  useEffect(() => {
+    // Keep the drawer visible until the destination of an internal link is ready.
+    const changed = previousPathname.current !== pathname;
+    previousPathname.current = pathname;
+    if (changed && drawerOpen) close();
+  }, [pathname, drawerOpen, close]);
 
   function closeOnMobile() {
     if (!isDesktop) close();
@@ -64,8 +72,13 @@ export function Sidebar() {
         <nav aria-label="Compact navigation" className="hidden w-14 shrink-0 flex-col items-center gap-2 overflow-y-auto border-r border-border bg-bg-muted py-2 lg:flex">
           <Tooltip side="right" content="Expand sidebar">
             <button type="button" ref={expandRef} onClick={() => { open(); requestAnimationFrame(() => dismissRef.current?.focus()); }}
-              className={iconButton} aria-label="Expand sidebar" aria-controls="chat-sidebar" aria-expanded={false}>
-              <Icon name="lucide:panel-left-open" size={20} />
+              className={`${iconButton} group`} aria-label="Expand sidebar" aria-controls="chat-sidebar" aria-expanded={false}>
+              <span aria-hidden="true" className="col-start-1 row-start-1 group-hover:invisible group-focus-visible:invisible">
+                <LogoIcon size={34} animated={effectsHydrated && welcomeEffects} />
+              </span>
+              <span aria-hidden="true" className="invisible col-start-1 row-start-1 group-hover:visible group-focus-visible:visible">
+                <Icon name="lucide:panel-left-open" size={20} />
+              </span>
             </button>
           </Tooltip>
           <Tooltip side="right" content="Search chats">
@@ -75,8 +88,13 @@ export function Sidebar() {
           </Tooltip>
           <Tooltip side="right" content="New chat">
             <button type="button" onClick={newChat} className={`${iconButton} text-accent!`} aria-label="New chat">
-              <Icon name="plus" size={20} />
+              <Icon name="edit" size={21} />
             </button>
+          </Tooltip>
+          <Tooltip side="right" content="Settings">
+            <Link href="/settings" aria-label="Settings" className={`${iconButton} mt-auto`}>
+              <Icon name="settings" size={20} />
+            </Link>
           </Tooltip>
         </nav>
       )}
@@ -116,12 +134,12 @@ export function Sidebar() {
         </div>
         <nav className="hidden shrink-0 px-3 pb-2 lg:block" aria-label="Chat actions">
           <button type="button" onClick={newChat} className={`${navItem} w-full bg-bg-base font-medium text-text-primary`}>
-            <Icon name="plus" size={20} /> New chat
+            <Icon name="edit" size={21} className="shrink-0 text-accent" /> New chat
           </button>
         </nav>
         <ConversationList onNavigate={closeOnMobile} secondaryNav={
           <>
-            <Link href="/about" onClick={closeOnMobile} className={navItem}>
+            <Link href="/about" onNavigate={pathname === '/about' ? closeOnMobile : undefined} className={navItem}>
               <Icon name="info" size={18} /> About
             </Link>
             <a href="https://quilibrium.one/links" target="_blank" rel="noopener noreferrer"
@@ -132,26 +150,30 @@ export function Sidebar() {
             </a>
           </>
         } />
-        <footer className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border bg-bg-base px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-          <Link href="/settings" onClick={closeOnMobile} aria-label="Settings"
-            className="flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-bg-muted p-2 hover:bg-hover lg:flex-1 lg:justify-start lg:rounded-xl lg:bg-transparent">
-            <span className="relative shrink-0">
-              <img src={getAvatarUrl(profileName)} alt="" width={28} height={28} className="size-7 rounded-full bg-surface/15" />
-              {!isFreeMode && (
-                <span aria-label={isConnected ? 'Provider connected' : 'Provider disconnected'} role="img"
-                  className={`absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full ring-2 ring-bg-base ${isConnected ? 'bg-green-500' : 'bg-red-500'}`} />
-              )}
-            </span>
+        <footer className="flex shrink-0 items-center gap-2 border-t border-border bg-bg-base px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+          <Link href="/settings" onNavigate={pathname === '/settings' ? closeOnMobile : undefined} aria-label="Settings"
+            className="flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-bg-muted p-2 text-text-primary hover:bg-hover lg:flex-1 lg:justify-start lg:rounded-xl lg:bg-transparent">
+            <Icon name="settings" size={21} className="lg:hidden" />
+            {isDesktop && (
+              <span className="relative shrink-0">
+                <img src={getAvatarUrl(profileName)} alt="" width={28} height={28} className="size-7 rounded-full bg-surface/15" />
+                {!isFreeMode && (
+                  <span aria-label={isConnected ? 'Provider connected' : 'Provider disconnected'} role="img"
+                    className={`absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full ring-2 ring-bg-base ${isConnected ? 'bg-green-500' : 'bg-red-500'}`} />
+                )}
+              </span>
+            )}
             <span className="hidden min-w-0 flex-1 truncate text-sm font-medium lg:block">{profileName}</span>
             <Icon name="settings" size={18} className="hidden shrink-0 text-text-muted lg:block" />
           </Link>
           <button type="button" onClick={search} aria-label="Search chats"
-            className="grid size-12 shrink-0 place-items-center rounded-full bg-bg-muted hover:bg-hover lg:hidden">
-            <Icon name="search" size={20} />
+            className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-full border border-border bg-bg-muted px-3 text-left text-base text-text-muted hover:bg-hover lg:hidden">
+            <Icon name="search" size={18} className="shrink-0" />
+            <span className="truncate">Search chats</span>
           </button>
-          <button type="button" onClick={newChat}
-            className="min-h-12 flex-1 rounded-full bg-gradient-to-br from-gradient-from to-gradient-to px-3 py-2 text-base font-medium text-white hover:brightness-110 lg:hidden">
-            New chat
+          <button type="button" onClick={newChat} aria-label="New chat"
+            className="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-gray-950 hover:brightness-110 lg:hidden">
+            <Icon name="edit" size={21} />
           </button>
         </footer>
       </aside>

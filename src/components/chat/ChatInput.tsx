@@ -21,7 +21,6 @@ export interface ChatInputProps {
   activeImage?: ChatImage;
   onClearActiveImage: () => void;
   onRetryImage?: () => void;
-  showDisclaimer?: boolean;
 }
 
 /**
@@ -43,7 +42,6 @@ export function ChatInput({
   activeImage,
   onClearActiveImage,
   onRetryImage,
-  showDisclaimer = false,
 }: ChatInputProps) {
   const [input, setInput] = useState(() => chatDrafts.get(draftId)?.text ?? '');
   const [image, setImage] = useState(() => chatDrafts.get(draftId)?.image);
@@ -55,7 +53,15 @@ export function ChatInput({
   // On touch screens Enter inserts a newline (sending goes through the button,
   // like messaging apps); on desktop Enter sends.
   const [isCoarsePointer, setIsCoarsePointer] = useState(false);
+  const [isCompact, setIsCompact] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const questionPlaceholder = isCompact ? 'Ask Quily…' : 'Ask a question about Quilibrium...';
+  const placeholderText = disabled
+    ? disabledMessage || 'Enter your API key to start chatting...'
+    : isStreaming
+      ? 'Waiting for response...'
+      : questionPlaceholder;
 
   useEffect(() => () => {
     imagePreparation.current?.abort();
@@ -63,14 +69,21 @@ export function ChatInput({
   }, []);
 
   useEffect(() => {
-    const mq = window.matchMedia('(pointer: coarse)');
-    setIsCoarsePointer(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setIsCoarsePointer(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    const pointer = window.matchMedia('(pointer: coarse)');
+    const desktop = window.matchMedia('(min-width: 64rem)');
+    const syncPointer = () => setIsCoarsePointer(pointer.matches);
+    const syncViewport = () => setIsCompact(!desktop.matches);
+    syncPointer();
+    syncViewport();
+    pointer.addEventListener('change', syncPointer);
+    desktop.addEventListener('change', syncViewport);
+    return () => {
+      pointer.removeEventListener('change', syncPointer);
+      desktop.removeEventListener('change', syncViewport);
+    };
   }, []);
 
-  // Auto-resize textarea based on content
+  // Both draft text and placeholders can wrap as the available width changes.
   useEffect(() => {
     const textarea = textareaRef.current;
     if (!textarea) return;
@@ -86,7 +99,7 @@ export function ChatInput({
       window.removeEventListener('resize', resize);
       window.visualViewport?.removeEventListener('resize', resize);
     };
-  }, [input]);
+  }, [input, placeholderText, supportsImages]);
 
   // Scroll input into view when focused on mobile (keyboard may hide it)
   const handleFocus = () => {
@@ -142,12 +155,6 @@ export function ChatInput({
       handleSubmit(e);
     }
   };
-
-  const placeholderText = disabled
-    ? disabledMessage || 'Enter your API key to start chatting...'
-    : isStreaming
-      ? 'Waiting for response...'
-      : 'Ask a question about Quilibrium...';
 
   const hasText = input.trim().length > 0;
   const charCount = input.length;
@@ -329,11 +336,6 @@ export function ChatInput({
         {attachment}
         {inputField}
         {charCounter}
-        {showDisclaimer && (
-          <p className="mt-2 text-center text-sm text-text-muted sm:text-xs">
-            This app is unofficial and not endorsed by Quilibrium Inc.
-          </p>
-        )}
       </form>
     </div>
   );

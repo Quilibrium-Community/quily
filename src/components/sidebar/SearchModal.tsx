@@ -29,8 +29,8 @@ export function SearchModal({ open, onOpenChange }: {
               const { messageId } = selected.current;
               const row = messageId && Array.from(document.querySelectorAll<HTMLElement>('[data-chat-message]'))
                 .find((element) => element.dataset.chatMessage === messageId);
-              const title = document.querySelector<HTMLElement>('main header [aria-haspopup="menu"]');
-              (row || title)?.focus({ preventScroll: true });
+              const menuButton = document.querySelector<HTMLElement>('main header [aria-haspopup="menu"]');
+              (row || menuButton)?.focus({ preventScroll: true });
             }
           }}
           className="fixed left-1/2 top-[calc(var(--app-top,0px)+min(4rem,8%))] z-[60]

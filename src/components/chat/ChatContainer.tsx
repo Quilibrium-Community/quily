@@ -577,7 +577,7 @@ export function ChatContainer({
         correctionIssueUrl={correctionIssueUrl}
         ragQuality={ragQuality}
       />
-      <ChatInput key={effectiveId} {...inputProps} showDisclaimer={messages.length === 0 && !isStreaming} />
+      <ChatInput key={effectiveId} {...inputProps} />
     </div>
   );
 }

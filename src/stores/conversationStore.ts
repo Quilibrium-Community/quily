@@ -214,7 +214,12 @@ export const useConversationStore = create<ConversationStore>()(
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
         conversations: state.conversations,
-        activeId: state.activeId,
+      }),
+      // Older histories also stored the last open chat. Keep selection in memory.
+      merge: (persistedState, currentState) => ({
+        ...currentState,
+        conversations: (persistedState as Pick<ConversationStore, 'conversations'> | undefined)?.conversations
+          ?? currentState.conversations,
       }),
       onRehydrateStorage: () => (state) => {
         if (state) {

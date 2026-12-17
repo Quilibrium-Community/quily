@@ -34,7 +34,7 @@ export function ConversationItem({ conversation, isActive, onSelect, onStartSele
       }}
       className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-2 text-left"
     >
-      {preview !== undefined && conversation.pinned && <Icon name="lucide:pin" size={14} className="shrink-0 text-accent" />}
+      {preview !== undefined && conversation.pinned && <Icon name="lucide:pin" size={14} className="shrink-0 text-text-muted" />}
       <span className="min-w-0">
         <span className={`block truncate text-base font-medium lg:text-sm ${isActive ? 'text-text-primary' : 'text-text-primary/80'}`}>{conversation.title}</span>
         {preview && <span className="mt-1 line-clamp-2 wrap-anywhere text-sm text-text-muted">{preview}</span>}
@@ -198,7 +198,7 @@ export function ConversationList({ onNavigate, secondaryNav }: ConversationListP
               <button type="button" onClick={() => toggle((collapsed) => !collapsed)}
                 aria-expanded={expanded} disabled={selecting}
                 className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-medium text-text-muted hover:bg-hover hover:text-text-primary">
-                <Icon name={icon} size={16} className="text-accent" />
+                <Icon name={icon} size={16} />
                 <span className="flex-1">{label}</span>
                 <span>{items.length}</span>
                 <Icon name="chevron-down" size={16} className={expanded ? '' : '-rotate-90'} />

@@ -373,7 +373,7 @@ test('the Free Mode composer keeps image bytes and drafts private across chat ch
         const composer = element.querySelector<HTMLElement>('.chat-composer');
         assert.ok(composer);
         assert.equal(composer.querySelector('textarea')?.disabled, false);
-        assert.match(composer.querySelector('form > p:last-child')?.textContent ?? '', /This app is unofficial/);
+        assert.doesNotMatch(composer.textContent ?? '', /This app is unofficial/);
         assert.equal(element.querySelector('[aria-label="Security verification"]'), null);
         assert.deepEqual(unexpectedRequests, []);
       } finally {

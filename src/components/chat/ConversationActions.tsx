@@ -8,9 +8,9 @@ import { useConversationStore, type Conversation } from '@/src/stores/conversati
 
 const menuItem = 'flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 text-base outline-none data-[highlighted]:bg-hover lg:text-sm';
 
-export function ConversationActions({ conversation, titleTrigger, onStartSelection, children }: {
+export function ConversationActions({ conversation, inHeader, onStartSelection, children }: {
   conversation: Conversation;
-  titleTrigger?: boolean;
+  inHeader?: boolean;
   onStartSelection?: () => void;
   children?: ReactNode;
 }) {
@@ -67,19 +67,18 @@ export function ConversationActions({ conversation, titleTrigger, onStartSelecti
               <button
                 ref={triggerRef}
                 type="button"
-                aria-label={titleTrigger ? `${conversation.title}, chat options` : `Chat options for ${conversation.title}`}
-                title={titleTrigger ? conversation.title : undefined}
-                className={titleTrigger
-                  ? 'flex min-h-11 min-w-0 items-center gap-1.5 rounded-lg px-2 text-left text-base font-medium text-text-primary hover:bg-hover'
-                  : 'grid size-11 shrink-0 place-items-center rounded-lg text-text-muted hover:bg-hover hover:text-text-primary'}
+                aria-label={`Chat options for ${conversation.title}`}
+                className={`grid size-11 shrink-0 place-items-center hover:bg-hover hover:text-text-primary
+                  ${inHeader
+                    ? 'rounded-full text-text-primary focus-visible:bg-hover data-[state=open]:bg-hover'
+                    : 'rounded-lg text-text-muted'}`}
               >
-                {titleTrigger && <span className="truncate">{conversation.title}</span>}
-                <Icon name={titleTrigger ? 'chevron-down' : 'more-horizontal'} size={18} className="shrink-0" />
+                <Icon name={inHeader ? 'more-vertical' : 'more-horizontal'} size={inHeader ? 22 : 18} />
               </button>
             </DropdownMenu.Trigger>
             <DropdownMenu.Portal>
               <DropdownMenu.Content
-                align={titleTrigger ? 'start' : 'end'}
+                align="end"
                 sideOffset={4}
                 collisionPadding={8}
                 onCloseAutoFocus={(event) => {
