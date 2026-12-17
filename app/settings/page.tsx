@@ -1415,7 +1415,7 @@ export default function SettingsPage() {
             className="
               fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2
               w-full max-w-sm p-6
-              bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700
+              bg-white dark:bg-gray-900 border border-gray-200 dark:border-transparent
               rounded-xl shadow-xl
               animate-in fade-in-0 zoom-in-95
               z-50
