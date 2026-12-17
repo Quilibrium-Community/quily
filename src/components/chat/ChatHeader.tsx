@@ -11,8 +11,14 @@ export function ChatHeader({ conversationId }: { conversationId: string }) {
   if (!conversation) return null;
 
   return (
-    <div className="flex min-w-0 max-w-lg flex-1 items-center">
-      <ConversationActions key={conversationId} conversation={conversation} titleTrigger />
+    <div className="flex min-w-0 flex-1 items-center gap-2">
+      <ConversationActions key={conversationId} conversation={conversation} inHeader>
+        <div className="min-w-0 flex-1 px-2">
+          <span title={conversation.title} className="block max-w-lg truncate text-base font-medium text-text-primary">
+            {conversation.title}
+          </span>
+        </div>
+      </ConversationActions>
     </div>
   );
 }

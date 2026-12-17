@@ -7,7 +7,7 @@ import { ChatHeader } from '@/src/components/chat/ChatHeader';
 import { Sidebar } from '@/src/components/sidebar/Sidebar';
 import { Icon } from '@/src/components/ui/Icon';
 import { LogoIcon } from '@/src/components/ui/LogoIcon';
-import { SearchProvider, useSearch } from '@/src/contexts/SearchContext';
+import { SearchProvider } from '@/src/contexts/SearchContext';
 import { SidebarProvider, useSidebar } from '@/src/contexts/SidebarContext';
 import { useVisualViewportSync } from '@/src/hooks/useVisualViewportSync';
 import { useChatFontSize } from '@/src/hooks/useChatFontSize';
@@ -30,7 +30,6 @@ function AppLayoutInner({ children }: { children: React.ReactNode }) {
   const { scale } = useChatFontSize();
   const [welcomeEffects, , effectsHydrated] = useWelcomeEffects();
   const { isOpen, isDesktop, open } = useSidebar();
-  const { openSearch } = useSearch();
   const pathname = usePathname();
   const activeId = useConversationStore((s) => s.activeId);
   const setActive = useConversationStore((s) => s.setActive);
@@ -58,11 +57,7 @@ function AppLayoutInner({ children }: { children: React.ReactNode }) {
               <Link href="/" aria-label="Back to chat" className={`${headerButton} link-unstyled lg:hidden`}>
                 <Icon name="arrow-left" size={22} />
               </Link>
-            ) : conversationId ? (
-              <button type="button" onClick={openSearch} aria-label="Search chats" className={`${headerButton} lg:hidden`}>
-                <Icon name="search" size={22} />
-              </button>
-            ) : (
+            ) : !conversationId && (
               <button type="button" onClick={() => setActive(null)} aria-label="New chat" className={`${headerButton} lg:hidden`}>
                 <LogoIcon size={30} animated={effectsHydrated && welcomeEffects} />
               </button>
