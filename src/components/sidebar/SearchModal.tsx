@@ -35,7 +35,7 @@ export function SearchModal({ open, onOpenChange }: {
           }}
           className="fixed left-1/2 top-[calc(var(--app-top,0px)+min(4rem,8%))] z-[60]
           flex max-h-[calc(var(--app-height,100dvh)-min(8rem,16dvh))] w-[calc(100%-1rem)] max-w-lg -translate-x-1/2
-          flex-col overflow-hidden rounded-xl border border-border bg-bg-elevated shadow-xl">
+          flex-col overflow-hidden rounded-xl border border-border dark:border-transparent bg-bg-elevated shadow-xl">
           <Dialog.Title className="sr-only">Search conversations</Dialog.Title>
           <Dialog.Description className="sr-only">Search your conversation history by title or message content.</Dialog.Description>
           <ConversationSearch onClose={() => onOpenChange(false)} onSelect={(messageId) => { selected.current = { messageId }; }} />

@@ -47,7 +47,7 @@ const QUICK_ACTIONS = [
   { command: '/sources', label: 'Sources', icon: 'book-open', description: 'View knowledge sources' },
 ];
 
-const exampleButtonClass = 'min-h-11 rounded-xl border border-border bg-bg-elevated text-text-primary enabled:hover:bg-hover-strong disabled:opacity-60';
+const exampleButtonClass = 'min-h-11 rounded-xl border border-border bg-bg-elevated text-text-primary transition-[border-color,box-shadow,background-color] enabled:hover:border-text-brand/30 enabled:hover:shadow-md dark:enabled:hover:border-border dark:enabled:hover:bg-hover-strong dark:enabled:hover:shadow-none disabled:opacity-60';
 
 /**
  * Scrollable message list with auto-scroll behavior.
@@ -142,7 +142,7 @@ export function MessageList({ conversationId, quickActionsDisabled, messages, st
                       type="button"
                       disabled={quickActionsDisabled}
                       onClick={() => onQuickAction(action.command)}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 py-2 text-base text-text-secondary transition-colors enabled:hover:bg-hover-strong enabled:hover:text-text-primary disabled:opacity-60 sm:text-sm"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 py-2 text-base text-text-secondary transition-colors enabled:hover:bg-white enabled:hover:text-text-primary enabled:hover:shadow-sm dark:enabled:hover:shadow-none dark:enabled:hover:bg-hover-strong disabled:opacity-60 sm:text-sm"
                     >
                       <span aria-hidden="true" className="text-accent">
                         <Icon name={action.icon} size={16} />

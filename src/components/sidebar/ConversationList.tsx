@@ -32,7 +32,7 @@ export function ConversationItem({ conversation, isActive, onSelect, onStartSele
         if (onStartSelection && (event.ctrlKey || event.metaKey)) onStartSelection();
         else onSelect();
       }}
-      className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-2 text-left"
+      className={`flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-2 text-left ${preview === undefined ? 'lg:min-h-8 lg:py-1' : ''}`}
     >
       {preview !== undefined && conversation.pinned && <Icon name="lucide:pin" size={14} className="shrink-0 text-text-muted" />}
       <span className="min-w-0">
@@ -42,21 +42,26 @@ export function ConversationItem({ conversation, isActive, onSelect, onStartSele
       </span>
     </button>
   );
-  return (
-    <div className={`flex min-w-0 items-center gap-2 rounded-xl px-1 ${isActive ? 'bg-hover-strong' : 'hover:bg-hover'}`}>
+  // Desktop rows are compact (Claude-style); the 44px touch target stays below lg.
+  // The row keeps its highlight while its options menu is open.
+  const row = (
+    <div className={`flex min-w-0 items-center gap-2 rounded-xl px-1 lg:gap-1 lg:rounded-lg ${isActive ? 'bg-text-primary/10' : 'hover:bg-text-primary/5 has-[[data-state=open]]:bg-text-primary/5'}`}>
       <ConversationActions conversation={conversation} onStartSelection={onStartSelection}>
-        {preview === undefined ? (
-          <Tooltip side="right" content={
-            <span className="block max-w-56 wrap-anywhere">
-              {conversation.title}
-              <time className="mt-1 block font-normal">{date}</time>
-            </span>
-          }>
-            {button}
-          </Tooltip>
-        ) : button}
+        {button}
       </ConversationActions>
     </div>
+  );
+  if (preview !== undefined) return row;
+  // Tooltip anchors to the whole row so it opens just outside the sidebar edge.
+  return (
+    <Tooltip side="right" sideOffset={14} content={
+      <span className="block max-w-56 wrap-anywhere">
+        {conversation.title}
+        <time className="mt-1 block font-normal">{date}</time>
+      </span>
+    }>
+      {row}
+    </Tooltip>
   );
 }
 
@@ -203,7 +208,7 @@ export function ConversationList({ onNavigate, secondaryNav }: ConversationListP
                 <span>{items.length}</span>
                 <Icon name="chevron-down" size={16} className={expanded ? '' : '-rotate-90'} />
               </button>
-              {expanded && <div className="space-y-1">{items.map(renderConversation)}</div>}
+              {expanded && <div className="space-y-1 lg:space-y-0.5">{items.map(renderConversation)}</div>}
             </section>
           ))
         )}
@@ -230,7 +235,7 @@ export function ConversationList({ onNavigate, secondaryNav }: ConversationListP
             <Dialog.Portal>
               <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50 animate-in fade-in-0" />
               <Dialog.Content
-                className="fixed top-1/2 left-1/2 z-50 w-11/12 max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-xl border border-gray-200 bg-white p-6 shadow-xl animate-in fade-in-0 zoom-in-95 dark:border-gray-700 dark:bg-gray-900"
+                className="fixed top-1/2 left-1/2 z-50 w-11/12 max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-xl border border-gray-200 bg-white p-6 shadow-xl animate-in fade-in-0 zoom-in-95 dark:border-transparent dark:bg-gray-900"
               >
                 <Dialog.Title className="text-lg font-semibold text-text-primary">
                   Delete {selectedCount} {selectedCount === 1 ? 'chat' : 'chats'}?

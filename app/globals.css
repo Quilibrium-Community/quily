@@ -47,6 +47,9 @@
      BORDERS
      ========================================================================== */
   --color-border: #e5e7eb;            /* Default borders (gray-200) */
+  /* Floating surfaces (dropdowns, tooltips, dialogs, popovers) use
+     `border border-border dark:border-transparent`: light theme needs the edge
+     to separate them from the page, dark theme relies on elevation alone. */
   --color-border-muted: #f3f4f6;      /* Subtle borders (gray-100) */
   --color-border-strong: #d1d5db;     /* Emphasized borders (gray-300) */
   --color-border-focus: #9ca3af;      /* Focus state borders (gray-400) */
