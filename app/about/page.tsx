@@ -24,16 +24,16 @@ export default function AboutPage() {
                   official Quilibrium documentation
                 </a>.
               </p>
-              <p className="text-sm mt-2">
-                Found a bug or wrong answer?{' '}
+              <p className="mt-2 text-base sm:text-sm">
+                Found a wrong answer? Click the thumbs-down button below it and submit your
+                feedback to create a public GitHub issue. For other bugs,{' '}
                 <a
                   href="https://github.com/Quilibrium-Community/quily/issues"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Report it on GitHub
-                </a>{' '}
-                or tell the bot directly — it can create an issue for you.
+                  open an issue on GitHub
+                </a>.
               </p>
             </div>
 

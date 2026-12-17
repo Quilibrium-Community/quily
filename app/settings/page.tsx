@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useCallback, useEffect, useMemo } from 'react';
+import { useState, useCallback, useEffect, useMemo, useRef, useSyncExternalStore, type MouseEvent } from 'react';
+import Link from 'next/link';
 import { useTheme } from 'next-themes';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Icon } from '@/src/components/ui/Icon';
@@ -14,6 +15,7 @@ import { getRecommendedModels, DEFAULT_MODEL_ID, FREE_MODE_DEFAULT_MODEL_ID, Mod
 import { getProvider, getActiveProviders, getDefaultProvider } from '@/src/lib/providers';
 import { useChutesSession } from '@/src/hooks/useChutesSession';
 import { useChutesModels } from '@/src/hooks/useChutesModels';
+import { useSidebar } from '@/src/contexts/SidebarContext';
 import {
   getChutesExternalApiKey,
   setChutesExternalApiKey,
@@ -22,6 +24,48 @@ import {
   getMaskedApiKey,
   setChutesAuthPreference,
 } from '@/src/lib/chutesApiKey';
+
+const settingsGroups = [
+  [
+    { id: 'profile', title: 'Profile', icon: 'user' },
+    { id: 'provider', title: 'Provider and model', icon: 'zap' },
+  ],
+  [
+    { id: 'appearance', title: 'Appearance', icon: 'sun' },
+    { id: 'local-data', title: 'Local data', icon: 'hard-drive' },
+  ],
+] as const;
+const settingsSections = settingsGroups.flat();
+
+const desktopPanel = 'lg:rounded-lg lg:border lg:bg-white lg:p-6 dark:lg:bg-gray-800';
+const settingsPanel = `${desktopPanel} lg:border-gray-200 dark:lg:border-gray-700`;
+const appearanceChoice = 'flex min-h-11 w-full items-center gap-3 rounded-full border px-4 py-2 text-left text-base font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:justify-center lg:rounded-xl lg:px-2 lg:text-center lg:text-sm';
+const selectedChoice = 'border-accent bg-accent/10 text-text-primary';
+const unselectedChoice = 'border-border bg-bg-elevated text-text-secondary hover:bg-hover lg:border-gray-200 lg:bg-transparent dark:lg:border-gray-700';
+
+function subscribeToHash(callback: () => void) {
+  window.addEventListener('hashchange', callback);
+  window.addEventListener('popstate', callback);
+  return () => {
+    window.removeEventListener('hashchange', callback);
+    window.removeEventListener('popstate', callback);
+  };
+}
+
+function navigateSettings(event: MouseEvent<HTMLAnchorElement>, section?: string) {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  const history = window.history;
+  if (section) {
+    history.pushState({ ...history.state, quilySettingsSection: true }, '', `#${section}`);
+  } else if (history.state?.quilySettingsSection) {
+    history.back();
+    return;
+  } else {
+    history.replaceState({ ...history.state, quilySettingsSection: false }, '', '/settings');
+  }
+  window.dispatchEvent(new HashChangeEvent('hashchange'));
+}
 
 /**
  * Settings page for API key and model configuration.
@@ -34,6 +78,28 @@ import {
  * - Advanced settings for Chutes
  */
 export default function SettingsPage() {
+  const { isDesktop, isOpen, open: openSidebar } = useSidebar();
+  const hash = useSyncExternalStore(subscribeToHash, () => window.location.hash, () => '');
+  const activeSection = settingsSections.find(({ id }) =>
+    hash === `#${id}` || (id === 'appearance' && hash === '#message-size')
+  );
+  const mobileIndex = !isDesktop && !activeSection;
+  const mobileHeading = useRef<HTMLHeadingElement>(null);
+  const scrollContainer = useRef<HTMLDivElement>(null);
+  const previousHash = useRef(hash);
+
+  useEffect(() => {
+    const changed = previousHash.current !== hash;
+    previousHash.current = hash;
+    if (isDesktop) return;
+    if (hash === '#message-size') {
+      document.getElementById('message-size')?.scrollIntoView({ block: 'start' });
+    } else if (scrollContainer.current) {
+      scrollContainer.current.scrollTop = 0;
+    }
+    if (changed) mobileHeading.current?.focus({ preventScroll: true });
+  }, [hash, isDesktop]);
+
   // Provider and API key state
   const [providerId, setProviderId] = useLocalStorage<string>(
     'selected-provider',
@@ -266,35 +332,79 @@ export default function SettingsPage() {
 
   return (
     <>
-    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain chat-scrollbar">
-      <div className="mx-auto w-full max-w-3xl px-4 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] sm:pt-10">
+    <header className={`shrink-0 bg-bg-base pt-[env(safe-area-inset-top)] lg:hidden ${mobileIndex ? '' : 'border-b border-border'}`}>
+      <div className="mx-auto flex min-h-16 w-full max-w-3xl flex-wrap items-center gap-2 px-4 py-2">
+        {mobileIndex ? (
+          <button type="button" id="open-chat-sidebar" onClick={openSidebar} aria-label="Open sidebar"
+            aria-controls="chat-sidebar" aria-expanded={isOpen}
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-bg-muted text-text-primary hover:bg-hover">
+            <Icon name="menu" size={22} />
+          </button>
+        ) : (
+          <a href="/settings" onClick={(event) => navigateSettings(event)} aria-label="Back to settings"
+            className="link-unstyled grid size-11 shrink-0 place-items-center rounded-full bg-bg-muted text-text-primary hover:bg-hover">
+            <Icon name="arrow-left" size={22} />
+          </a>
+        )}
+        <h1 ref={mobileHeading} tabIndex={-1}
+          className={`min-w-0 font-title font-semibold text-text-primary outline-none ${mobileIndex ? 'order-last basis-full pt-2 text-3xl' : 'flex-1 text-xl'}`}>
+          {activeSection?.title ?? 'Settings'}
+        </h1>
+        {mobileIndex && (
+          <Link href="/" aria-label="Back to chat"
+            className="link-unstyled ml-auto grid size-11 shrink-0 place-items-center rounded-full bg-bg-muted text-text-primary hover:bg-hover">
+            <Icon name="message-square" size={21} />
+          </Link>
+        )}
+      </div>
+    </header>
+    <div ref={scrollContainer} className="min-h-0 flex-1 overflow-y-auto overscroll-contain chat-scrollbar">
+      <div className="mx-auto w-full max-w-3xl px-4 pt-5 pb-[max(2rem,env(safe-area-inset-bottom))] lg:pt-10">
           {/* Page Header */}
-          <h1 className="mb-6 font-title text-3xl font-bold text-text-primary">Settings</h1>
+          <h1 className="mb-6 hidden font-title text-3xl font-bold text-text-primary lg:block">Settings</h1>
+
+          {mobileIndex && (
+            <nav aria-label="Settings sections" className="space-y-4">
+              {settingsGroups.map((group) => (
+                <ul key={group[0].id} className="divide-y divide-border rounded-2xl border border-border bg-bg-elevated px-1">
+                  {group.map(({ id, icon, title }) => (
+                    <li key={id} className="py-1">
+                      <a href={`#${id}`} onClick={(event) => navigateSettings(event, id)}
+                        className="link-unstyled flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-base font-medium text-text-primary hover:bg-hover">
+                        <Icon name={icon} size={20} className="shrink-0 text-text-secondary" />
+                        {title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ))}
+            </nav>
+          )}
 
           {/* Profile Settings Card */}
-          <section id="profile" className="mb-8 scroll-mt-4">
-            <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 sm:p-6">
-              <h2 className="text-lg font-semibold text-text-primary mb-4 flex items-center gap-2 font-title">
+          <section id="profile" className={`mb-8 scroll-mt-4 ${activeSection?.id === 'profile' ? '' : 'hidden lg:block'}`}>
+            <div className={settingsPanel}>
+              <h2 className="mb-4 hidden items-center gap-2 font-title text-lg font-semibold text-text-primary lg:flex">
                 <Icon name="user" size={20} className="text-accent" />
                 Your Profile
               </h2>
 
-              <div className="flex items-start gap-4 sm:gap-5">
+              <div className="flex flex-col items-center gap-6 lg:flex-row lg:items-start lg:gap-5">
                 {/* Avatar preview - auto-generated from the display name */}
-                <div className="shrink-0">
+                {(isDesktop || activeSection?.id === 'profile') && <div className="shrink-0 pt-2 lg:pt-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={getAvatarUrl(profileName)}
                     alt="Your avatar"
                     width={64}
                     height={64}
-                    className="w-16 h-16 rounded-full bg-surface/10 border border-gray-200 dark:border-gray-700 object-cover"
+                    className="size-20 rounded-full border border-border bg-surface/10 object-cover lg:size-16 lg:border-gray-200 dark:lg:border-gray-700"
                   />
-                </div>
+                </div>}
 
-                <div className="flex-1 min-w-0 space-y-3">
-                  <div>
-                    <label htmlFor="profile-name" className="mb-2 block text-base font-medium text-text-primary sm:text-sm">
+                <div className="w-full min-w-0 lg:flex-1">
+                  <div className="flex flex-wrap items-center gap-x-3 rounded-xl border border-border bg-bg-elevated px-3 py-1 focus-within:border-border-focus lg:block lg:border-0 lg:bg-transparent lg:p-0">
+                    <label htmlFor="profile-name" className="shrink-0 text-base font-medium text-text-secondary lg:mb-2 lg:block lg:text-sm lg:text-text-primary">
                       Display Name
                     </label>
                     <input
@@ -306,36 +416,33 @@ export default function SettingsPage() {
                         setProfileCustomSet(true);
                       }}
                       placeholder="You"
-                      className="min-h-11 w-full rounded-lg border px-3 py-2 text-base
-                        bg-surface/5 dark:bg-surface/10
-                        text-text-primary
-                        placeholder-gray-400 dark:placeholder-gray-500
-                        border-gray-300 dark:border-gray-600
-                        focus:outline-none focus:border-secondary dark:focus:border-gray-400
-                        transition-colors"
+                      className="min-h-11 min-w-0 flex-1 basis-24 bg-transparent py-2 text-base text-text-primary
+                        placeholder:text-text-muted focus:outline-none lg:w-full lg:rounded-lg lg:border lg:border-gray-300
+                        lg:bg-surface/5 lg:px-3 lg:transition-colors lg:focus:border-secondary
+                        dark:lg:border-gray-600 dark:lg:bg-surface/10 dark:lg:focus:border-gray-400"
                     />
-                    <p className="mt-2 text-sm text-text-muted sm:text-xs">
-                      Your avatar updates automatically based on your display name.
-                    </p>
                   </div>
+                  <p className="mt-2 px-3 text-sm text-text-muted sm:text-xs lg:px-0">
+                    Your avatar updates automatically based on your display name.
+                  </p>
                 </div>
               </div>
             </div>
           </section>
 
           {/* Provider Card - unified container for provider, auth, and model */}
-          <section id="provider" className="mb-8 scroll-mt-4">
-            <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 sm:p-6">
+          <section id="provider" className={`mb-8 scroll-mt-4 ${activeSection?.id === 'provider' ? '' : 'hidden lg:block'}`}>
+            <div className={settingsPanel}>
               {/* Provider Selection */}
-              <h2 className="text-lg font-semibold text-text-primary mb-4 flex items-center gap-2 font-title">
+              <h2 className="mb-4 hidden items-center gap-2 font-title text-lg font-semibold text-text-primary lg:flex">
                 <Icon name="zap" size={20} className="text-accent" />
                 Provider
               </h2>
 
               {isFreeMode ? (
                 <div className="space-y-3">
-                  <div className="callout-success">
-                    <p className="text-sm">
+                  <div className={isDesktop ? 'callout-success' : 'text-text-secondary'}>
+                    <p className="text-base sm:text-sm">
                       <strong>Free mode is active.</strong> We&apos;re covering AI costs for
                       everyone right now. No setup needed.
                     </p>
@@ -1174,57 +1281,49 @@ export default function SettingsPage() {
           </section>
 
           {/* Appearance Card */}
-          <section id="appearance" className="mb-8 scroll-mt-4">
-            <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 sm:p-6">
-              <h2 className="text-lg font-semibold text-text-primary mb-4 flex items-center gap-2 font-title">
+          <section id="appearance" className={`mb-8 scroll-mt-4 ${activeSection?.id === 'appearance' ? '' : 'hidden lg:block'}`}>
+            <div className={settingsPanel}>
+              <h2 className="mb-4 hidden items-center gap-2 font-title text-lg font-semibold text-text-primary lg:flex">
                 <Icon name="sun" size={20} className="text-accent" />
                 Appearance
               </h2>
 
-              {mounted && (
-                <div role="group" aria-label="Color theme" className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,6rem),1fr))] gap-2">
+              <h3 className="mb-2 px-1 text-base font-semibold text-text-primary lg:sr-only">Color theme</h3>
+              {mounted ? (
+                <div role="group" aria-label="Color theme" className="grid gap-2 lg:grid-cols-[repeat(auto-fit,minmax(min(100%,6rem),1fr))]">
                   {(['light', 'dark', 'system'] as const).map((option) => (
                     <button
                       key={option}
                       type="button"
                       aria-pressed={theme === option}
                       onClick={() => setTheme(option)}
-                      className={`min-h-11 rounded-xl border px-2 py-2 text-center text-base capitalize transition-colors sm:text-sm
-                        ${theme === option
-                          ? 'border-accent bg-accent/10 text-text-primary'
-                          : 'border-gray-200 dark:border-gray-700 text-text-secondary hover:bg-surface/5 dark:hover:bg-surface/10'
-                        }`}
+                      className={`${appearanceChoice} capitalize ${theme === option ? selectedChoice : unselectedChoice}`}
                     >
-                      <div className="flex flex-wrap items-center justify-center gap-2">
-                        <Icon
-                          name={option === 'light' ? 'sun' : option === 'dark' ? 'moon' : 'monitor'}
-                          size={16}
-                        />
-                        <span className="font-medium">{option}</span>
-                      </div>
+                      <Icon name={option === 'light' ? 'sun' : option === 'dark' ? 'moon' : 'monitor'}
+                        size={18} className="shrink-0" />
+                      <span>{option}</span>
+                      {theme === option && <Icon name="check" size={18} className="ml-auto shrink-0 text-accent lg:hidden" />}
                     </button>
                   ))}
                 </div>
-              )}
-
-              {!mounted && (
-                <div className="grid grid-cols-3 gap-2">
+              ) : (
+                <div aria-hidden="true" className="grid gap-2 lg:grid-cols-3">
                   {[1, 2, 3].map((i) => (
                     <div
                       key={i}
-                      className="px-3 py-2 h-10 rounded-lg border border-gray-200 dark:border-gray-700 bg-surface/5"
+                      className="min-h-11 rounded-full bg-bg-muted lg:rounded-xl lg:border lg:border-border"
                     />
                   ))}
                 </div>
               )}
 
-              <h3 className="text-base sm:text-sm font-medium text-text-primary mt-6 mb-1">Logo and home screen</h3>
-              <p className="text-sm sm:text-xs text-gray-500 dark:text-gray-400 mb-4">
+              <h3 className="mt-6 mb-2 px-1 text-base font-semibold text-text-primary lg:mb-1 lg:px-0 lg:text-sm lg:font-medium">Logo and home screen</h3>
+              <p className="mb-3 px-1 text-sm text-text-muted lg:mb-4 lg:px-0 lg:text-xs">
                 Interactive animates the logos and adds a glow and a responsive dot grid to the home screen.
                 Minimal turns these effects off.
               </p>
               {mounted && (
-                <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Logo and home screen style">
+                <div className="grid gap-2 lg:grid-cols-2" role="group" aria-label="Logo and home screen style">
                   {([
                     { value: true, label: 'Interactive', icon: 'grid' },
                     { value: false, label: 'Minimal', icon: 'square' },
@@ -1232,24 +1331,19 @@ export default function SettingsPage() {
                     <button
                       key={option.label}
                       type="button"
-                      role="radio"
-                      aria-checked={welcomeEffects === option.value}
+                      aria-pressed={welcomeEffects === option.value}
                       onClick={() => setWelcomeEffects(option.value)}
-                      className={`px-3 py-2 min-h-11 sm:min-h-0 text-sm rounded-lg border transition-colors text-center
-                        ${welcomeEffects === option.value
-                          ? 'border-accent bg-accent/10 text-text-primary'
-                          : 'border-gray-200 dark:border-gray-700 text-text-secondary hover:bg-surface/5 dark:hover:bg-surface/10'
-                        }`}
+                      className={`${appearanceChoice} ${welcomeEffects === option.value ? selectedChoice : unselectedChoice}`}
                     >
-                      <div className="flex items-center justify-center gap-2">
-                        <Icon name={option.icon} size={16} />
-                        <span className="font-medium">{option.label}</span>
-                      </div>
+                      <Icon name={option.icon} size={18} className="shrink-0" />
+                      <span>{option.label}</span>
+                      {welcomeEffects === option.value && <Icon name="check" size={18} className="ml-auto shrink-0 text-accent lg:hidden" />}
                     </button>
                   ))}
                 </div>
               )}
-              <div className="mt-4 space-y-2">
+              <h3 className="mt-6 mb-2 px-1 text-base font-semibold text-text-primary lg:sr-only">Suggestions</h3>
+              <div className="grid gap-2 rounded-2xl border border-border bg-bg-elevated p-1 lg:mt-4 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
                 {[
                   { label: 'Follow-up questions', checked: showFollowUpQuestions, setChecked: setShowFollowUpQuestions, hydrated: followUpPreferenceHydrated },
                   { label: 'Example questions', checked: showExampleQuestions, setChecked: setShowExampleQuestions, hydrated: examplePreferenceHydrated },
@@ -1261,7 +1355,7 @@ export default function SettingsPage() {
                     aria-checked={checked}
                     onClick={() => setChecked((previous) => !previous)}
                     disabled={!hydrated}
-                    className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-lg text-left text-base font-medium text-text-primary sm:text-sm"
+                    className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-base font-medium text-text-primary hover:bg-hover lg:px-0 lg:text-sm"
                   >
                     {label}
                     <span
@@ -1273,24 +1367,24 @@ export default function SettingsPage() {
                   </button>
                 ))}
               </div>
-              <div id="message-size" className="mt-5 scroll-mt-4 border-t border-border pt-5">
+              <div id="message-size" className="mt-6 scroll-mt-4 lg:mt-5 lg:border-t lg:border-border lg:pt-5">
                 <ChatFontSizeSettings />
               </div>
             </div>
           </section>
 
           {/* Danger Zone */}
-          <section className="mb-8">
-            <div className="bg-white dark:bg-gray-800 border border-red-300 dark:border-red-900 rounded-lg p-4 sm:p-6">
-              <h2 className="text-lg font-semibold text-red-600 dark:text-red-400 mb-4 flex items-center gap-2 font-title">
+          <section id="local-data" className={`mb-8 scroll-mt-4 ${activeSection?.id === 'local-data' ? '' : 'hidden lg:block'}`}>
+            <div className={`${desktopPanel} lg:border-red-300 dark:lg:border-red-900`}>
+              <h2 className="mb-4 hidden items-center gap-2 font-title text-lg font-semibold text-red-600 lg:flex dark:text-red-400">
                 <Icon name="alert-triangle" size={20} className="text-red-500" />
                 Danger Zone
               </h2>
 
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
-                  <h3 className="text-sm font-medium text-text-primary">Wipe All Data</h3>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  <h3 className="text-base font-medium text-text-primary sm:text-sm">Wipe All Data</h3>
+                  <p className="mt-1 text-sm text-gray-500 sm:text-xs dark:text-gray-400">
                     Delete all local data including conversations, settings, and API keys.
                     This action cannot be undone.
                   </p>
@@ -1298,7 +1392,7 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => setShowWipeDataConfirm(true)}
-                  className="px-4 py-2 text-sm font-medium rounded-lg cursor-pointer
+                  className="min-h-11 px-4 py-2 text-base font-medium rounded-lg cursor-pointer sm:text-sm lg:min-h-0
                     text-red-600 dark:text-red-400
                     bg-red-500/10 dark:bg-red-500/15
                     border border-red-500/30

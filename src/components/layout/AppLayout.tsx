@@ -46,7 +46,7 @@ function AppLayoutInner({ children }: { children: React.ReactNode }) {
         style={{ '--chat-font-scale': scale } as CSSProperties}
         className="app-content flex min-h-0 min-w-0 flex-1 flex-col pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
       >
-        {pathname !== '/search' && (
+        {pathname !== '/search' && pathname !== '/settings' && (
           <header className={`flex min-h-14 shrink-0 items-center gap-1 px-2 pt-[env(safe-area-inset-top)] lg:px-4
             ${conversationId ? 'border-b border-border' : 'lg:hidden'}`}>
             <button type="button" id="open-chat-sidebar" onClick={open} aria-label="Open sidebar"

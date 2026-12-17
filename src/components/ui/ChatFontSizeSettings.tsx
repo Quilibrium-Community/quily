@@ -1,6 +1,7 @@
 'use client';
 
 import { useChatFontSize, type ChatFontSize } from '@/src/hooks/useChatFontSize';
+import { Icon } from '@/src/components/ui/Icon';
 
 const OPTIONS: { value: ChatFontSize; label: string }[] = [
   { value: 'small', label: 'Smaller' },
@@ -12,24 +13,27 @@ export function ChatFontSizeSettings() {
   const { size, setSize, scale } = useChatFontSize();
   return (
     <fieldset className="min-w-0">
-      <legend className="text-base font-semibold text-text-primary">Message text size</legend>
-      <p className="mt-2 mb-3 text-base sm:text-sm text-text-secondary">
+      <legend className="px-1 text-base font-semibold text-text-primary lg:px-0">Message text size</legend>
+      <p className="mt-2 mb-3 px-1 text-sm text-text-secondary lg:px-0">
         Text follows your device settings. Adjust it here for your conversations.
       </p>
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div className="grid gap-2 lg:grid-cols-3">
         {OPTIONS.map((option) => (
           <button
             key={option.value}
             type="button"
             aria-pressed={size === option.value}
             onClick={() => setSize(option.value)}
-            className={`min-h-11 min-w-11 rounded-lg border px-3 py-3 text-base sm:text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${size === option.value ? 'border-accent bg-accent/10 text-text-primary' : 'border-border text-text-secondary hover:bg-surface/5'}`}
+            className={`flex min-h-11 min-w-11 items-center gap-3 rounded-full border px-4 py-2 text-left text-base font-medium
+              focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:justify-center lg:rounded-lg lg:px-3 lg:py-3 lg:text-center lg:text-sm
+              ${size === option.value ? 'border-accent bg-accent/10 text-text-primary' : 'border-border bg-bg-elevated text-text-secondary hover:bg-hover lg:bg-transparent'}`}
           >
             {option.label}
+            {size === option.value && <Icon name="check" size={18} className="ml-auto shrink-0 text-accent lg:hidden" />}
           </button>
         ))}
       </div>
-      <div className="mt-4 rounded-lg border border-border p-4">
+      <div className="mt-4 rounded-xl bg-bg-muted p-4 lg:rounded-lg lg:border lg:border-border lg:bg-transparent">
         <p className="mb-3 ml-auto w-fit max-w-full rounded-2xl rounded-br-md bg-bg-inset px-3 py-2 leading-relaxed text-text-primary"
           style={{ fontSize: `calc(0.9375rem * ${scale})` }}>
           Where should I start?

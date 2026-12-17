@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import { createContext, useContext, useState, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useSidebar } from './SidebarContext';
 
@@ -8,6 +8,7 @@ interface SearchContextValue {
   isSearchOpen: boolean;
   openSearch: () => void;
   closeSearch: () => void;
+  closeSearchPage: () => void;
   toggleSearch: () => void;
 }
 
@@ -15,6 +16,7 @@ const SearchContext = createContext<SearchContextValue | null>(null);
 
 export function SearchProvider({ children }: { children: React.ReactNode }) {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const pendingSearchPage = useRef(false);
   const router = useRouter();
   const pathname = usePathname();
   const { isDesktop, close: closeSidebar } = useSidebar();
@@ -22,23 +24,35 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
   const openSearch = useCallback(() => {
     if (isDesktop) {
       setIsSearchOpen(true);
-    } else {
+    } else if (pathname !== '/search') {
+      pendingSearchPage.current = true;
       closeSidebar();
       router.push('/search');
     }
-  }, [closeSidebar, isDesktop, router]);
+  }, [closeSidebar, isDesktop, pathname, router]);
+
+  useLayoutEffect(() => {
+    if (pathname === '/search' && pendingSearchPage.current) {
+      window.history.replaceState({ ...window.history.state, quilySearchOpened: true }, '');
+    }
+    pendingSearchPage.current = false;
+  }, [pathname]);
 
   const closeSearch = useCallback(() => setIsSearchOpen(false), []);
+  const closeSearchPage = useCallback(() => {
+    if (window.history.state?.quilySearchOpened) router.back();
+    else router.replace('/');
+  }, [router]);
 
   const toggleSearch = useCallback(() => {
     if (pathname === '/search') {
-      router.push('/');
+      closeSearchPage();
     } else if (isDesktop) {
       setIsSearchOpen((prev) => !prev);
     } else {
       openSearch();
     }
-  }, [isDesktop, openSearch, router, pathname]);
+  }, [closeSearchPage, isDesktop, openSearch, pathname]);
 
   useEffect(() => {
     if (!isDesktop) setIsSearchOpen(false);
@@ -72,7 +86,7 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <SearchContext.Provider
-      value={{ isSearchOpen, openSearch, closeSearch, toggleSearch }}
+      value={{ isSearchOpen, openSearch, closeSearch, closeSearchPage, toggleSearch }}
     >
       {children}
     </SearchContext.Provider>

@@ -46,6 +46,7 @@ This is the main index for all documentation, bug reports, and task management.
 - 📋 [Provocation handling: replace the one-line jailbreak rule](tickets/2026-08-22-provocation-handling-rework.md)
 - 📋 [Curate Discord knowledge from Cassie and Black Swan](tickets/2026-11-23-prd-discord-knowledge-curation.md)
 - 📋 [Fix wrong answers on follow-up questions and confident gap-filling](tickets/2026-11-26-follow-up-retrieval-and-grounding.md)
+- 📋 [Report incorrect answers from web chat](tickets/2026-12-14-web-answer-feedback.md)
 - 📋 [Add Self-Review / Fact Check Button to Bot Replies](tickets/self-review-fact-check-button.md)
 - 📋 [Add Web Fetching Capability to Chatbot](tickets/web-fetching-capability.md)
 - 📋 [Cross-Reference Verification Against Source Docs](tickets/cross-reference-verification.md)
@@ -168,4 +169,4 @@ This is the main index for all documentation, bug reports, and task management.
 
 ---
 
-**Last Updated**: 2026-12-11 16:11:56
+**Last Updated**: 2026-12-15 12:31:33
