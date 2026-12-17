@@ -72,8 +72,13 @@ export function Sidebar() {
         <nav aria-label="Compact navigation" className="hidden w-14 shrink-0 flex-col items-center gap-2 overflow-y-auto border-r border-border bg-bg-muted py-2 lg:flex">
           <Tooltip side="right" content="Expand sidebar">
             <button type="button" ref={expandRef} onClick={() => { open(); requestAnimationFrame(() => dismissRef.current?.focus()); }}
-              className={iconButton} aria-label="Expand sidebar" aria-controls="chat-sidebar" aria-expanded={false}>
-              <Icon name="lucide:panel-left-open" size={20} />
+              className={`${iconButton} group`} aria-label="Expand sidebar" aria-controls="chat-sidebar" aria-expanded={false}>
+              <span aria-hidden="true" className="col-start-1 row-start-1 group-hover:invisible group-focus-visible:invisible">
+                <LogoIcon size={34} animated={effectsHydrated && welcomeEffects} />
+              </span>
+              <span aria-hidden="true" className="invisible col-start-1 row-start-1 group-hover:visible group-focus-visible:visible">
+                <Icon name="lucide:panel-left-open" size={20} />
+              </span>
             </button>
           </Tooltip>
           <Tooltip side="right" content="Search chats">
@@ -83,8 +88,13 @@ export function Sidebar() {
           </Tooltip>
           <Tooltip side="right" content="New chat">
             <button type="button" onClick={newChat} className={`${iconButton} text-accent!`} aria-label="New chat">
-              <Icon name="plus" size={20} />
+              <Icon name="edit" size={21} />
             </button>
+          </Tooltip>
+          <Tooltip side="right" content="Settings">
+            <Link href="/settings" aria-label="Settings" className={`${iconButton} mt-auto`}>
+              <Icon name="settings" size={20} />
+            </Link>
           </Tooltip>
         </nav>
       )}
@@ -124,7 +134,7 @@ export function Sidebar() {
         </div>
         <nav className="hidden shrink-0 px-3 pb-2 lg:block" aria-label="Chat actions">
           <button type="button" onClick={newChat} className={`${navItem} w-full bg-bg-base font-medium text-text-primary`}>
-            <Icon name="plus" size={20} /> New chat
+            <Icon name="edit" size={21} className="shrink-0 text-accent" /> New chat
           </button>
         </nav>
         <ConversationList onNavigate={closeOnMobile} secondaryNav={
