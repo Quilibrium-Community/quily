@@ -41,6 +41,23 @@ test('web and Discord render the published version, its source, and its observat
   assert.ok(result.discord.messages.some(text => text.includes('https://releases.quilibrium.com/release')));
 });
 
+test('verified status adds the draft guide only when the user asks to check their own draft', async () => {
+  const records = { 'node-release.json': { observedAt, version: '2.1.0.52' } };
+  const guide = '#fact-check-a-draft';
+  const draft = await runStatus('Can you fact-check my tweet? The current Quilibrium node release is 2.1.0.99.', records);
+  const italian = await runStatus('È corretto? Prima di pubblicarlo, rivedi il mio tweet: the current Quilibrium node release is 2.1.0.99.', records);
+  const plain = await runStatus('Fact-check this: Is 2.1.0.99 the current Quilibrium node release?', records);
+  const grammar = await runStatus('Is the grammar in my tweet correct? The current Quilibrium node release is 2.1.0.99.', records);
+  for (const positive of [draft.web.text, draft.discord.text, italian.web.text, italian.discord.text]) {
+    assert.match(positive, /2\.1\.0\.52/);
+    assert.ok(positive.indexOf(guide) > positive.indexOf('2.1.0.52'));
+  }
+  for (const negative of [plain.web.text, plain.discord.text, grammar.web.text, grammar.discord.text]) {
+    assert.match(negative, /2\.1\.0\.52/);
+    assert.ok(!negative.includes(guide));
+  }
+});
+
 test('web and Discord answer the original rollout question without repeating the old roadmap', async () => {
   const result = await runStatus('when Quilgonna be fully decentralized?', {
     'capabilities.json': { shardOut: { state: 'complete', effectiveDate: '2026-10', observedAt,

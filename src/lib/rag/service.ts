@@ -5,10 +5,10 @@ import { createChutes } from '@chutes-ai/ai-sdk-provider';
 import { retrieveWithReranking } from './retriever';
 import { buildContextBlock, buildSystemPrompt, formatSourcesForClient } from './prompt';
 import { buildLinksBlock, expandLinkPlaceholders, stripUnverifiedLinks } from './officialLinks';
-import { getWritingGuideSuggestion } from './writingGuide';
+import { getVerifiedReplyGuide, getWritingGuideSuggestion } from './writingGuide';
 import { normalizeQuery } from './queryNormalizer';
 import { parseFollowUpQuestions } from './followUpParser';
-import { ANSWER_ONLY_INSTRUCTION, hasDraftingLeak, stripIssueMemoryNotes } from './visibleText';
+import { ANSWER_WITH_DRAFT_REVIEW_INSTRUCTIONS, hasDraftingLeak, stripIssueMemoryNotes } from './visibleText';
 import { ragTools } from './tools';
 import { DEFAULT_OPENROUTER_CHAT_MODEL } from '../openrouter';
 import { getOpenRouterChatRouting } from '../openrouter-routing';
@@ -165,15 +165,15 @@ export async function processQuery(
 ): Promise<ProcessQueryResult> {
   const imageUrls = options.imageUrls ?? [];
   const hasImages = imageUrls.length > 0;
-  const writingGuide = getWritingGuideSuggestion(options.query);
   const issueToolAvailable = !hasImages && (options.issueToolAvailable ?? true);
   const previousQuestion = options.conversationHistory.slice().reverse().find(message => message.role === 'user')?.content;
   const verified = hasImages ? null
     : await resolveVerifiedStatus(options.query, previousQuestion, options.abortSignal);
   if (verified) {
+    const writingGuide = getVerifiedReplyGuide(options.query);
     return {
       ...verified, followUpQuestions: null, toolCalls: [],
-      text: writingGuide ? `${writingGuide}\n\n${verified.text}` : verified.text,
+      text: writingGuide ? `${verified.text}\n\n${writingGuide}` : verified.text,
       ragQuality: verified.sources.length > 0 ? 'high' : 'none',
       finishReason: 'stop', attempts: 0, model: 'verified-status',
     };
@@ -245,7 +245,7 @@ export async function processQuery(
         modelSignal?.throwIfAborted();
         const result = await generateText({
           model: aiModel,
-          system: `${prepared.systemPrompt}${imageInstruction}\n\n${ANSWER_ONLY_INSTRUCTION}`,
+          system: `${prepared.systemPrompt}${imageInstruction}\n\n${ANSWER_WITH_DRAFT_REVIEW_INSTRUCTIONS}`,
           messages,
           // Honour the flag rather than hardcoding. `issueToolAvailable: false`
           // previously type-checked here and silently produced the mismatch in
@@ -280,7 +280,7 @@ export async function processQuery(
           `finish=${result.finishReason} text=${cleanText.trim().length}ch tools=${toolCalls.length} draftingLeak=${draftingLeak} ` +
           `outTok=${result.usage.outputTokens ?? '?'} reasonTok=${reasonTok}`,
         );
-        return { cleanText, questions, toolCalls, finishReason: String(result.finishReason) };
+        return { cleanText, questions, draftReview: parsed.draftReview, toolCalls, finishReason: String(result.finishReason) };
       };
 
       const isEmpty = (g: Awaited<ReturnType<typeof generateOnce>>) =>
@@ -298,8 +298,9 @@ export async function processQuery(
         attempts = 2;
       }
 
+      const guide = getWritingGuideSuggestion(options.query, gen.draftReview);
       const out: ProcessQueryResult = {
-        text: writingGuide && gen.cleanText.trim() ? `${writingGuide}\n\n${gen.cleanText}` : gen.cleanText,
+        text: guide && gen.cleanText.trim() ? `${gen.cleanText}\n\n${guide}` : gen.cleanText,
         sources: prepared.sources,
         followUpQuestions: gen.questions,
         toolCalls: gen.toolCalls,

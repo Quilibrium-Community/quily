@@ -9,14 +9,15 @@ import {
 import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 import { createChutes } from '@chutes-ai/ai-sdk-provider';
 import { prepareQuery } from '@/src/lib/rag/service';
-import { getWritingGuideSuggestion } from '@/src/lib/rag/writingGuide';
+import { getVerifiedReplyGuide, getWritingGuideSuggestion } from '@/src/lib/rag/writingGuide';
 import { computeStats, formatWebStats } from '@/src/lib/networkStats';
 import { resolveVerifiedStatus } from '@/src/lib/status/resolve';
 import { ragTools } from '@/src/lib/rag/tools';
 import { createGitHubIssue } from '@/bot/src/utils/githubIssues';
 import type { RetrievedChunk, SourceReference } from '@/src/lib/rag/types';
 import { parseFollowUpQuestions } from '@/src/lib/rag/followUpParser';
-import { ANSWER_ONLY_INSTRUCTION, createDraftingStreamGate, hasDraftingLeak, visibleAnswerText, leaksToolCallText, TOOL_CALL_TEXT_REGEX, MIN_USABLE_ANSWER_CHARS } from '@/src/lib/rag/visibleText';
+import { SERVER_PROCESSED_ANSWER_TEXT } from '@/src/lib/chat/answerText';
+import { ANSWER_WITH_DRAFT_REVIEW_INSTRUCTIONS, createAnswerStreamGate, hasDraftingLeak, visibleAnswerText, leaksToolCallText, TOOL_CALL_TEXT_REGEX, MIN_USABLE_ANSWER_CHARS } from '@/src/lib/rag/visibleText';
 import { normalizeQuery } from '@/src/lib/rag/queryNormalizer';
 import { getOAuthConfig, refreshTokens, checkChutesBalance } from '@/src/lib/chutesAuth';
 import { DEFAULT_OPENROUTER_CHAT_MODEL, validateApiKeyWithCredits } from '@/src/lib/openrouter';
@@ -657,7 +658,6 @@ async function handleChat(
 
     // Normalize query for RAG retrieval (handles "Q" → "Quilibrium", misspellings, etc.)
     const userQuery = normalizeQuery(rawUserQuery);
-    const writingGuide = getWritingGuideSuggestion(rawUserQuery);
 
     // Per-phase timing: one `[chat] timing ...` line logged at first token (visible in Vercel
     // runtime logs). No user text, only milliseconds. Helps spot which stage regresses in prod.
@@ -686,11 +686,12 @@ async function handleChat(
         return Response.json({ message: 'This question has a verified status answer. Ask it without the image, or ask what the image shows.' }, { status: 400 });
       }
       const text = statsCommand && !liveStats ? "A live Explorer check failed.\n\n" + verified.text : verified.text;
+      const writingGuide = getVerifiedReplyGuide(rawUserQuery);
       const stream = createUIMessageStream({
         execute: ({ writer }) => {
           const textId = 'verified-status-response';
           writer.write({ type: 'text-start', id: textId });
-          writer.write({ type: 'text-delta', id: textId, delta: writingGuide ? writingGuide + '\n\n' + text : text });
+          writer.write({ type: 'text-delta', id: textId, delta: writingGuide ? text + '\n\n' + writingGuide : text });
           writer.write({ type: 'text-end', id: textId });
           for (const source of verified.sources) {
             writer.write({
@@ -882,13 +883,12 @@ async function handleChat(
 
     const stream = createUIMessageStream({
       execute: async ({ writer }) => {
-        if (writingGuide) {
-          const id = 'writing-guide-suggestion';
-          writer.write({ type: 'text-start', id });
-          writer.write({ type: 'text-delta', id, delta: writingGuide + '\n\n' });
-          writer.write({ type: 'text-end', id });
-        }
-
+        let answerFormatSent = false;
+        const writeAnswerFormat = () => {
+          if (answerFormatSent) return;
+          writer.write(SERVER_PROCESSED_ANSWER_TEXT);
+          answerFormatSent = true;
+        };
         // Debug snapshot: env + request shape, before any work
         writeDebug({
           phase: 'request',
@@ -991,6 +991,7 @@ async function handleChat(
       if (provider === 'chutes') {
         if (isDev) console.log('[Chutes] Starting stream with model:', model, 'hasToken:', !!chutesAccessToken);
         const textId = `text-${Date.now()}`;
+        writeAnswerFormat();
         writer.write({ type: 'text-start', id: textId });
 
         // Deterministic short-circuit: if this is a correction turn (bot asked for details,
@@ -1030,7 +1031,8 @@ async function handleChat(
 
         let receivedAnyContent = false;
         let hadError = false;
-        let fullResponseText = ''; // Collect for follow-up parsing
+        let fullResponseText = '';
+        let replyFooter: ReturnType<typeof parseFollowUpQuestions> | undefined;
         const currentModelUrl = model;
 
         // Capture tool calls from the successful stream attempt
@@ -1044,7 +1046,7 @@ async function handleChat(
           try {
             const streamResult = streamText({
               model: modelProvider(modelUrl) as Parameters<typeof streamText>[0]['model'],
-              system: `${systemPrompt}\n\n${ANSWER_ONLY_INSTRUCTION}`,
+              system: `${systemPrompt}\n\n${ANSWER_WITH_DRAFT_REVIEW_INSTRUCTIONS}`,
               messages: llmMessages,
               abortSignal: request.signal,
               // Same gate as the OpenRouter branch below. This path had the
@@ -1060,7 +1062,7 @@ async function handleChat(
               },
             });
 
-            const gate = createDraftingStreamGate();
+            const gate = createAnswerStreamGate();
             const publish = (text: string) => {
               const delta = localReceivedContent ? text : text.trimStart();
               if (!delta) return;
@@ -1088,7 +1090,9 @@ async function handleChat(
               // Tool calls may not be available
             }
 
-            publish(gate.finish());
+            const footer = gate.finish();
+            publish(footer.cleanText);
+            if (!capturedError) replyFooter = footer;
             if (hasDraftingLeak(attemptText) && !localReceivedContent && capturedToolCalls.length === 0) {
               return { success: false, error: 'The model returned drafting text without a usable answer.' };
             }
@@ -1205,6 +1209,11 @@ async function handleChat(
           }
         }
 
+        const hasVisibleAnswer = Boolean(visibleAnswerText(fullResponseText, { followUpsRemoved: true }));
+        if (lastResult.success && !hadError && !request.signal.aborted && hasVisibleAnswer && !leaksToolCallText(fullResponseText)) {
+          const guide = getWritingGuideSuggestion(rawUserQuery, replyFooter?.draftReview);
+          if (guide) writer.write({ type: 'text-delta', id: textId, delta: '\n\n' + guide });
+        }
         writer.write({ type: 'text-end', id: textId });
 
         // Only write sources and follow-ups if we got actual content (not on error/empty response)
@@ -1232,7 +1241,7 @@ async function handleChat(
           }
 
           // Parse and send follow-up questions
-          const { questions } = parseFollowUpQuestions(fullResponseText);
+          const questions = hasVisibleAnswer ? replyFooter?.questions : undefined;
           if (questions && questions.length > 0) {
             writer.write({
               type: 'data-follow-up' as const,
@@ -1370,7 +1379,7 @@ async function handleChat(
               // as visible prose, which the client then strips to the end of the
               // message. Using it would let the retry erase the answer it exists
               // to rescue.
-              system: `${systemPromptNoTool}\n\n${ANSWER_ONLY_INSTRUCTION}`,
+              system: `${systemPromptNoTool}\n\n${ANSWER_WITH_DRAFT_REVIEW_INSTRUCTIONS}`,
               messages: answerMessages,
               abortSignal: request.signal,
               // textStream silently DROPS error parts rather than throwing, and
@@ -1419,8 +1428,9 @@ async function handleChat(
             }
 
             const id = `text-retry-${Date.now()}`;
+            writeAnswerFormat();
             writer.write({ type: 'text-start', id });
-            writer.write({ type: 'text-delta', id, delta: out });
+            writer.write({ type: 'text-delta', id, delta: parseFollowUpQuestions(out).cleanText });
             writer.write({ type: 'text-end', id });
             return out;
           } catch (e) {
@@ -1431,7 +1441,7 @@ async function handleChat(
 
         const result = streamText({
           model: streamModel,
-          system: `${systemPrompt}\n\n${ANSWER_ONLY_INSTRUCTION}`,
+          system: `${systemPrompt}\n\n${ANSWER_WITH_DRAFT_REVIEW_INSTRUCTIONS}`,
           messages: answerMessages,
           abortSignal: request.signal,
           ...(issueToolAvailable ? { tools: ragTools } : {}),
@@ -1444,8 +1454,9 @@ async function handleChat(
           },
         });
 
-        const gate = createDraftingStreamGate();
+        const gate = createAnswerStreamGate();
         let publishedText = '';
+        let replyFooter: ReturnType<typeof parseFollowUpQuestions> | undefined;
         const uiStream = result.toUIMessageStream({
           sendReasoning: false,
           onError: (error: unknown) => {
@@ -1482,15 +1493,12 @@ async function handleChat(
               // call is never touched. A deflection that coincides with a
               // `kind: "behavior"` filing would still be overwritten.
               //
-              // Measure what the USER SEES, not the raw stream. The client strips
-              // the follow-up JSON block and everything from a leaked tool call
-              // onward before rendering (see MessageBubble), so a reply that is
-              // only the follow-up block, or only whitespace, has hundreds of raw
-              // characters and renders as an empty bubble. Testing raw length let
-              // both cases through with no answer and no error at all.
+              // Follow-up metadata has already been removed from the published
+              // text. The client still hides leaked tool calls, so ignore those
+              // when deciding whether there is an answer.
               const draftingLeak = hasDraftingLeak(text);
               acceptedText = publishedText;
-              const visibleText = visibleAnswerText(acceptedText);
+              const visibleText = visibleAnswerText(acceptedText, { followUpsRemoved: true });
               const attemptedRecovery =
                 debugErrors.length === 0 && (
                   (draftingLeak && !visibleText) ||
@@ -1572,19 +1580,24 @@ async function handleChat(
               });
             }
 
-            // Follow-up chips come from the recovered reply when available,
-            // otherwise from the primary text that actually reached the browser.
-            try {
-              const fullText = recovered || acceptedText;
-              const { questions } = parseFollowUpQuestions(fullText);
-              if (questions && questions.length > 0) {
+            // Use metadata from the reply that actually reached the browser.
+            const recoveredFooter = recovered ? parseFollowUpQuestions(recovered) : undefined;
+            const displayedText = recoveredFooter?.cleanText ?? acceptedText;
+            if (debugErrors.length === 0 && visibleAnswerText(displayedText, { followUpsRemoved: true })) {
+              const footer = recoveredFooter ?? replyFooter;
+              const guide = getWritingGuideSuggestion(rawUserQuery, footer?.draftReview);
+              if (guide && !leaksToolCallText(displayedText)) {
+                const id = 'writing-guide-suggestion';
+                writer.write({ type: 'text-start', id });
+                writer.write({ type: 'text-delta', id, delta: '\n\n' + guide });
+                writer.write({ type: 'text-end', id });
+              }
+              if (footer?.questions?.length) {
                 writer.write({
                   type: 'data-follow-up' as const,
-                  data: questions,
+                  data: footer.questions,
                 });
               }
-            } catch (e) {
-              console.warn('[FollowUp] Failed to get full text for parsing:', e);
             }
 
             // Handle correction issue creation (same dual approach as Chutes path)
@@ -1666,7 +1679,11 @@ async function handleChat(
             // Flush on error as well: the SDK is not guaranteed to send `finish`
             // after an error, and the held tail would otherwise be dropped.
             if ((chunk.type === 'finish' || chunk.type === 'abort' || chunk.type === 'error') && answerId) {
-              if (chunk.type !== 'abort') publish(gate.finish());
+              if (chunk.type !== 'abort') {
+                const footer = gate.finish();
+                publish(footer.cleanText);
+                if (chunk.type === 'finish') replyFooter = footer;
+              }
               controller.enqueue({ type: 'text-end', id: answerId });
               answerId = undefined;
             }
@@ -1684,7 +1701,11 @@ async function handleChat(
             const { done, value } = await reader.read();
             if (done) break;
             if (value.type === 'finish') finishChunk = value;
-            else writer.write(value);
+            else {
+              // The SDK can reset message parts when it receives the start event.
+              if (value.type === 'text-start') writeAnswerFormat();
+              writer.write(value);
+            }
           }
         } finally {
           reader.releaseLock();

@@ -5,7 +5,7 @@ description: "Auto-correction flow (Discord & web chat), deterministic issue cre
 status: done
 ai_generated: true
 created: 2026-03-19
-updated: 2026-03-21
+updated: 2026-12-18
 related_docs:
   - "update-news-skill.md"
   - "rag-knowledge-base-workflow.md"
@@ -108,7 +108,7 @@ Open-source models (DeepSeek, Qwen, etc.) unreliably handle structured tool call
 | `bot/src/handlers/mention.ts` | Discord: reply chain walking, tool call handling |
 | `app/api/chat/route.ts` | Web UI: deterministic short-circuit, issue creation |
 | `bot/src/utils/githubIssues.ts` | GitHub issue creation (shared) |
-| `src/lib/rag/prompt.ts` | System prompt: 3-scenario correction instructions |
+| `src/lib/rag/prompt.ts` | System prompt: when to file an issue (explicit request only) |
 | `src/lib/rag/personality.ts` | Personality examples for correction responses |
 | `src/lib/rag/tools.ts` | Tool definition for `create_knowledge_issue` |
 | `src/components/chat/MessageBubble.tsx` | Frontend: correction issue notification + garbage text stripping |
@@ -127,13 +127,13 @@ Open-source models (DeepSeek, Qwen, etc.) unreliably handle structured tool call
 
 Community members can contribute knowledge in three ways:
 
-### 1. Auto-correction (lowest friction)
+### 1. Ask Quily to open an issue (Discord)
 
-Best for Discord/web chat users who spot errors in real-time.
+Since 2026-12-18 Quily files an issue only when a user explicitly asks. A correction on its own no longer files one.
 
-1. User tells Quily "that's wrong" in Discord or web chat
-2. Quily asks for the correct information
-3. User provides the correction → GitHub issue auto-created
+1. User tells Quily what is wrong in Discord
+2. Quily answers and offers to open a GitHub issue
+3. User asks for the issue → GitHub issue created
 4. Maintainer runs `/process-issues` to apply it
 
 ### 2. GitHub Issue (manual)

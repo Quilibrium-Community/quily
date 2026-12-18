@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createDraftingStreamGate, hasDraftingLeak, stripIssueMemoryNotes } from './visibleText';
+import { createAnswerStreamGate, createDraftingStreamGate, hasDraftingLeak, stripIssueMemoryNotes } from './visibleText';
+import { DRAFT_REVIEW_MARKER } from './followUpParser';
 
 test('strips echoed issue notes while preserving the surrounding answer', () => {
   assert.equal(
@@ -87,4 +88,56 @@ test('keeps streaming past a code block and a rule line', () => {
   assert.ok(shown.includes('Then check the output.'), 'text after the code block must stream before finish()');
   shown += gate.finish();
   assert.equal(shown, 'Run this:\n\n```bash\nqclient balance\n\n```\n\n---\n\nThen check the output.\n\nDone');
+});
+
+test('holds the complete or partial model footer across every token boundary', () => {
+  const answer = 'QStorage provides S3-compatible object storage.\n\n';
+  const question = 'Which S3 tools are compatible?';
+  const variants = [
+    { footer: '```json\n' + JSON.stringify([DRAFT_REVIEW_MARKER, question]) + '\n```\n\n', draftReview: true, questions: [question] },
+    { footer: '```JSON\n' + JSON.stringify([DRAFT_REVIEW_MARKER]) + '\n```', draftReview: true, questions: null },
+    { footer: JSON.stringify([DRAFT_REVIEW_MARKER]) + '\n\n', draftReview: true, questions: null },
+    { footer: '```json\n["' + DRAFT_REVIEW_MARKER.slice(0, -4), draftReview: false, questions: null },
+    { footer: '```json\n["__QU', draftReview: false, questions: null },
+    { footer: '```json\n[', draftReview: false, questions: null },
+    { footer: '```json\n["Which S3 tools', draftReview: false, questions: null },
+    { footer: '```json\n' + JSON.stringify([question]) + '\n``', draftReview: false, questions: [question] },
+    { footer: JSON.stringify([question, DRAFT_REVIEW_MARKER]), draftReview: false, questions: [question] },
+  ];
+
+  for (const { footer, draftReview, questions } of variants) {
+    const raw = answer + footer;
+    for (const size of [1, 7, raw.length]) {
+      const gate = createAnswerStreamGate();
+      let output = '';
+      for (let offset = 0; offset < raw.length; offset += size) {
+        output += gate.push(raw.slice(offset, offset + size));
+      }
+      assert.equal(output, answer);
+      assert.deepEqual(gate.finish(), { cleanText: '', questions, draftReview });
+    }
+  }
+});
+
+test('an echoed control marker is removed and cannot trigger the guide', () => {
+  const gate = createAnswerStreamGate();
+  assert.equal(gate.push('Here is the answer. ' + DRAFT_REVIEW_MARKER + '\n\n'), 'Here is the answer. \n\n');
+  assert.deepEqual(gate.finish(), { cleanText: '', questions: null, draftReview: false });
+});
+
+test('preserves a JSON example and streams the prose that follows it before the footer', () => {
+  const gate = createAnswerStreamGate();
+  const example = 'For example:\n\n```json\n["storage"]\n```\n\n';
+  const prose = 'That entry is a storage label.\n\n';
+  const question = 'What does the label mean?';
+  const footer = '```json\n' + JSON.stringify([DRAFT_REVIEW_MARKER, question]) + '\n```';
+  const output = gate.push(example) + gate.push(prose) + gate.push(footer);
+  assert.equal(output, example + prose);
+  assert.deepEqual(gate.finish(), { cleanText: '', questions: [question], draftReview: true });
+});
+
+test('an invalid follow-up does not discard a valid draft-review signal', () => {
+  const gate = createAnswerStreamGate();
+  gate.push('```json\n' + JSON.stringify([DRAFT_REVIEW_MARKER, 'x'.repeat(201)]) + '\n```');
+  assert.deepEqual(gate.finish(), { cleanText: '', questions: null, draftReview: true });
 });
