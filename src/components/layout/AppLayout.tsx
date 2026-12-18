@@ -38,7 +38,7 @@ function AppLayoutInner({ children }: { children: React.ReactNode }) {
   useVisualViewportSync();
 
   return (
-    <div className="app-shell h-screen-safe relative flex overflow-hidden bg-bg-base">
+    <div className="app-shell h-screen-safe fixed inset-x-0 flex overflow-hidden bg-bg-base">
       <Sidebar />
       <main
         inert={!isDesktop && isOpen}

@@ -419,6 +419,39 @@ test('the Free Mode composer keeps image bytes and drafts private across chat ch
         else process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY = NEXT_PUBLIC_TURNSTILE_SITE_KEY;
       }
     });
+
+    await t.test('the app viewport expands again when the keyboard closes', async () => {
+      const { useVisualViewportSync } = await import('@/src/hooks/useVisualViewportSync');
+      const viewport = Object.assign(new window.EventTarget(), { height: 768, offsetTop: 0, scale: 1 });
+      Object.defineProperty(window, 'visualViewport', { configurable: true, value: viewport });
+      const documentRoot = window.document.documentElement;
+      Object.defineProperty(documentRoot, 'clientHeight', { configurable: true, value: 768 });
+      const { style } = documentRoot;
+      function ViewportSync() {
+        useVisualViewportSync();
+        return null;
+      }
+
+      try {
+        await act(async () => root.render(createElement(ViewportSync)));
+        assert.equal(style.getPropertyValue('--app-height'), '768px');
+        Object.assign(viewport, { height: 430, offsetTop: 36 });
+        viewport.dispatchEvent(new window.Event('resize'));
+        assert.equal(style.getPropertyValue('--app-height'), '430px');
+        assert.equal(style.getPropertyValue('--app-top'), '36px');
+        assert.equal(style.getPropertyValue('--app-bottom-inset'), '302px');
+
+        Object.assign(viewport, { height: 768, offsetTop: 0 });
+        window.dispatchEvent(new window.Event('resize'));
+        assert.equal(style.getPropertyValue('--app-height'), '768px');
+        assert.equal(style.getPropertyValue('--app-top'), '0px');
+        assert.equal(style.getPropertyValue('--app-bottom-inset'), '0px');
+      } finally {
+        await act(async () => root.render(null));
+        Reflect.deleteProperty(window, 'visualViewport');
+        Reflect.deleteProperty(documentRoot, 'clientHeight');
+      }
+    });
   } finally {
     await act(async () => root.unmount());
     window.close();
