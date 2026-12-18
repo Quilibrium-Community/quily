@@ -47,6 +47,7 @@ This is the main index for all documentation, bug reports, and task management.
 - 📋 [Curate Discord knowledge from Cassie and Black Swan](tickets/2026-11-23-prd-discord-knowledge-curation.md)
 - 📋 [Fix wrong answers on follow-up questions and confident gap-filling](tickets/2026-11-26-follow-up-retrieval-and-grounding.md)
 - 📋 [Report incorrect answers from web chat](tickets/2026-12-14-web-answer-feedback.md)
+- 📋 [Mobile navigation, conversation search and settings](tickets/2026-12-17-mobile-navigation.md)
 - 📋 [Add Self-Review / Fact Check Button to Bot Replies](tickets/self-review-fact-check-button.md)
 - 📋 [Add Web Fetching Capability to Chatbot](tickets/web-fetching-capability.md)
 - 📋 [Cross-Reference Verification Against Source Docs](tickets/cross-reference-verification.md)
@@ -108,6 +109,9 @@ This is the main index for all documentation, bug reports, and task management.
 - 📋 [Design Spec: Bug Reports Daily Digest](tickets/.done/2026-06-07-bug-reports-digest.md)
 - 📋 [Ecosystem Projects → RAG Sync](tickets/.done/2026-06-11-ecosystem-projects-rag-sync.md)
 - 📋 [Chat response regression checks](tickets/.done/2026-11-25-chat-response-regression-checks.md)
+- 📋 [Quily chat interface](tickets/.done/2026-12-16-chat-interface.md)
+- 📋 [Web chat image attachments](tickets/.done/2026-12-16-web-image-attachments.md)
+- 📋 [Offer the fact-checking prompt for draft reviews](tickets/.done/2026-12-18-draft-fact-check-guide.md)
 - 📋 [Add Conversational Context to RAG Retrieval](tickets/.done/rag-conversational-context-memory.md)
 - 📋 [Add External Chutes API Key Option](tickets/.done/external-chutes-api-key-option.md)
 - 📋 [Convert Settings Modal to Standalone Settings Page](tickets/.done/convert-settings-modal-to-page.md)
@@ -169,4 +173,4 @@ This is the main index for all documentation, bug reports, and task management.
 
 ---
 
-**Last Updated**: 2026-12-15 12:31:33
+**Last Updated**: 2026-12-18 14:46:09
