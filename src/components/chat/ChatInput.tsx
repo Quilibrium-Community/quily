@@ -99,9 +99,9 @@ export function ChatInput({
     };
   }, [input, placeholderText, supportsImages]);
 
-  // Scroll input into view when focused on mobile (keyboard may hide it)
+  // The app shell follows the visual viewport on browsers that provide it.
   const handleFocus = () => {
-    if (!isCoarsePointer) return;
+    if (!isCoarsePointer || window.visualViewport) return;
     if (focusTimer.current) clearTimeout(focusTimer.current);
     focusTimer.current = setTimeout(() => {
       const field = textareaRef.current;
@@ -209,7 +209,7 @@ export function ChatInput({
                    caret-text-muted focus:outline-none
                    disabled:cursor-not-allowed
                    min-h-14 max-h-[min(12rem,calc(var(--app-height,100dvh)*0.3))] overflow-hidden py-4 input-scrollbar max-lg:min-h-12 max-lg:py-3
-                   scroll-mb-16 ${showPicker ? 'pl-0' : 'pl-4'}`}
+                   ${showPicker ? 'pl-0' : 'pl-4'}`}
       />
 
       <div className={`shrink-0 ${buttonWrapPad} self-end`}>

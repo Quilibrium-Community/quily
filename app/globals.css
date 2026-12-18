@@ -706,8 +706,7 @@ a.link-muted:hover {
 
 @media (pointer: coarse) {
   .chat-composer {
-    --covered-bottom: max(0px, 100dvh - var(--app-height, 100dvh) - var(--app-top, 0px));
-    padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px) - var(--covered-bottom));
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px) - var(--app-bottom-inset, 0px));
   }
 }
 

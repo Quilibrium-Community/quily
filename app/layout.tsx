@@ -32,10 +32,9 @@ export const viewport: Viewport = {
   // Extends the layout under the notch / home bar; safe-area padding is handled
   // per-component.
   viewportFit: 'cover',
-  // Android Chrome 108+: when the keyboard appears the layout viewport shrinks,
-  // so the chat input stays visible above it. iOS ignores this directive, where
-  // useVisualViewportSync takes over instead.
-  interactiveWidget: 'resizes-content',
+  // Keep the layout viewport stable while the keyboard changes the visible area.
+  // The app shell follows that area through useVisualViewportSync.
+  interactiveWidget: 'resizes-visual',
   // Dark is the default theme; ThemeColorSync updates this when the theme changes.
   themeColor: '#1a1f2e',
 };
