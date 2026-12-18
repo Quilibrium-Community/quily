@@ -109,7 +109,7 @@ export function AnswerFeedback({ answer, question }: { answer: string; question?
       </Tooltip>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
-        <Dialog.Content className="fixed inset-x-0 top-[calc(var(--app-top,0px)+var(--app-height,100dvh))] z-50 max-h-[calc(var(--app-height,100dvh)-1rem)] -translate-y-full overflow-y-auto rounded-t-xl border border-border dark:border-transparent bg-bg-base p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl sm:inset-x-auto sm:left-1/2 sm:top-[calc(var(--app-top,0px)+var(--app-height,100dvh)/2)] sm:w-full sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:p-6">
+        <Dialog.Content className="fixed inset-x-0 top-[calc(var(--app-top,0px)+var(--app-height,100dvh))] z-50 max-h-[calc(var(--app-height,100dvh)-1rem)] -translate-y-full overflow-y-auto rounded-t-xl floating-surface p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl sm:inset-x-auto sm:left-1/2 sm:top-[calc(var(--app-top,0px)+var(--app-height,100dvh)/2)] sm:w-full sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:p-6">
           <Dialog.Title className="text-lg font-semibold text-text-primary">
             {previewSent ? 'Test submission complete' : issueUrl ? 'Feedback sent' : 'Report this answer'}
           </Dialog.Title>

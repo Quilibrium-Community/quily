@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect, FormEvent, KeyboardEvent, type ChangeEvent } from 'react';
+import { useState, useRef, useEffect, FormEvent, KeyboardEvent, type ChangeEvent, type Ref } from 'react';
 import { Icon } from '@/src/components/ui/Icon';
 import { Tooltip } from '@/src/components/ui/Tooltip';
 import type { ChatImage } from '@/src/lib/chat/imageAttachment';
@@ -11,6 +11,7 @@ import { chatDrafts } from '@/src/lib/chat/viewMemory';
 const MAX_LENGTH = 4000;
 
 export interface ChatInputProps {
+  ref?: Ref<HTMLDivElement>;
   onSubmit: (text: string, image?: ChatImage) => boolean;
   draftId: string | null;
   onStop: () => void;
@@ -18,8 +19,6 @@ export interface ChatInputProps {
   disabled: boolean;
   disabledMessage?: string;
   supportsImages: boolean;
-  activeImage?: ChatImage;
-  onClearActiveImage: () => void;
   onRetryImage?: () => void;
 }
 
@@ -32,6 +31,7 @@ export interface ChatInputProps {
  * - Fixed at bottom of chat area
  */
 export function ChatInput({
+  ref,
   onSubmit,
   draftId,
   onStop,
@@ -39,8 +39,6 @@ export function ChatInput({
   disabled,
   disabledMessage,
   supportsImages,
-  activeImage,
-  onClearActiveImage,
   onRetryImage,
 }: ChatInputProps) {
   const [input, setInput] = useState(() => chatDrafts.get(draftId)?.text ?? '');
@@ -164,11 +162,11 @@ export function ChatInput({
   const isWarning = charCount >= MAX_LENGTH * 0.9;
 
   const buttonSize = 'size-11';
-  const buttonWrapPad = 'p-1.5';
+  const buttonWrapPad = 'p-1.5 max-lg:p-0.5';
   const showPicker = supportsImages;
 
   const inputField = (
-    <div className="composer-surface relative flex items-end rounded-3xl border border-border-strong bg-input-bg shadow-input transition-colors motion-reduce:transition-none">
+    <div className="composer-surface relative flex items-end rounded-3xl border border-border-strong bg-input-bg shadow-input transition-colors motion-reduce:transition-none max-lg:rounded-[1.5625rem]">
       {showPicker && (
         <div className={`shrink-0 ${buttonWrapPad} pr-2`}>
           <input ref={fileInputRef} type="file" accept={IMAGE_ACCEPT} hidden onChange={handleImageChange} />
@@ -208,9 +206,9 @@ export function ChatInput({
         aria-label="Message"
         className={`min-w-0 flex-1 resize-none bg-transparent pr-2 text-base text-text-base
                    placeholder-text-subtle
-                   caret-input-focus focus:outline-none
+                   caret-text-muted focus:outline-none
                    disabled:cursor-not-allowed
-                   min-h-14 max-h-[min(12rem,calc(var(--app-height,100dvh)*0.3))] overflow-hidden py-4 input-scrollbar
+                   min-h-14 max-h-[min(12rem,calc(var(--app-height,100dvh)*0.3))] overflow-hidden py-4 input-scrollbar max-lg:min-h-12 max-lg:py-3
                    scroll-mb-16 ${showPicker ? 'pl-0' : 'pl-4'}`}
       />
 
@@ -239,59 +237,54 @@ export function ChatInput({
           <button
             type="submit"
             disabled={!canSend}
-            className={`${buttonSize} rounded-full transition-colors
+            className={`group ${buttonSize} grid place-items-center rounded-full
                        focus:outline-none focus:ring-2 focus:ring-input-focus focus:ring-offset-2 focus:ring-offset-bg-muted
-                       flex items-center justify-center
-                       ${canSend
-                         ? 'bg-gradient-to-br from-gradient-from to-gradient-to text-white shadow-md shadow-accent/30 hover:brightness-110 active:scale-95 cursor-pointer'
-                         : 'bg-btn-secondary text-text-subtle cursor-not-allowed'
-                       }`}
+                       ${canSend ? 'cursor-pointer' : 'cursor-not-allowed'}`}
             aria-label="Send message"
           >
-            <svg
-              className="size-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M5 10l7-7m0 0l7 7m-7-7v18"
-              />
-            </svg>
+            <span className={`grid size-11 place-items-center rounded-full transition-[filter,scale] max-lg:size-9
+              ${canSend
+                ? 'bg-gradient-to-br from-gradient-from to-gradient-to text-white group-hover:brightness-110 group-active:scale-95'
+                : 'bg-btn-secondary text-text-subtle'}`}>
+              <svg
+                className="size-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M5 10l7-7m0 0l7 7m-7-7v18"
+                />
+              </svg>
+            </span>
           </button>
         )}
       </div>
     </div>
   );
 
-  const previewImage = image ?? (isStreaming ? undefined : activeImage);
-
   const handleRemoveImage = () => {
-    if (image) {
-      setImage(undefined);
-      if (input) chatDrafts.set(draftId, { text: input });
-      else chatDrafts.delete(draftId);
-      setImageError('');
-    } else {
-      onClearActiveImage();
-    }
+    setImage(undefined);
+    if (input) chatDrafts.set(draftId, { text: input });
+    else chatDrafts.delete(draftId);
+    setImageError('');
   };
 
   const attachment = (
     <>
-      {previewImage && (
+      {image && (
         <div className="relative mb-2 w-fit">
           <img
-            src={previewImage.url}
-            alt={image ? 'Selected image' : 'Image attached to follow-up questions'}
+            src={image.url}
+            alt="Selected image"
             className="h-14 w-14 shrink-0 rounded object-contain"
           />
           <button
             type="button"
-            aria-label={image ? 'Remove attached image' : 'Remove image from follow-up questions'}
+            aria-label="Remove attached image"
             disabled={preparingImage}
             onClick={handleRemoveImage}
             className="group absolute -right-4 -top-4 grid size-11 place-items-center rounded-full
@@ -331,7 +324,7 @@ export function ChatInput({
   ) : null;
 
   return (
-    <div className="chat-composer shrink-0 bg-bg-base px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:pt-3 lg:pb-5">
+    <div ref={ref} className="chat-composer shrink-0 bg-bg-base px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:pt-3 lg:pb-5 in-[.welcome-screen]:bg-transparent">
       <form onSubmit={handleSubmit} className="max-w-3xl mx-auto">
         {attachment}
         {inputField}

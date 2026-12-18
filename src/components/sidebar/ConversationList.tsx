@@ -7,6 +7,7 @@ import { useConversationStore, Conversation } from '@/src/stores/conversationSto
 import { Icon } from '@/src/components/ui/Icon';
 import { Tooltip } from '@/src/components/ui/Tooltip';
 import { ConversationActions } from '@/src/components/chat/ConversationActions';
+import { useSidebar } from '@/src/contexts/SidebarContext';
 
 const conversationDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium' });
 
@@ -15,12 +16,13 @@ interface ConversationListProps {
   secondaryNav?: React.ReactNode;
 }
 
-export function ConversationItem({ conversation, isActive, onSelect, onStartSelection, preview }: {
+export function ConversationItem({ conversation, isActive, onSelect, onStartSelection, preview, showDetailsTooltip }: {
   conversation: Conversation;
   isActive?: boolean;
   onSelect: () => void;
   onStartSelection?: () => void;
   preview?: string;
+  showDetailsTooltip?: boolean;
 }) {
   const date = conversationDate.format(conversation.updatedAt);
   const button = (
@@ -45,13 +47,13 @@ export function ConversationItem({ conversation, isActive, onSelect, onStartSele
   // Desktop rows are compact (Claude-style); the 44px touch target stays below lg.
   // The row keeps its highlight while its options menu is open.
   const row = (
-    <div className={`flex min-w-0 items-center gap-2 rounded-xl px-1 lg:gap-1 lg:rounded-lg ${isActive ? 'bg-text-primary/10' : 'hover:bg-text-primary/5 has-[[data-state=open]]:bg-text-primary/5'}`}>
+    <div className={`flex min-w-0 items-center gap-2 rounded-xl px-1 lg:gap-1 lg:rounded-lg ${isActive ? 'bg-hover-strong/65' : 'hover:bg-hover-strong/40 has-[[data-state=open]]:bg-hover-strong/40 dark:in-[.floating-surface]:hover:bg-bg-base/50 dark:in-[.floating-surface]:has-[[data-state=open]]:bg-bg-base/50'}`}>
       <ConversationActions conversation={conversation} onStartSelection={onStartSelection}>
         {button}
       </ConversationActions>
     </div>
   );
-  if (preview !== undefined) return row;
+  if (!showDetailsTooltip) return row;
   // Tooltip anchors to the whole row so it opens just outside the sidebar edge.
   return (
     <Tooltip side="right" sideOffset={14} content={
@@ -75,6 +77,7 @@ export function ConversationItem({ conversation, isActive, onSelect, onStartSele
 export function ConversationList({ onNavigate, secondaryNav }: ConversationListProps = {}) {
   const router = useRouter();
   const pathname = usePathname();
+  const { isDesktop } = useSidebar();
   const conversations = useConversationStore((s) => s.conversations);
   const activeId = useConversationStore((s) => s.activeId);
   const hasHydrated = useConversationStore((s) => s._hasHydrated);
@@ -152,7 +155,7 @@ export function ConversationList({ onNavigate, secondaryNav }: ConversationListP
   const renderConversation = (conversation: Conversation) => selecting ? (
     <label
       key={conversation.id}
-      className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-base text-text-primary hover:bg-surface/10 sm:text-sm"
+      className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-base text-text-primary hover:bg-hover-strong/40 sm:text-sm"
     >
       <input
         type="checkbox"
@@ -167,6 +170,7 @@ export function ConversationList({ onNavigate, secondaryNav }: ConversationListP
       key={conversation.id}
       conversation={conversation}
       isActive={pathname === '/' && activeId === conversation.id}
+      showDetailsTooltip={isDesktop}
       onSelect={() => handleSelect(conversation.id)}
       onStartSelection={() => setSelectedIds(new Set([conversation.id]))}
     />
@@ -218,7 +222,7 @@ export function ConversationList({ onNavigate, secondaryNav }: ConversationListP
           <button
             type="button"
             onClick={() => setSelectedIds(null)}
-            className="min-h-11 min-w-11 rounded-lg px-2 text-base text-text-primary hover:bg-surface/10 sm:text-sm"
+            className="min-h-11 min-w-11 rounded-lg px-2 text-base text-text-primary hover:bg-hover-strong/40 sm:text-sm"
           >
             Cancel
           </button>
@@ -235,7 +239,7 @@ export function ConversationList({ onNavigate, secondaryNav }: ConversationListP
             <Dialog.Portal>
               <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50 animate-in fade-in-0" />
               <Dialog.Content
-                className="fixed top-1/2 left-1/2 z-50 w-11/12 max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-xl border border-gray-200 bg-white p-6 shadow-xl animate-in fade-in-0 zoom-in-95 dark:border-transparent dark:bg-gray-900"
+                className="fixed top-1/2 left-1/2 z-50 w-11/12 max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-xl floating-surface p-6 shadow-xl animate-in fade-in-0 zoom-in-95"
               >
                 <Dialog.Title className="text-lg font-semibold text-text-primary">
                   Delete {selectedCount} {selectedCount === 1 ? 'chat' : 'chats'}?

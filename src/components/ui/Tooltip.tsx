@@ -27,7 +27,7 @@ export function Tooltip({
           sideOffset={sideOffset}
           collisionPadding={8}
           hideWhenDetached
-          className="z-50 max-w-64 rounded-lg border border-border dark:border-transparent bg-bg-elevated px-3 py-1.5 text-sm font-medium text-text-base shadow-lg sm:text-xs"
+          className="z-50 max-w-64 rounded-lg floating-surface px-3 py-1.5 text-sm font-medium text-text-base shadow-lg sm:text-xs"
         >
           {content}
         </TooltipPrimitive.Content>

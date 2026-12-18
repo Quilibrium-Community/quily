@@ -422,6 +422,10 @@ export function ChatContainer({
     stop();
   }, [stop]);
 
+  const clearFollowUpImage = useCallback(() => {
+    setMessages(previous => previous.map(removeImageBytes));
+  }, [setMessages]);
+
   // Global Escape to stop streaming
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -516,6 +520,19 @@ export function ChatContainer({
     }
   }, [conversationId, effectiveId, messages, initialMessages, updateMessages, isStreaming, ragQuality]);
 
+  const measureComposer = useCallback((composer: HTMLDivElement | null) => {
+    const layout = composer?.parentElement;
+    if (!composer || !layout) return;
+
+    // Reserve room for the last message as the overlay grows with drafts and attachments.
+    const sync = () => layout.style.setProperty('--composer-height', `${composer.offsetHeight}px`);
+    sync();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(sync);
+    observer.observe(composer, { box: 'border-box' });
+    return () => observer.disconnect();
+  }, []);
+
   // Show skeleton while Chutes session is loading to prevent flash of ProviderSetup
   if (providerId === 'chutes' && chutesLoading) {
     return <ChatSkeleton />;
@@ -536,10 +553,9 @@ export function ChatContainer({
   // For normal users: happens automatically in background (instant)
   // For suspicious users: need to complete checkbox challenge first
   const needsVerification = !isVerified;
-  const activeImage = supportsImages
-    ? messages.findLast(hasImageAttachment)?.parts.find(part => part.type === 'file')
-    : undefined;
-  const canRetryImage = activeImage && lastRequestHadImage.current && imageRequestRetryable.current &&
+  const latestImageMessage = supportsImages ? messages.findLast(hasImageAttachment) : undefined;
+  const followUpImageMessageId = latestImageMessage && hasImageBytes(latestImageMessage) ? latestImageMessage.id : undefined;
+  const canRetryImage = followUpImageMessageId && lastRequestHadImage.current && imageRequestRetryable.current &&
     (Boolean(error) || ['llm', 'ui-stream', 'empty-response'].includes(streamError?.source ?? ''));
 
   const inputProps = {
@@ -548,8 +564,6 @@ export function ChatContainer({
     onStop: handleStop,
     isStreaming,
     supportsImages,
-    activeImage,
-    onClearActiveImage: () => setMessages(previous => previous.map(removeImageBytes)),
     onRetryImage: canRetryImage && !rateLimitError ? () => { void regenerate(); } : undefined,
     disabled: !hasAccess || chutesLoading || needsVerification,
     disabledMessage: needsVerification
@@ -574,10 +588,12 @@ export function ChatContainer({
         onQuickAction={handleSubmit}
         thinkingSteps={thinkingSteps}
         followUpQuestions={followUpQuestions}
+        followUpImageMessageId={followUpImageMessageId}
+        onClearFollowUpImage={clearFollowUpImage}
         correctionIssueUrl={correctionIssueUrl}
         ragQuality={ragQuality}
       />
-      <ChatInput key={effectiveId} {...inputProps} />
+      <ChatInput key={effectiveId} ref={measureComposer} {...inputProps} />
     </div>
   );
 }

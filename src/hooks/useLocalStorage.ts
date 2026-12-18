@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 
 /**
  * Hook for persisting state to localStorage with SSR hydration safety.
- * Syncs across components via custom events.
+ * Syncs across components and tabs, including pages restored by the browser.
  *
  * @param key - localStorage key
  * @param initialValue - default value used during SSR and before hydration
@@ -22,6 +22,7 @@ export function useLocalStorage<T>(
   // Initialize with initialValue for SSR consistency
   const [storedValue, setStoredValue] = useState<T>(initialValue);
   const [isHydrated, setIsHydrated] = useState(false);
+  const defaultValue = useRef(initialValue);
 
   // Track if component is mounted to avoid state updates during render
   const isMounted = useRef(false);
@@ -29,18 +30,30 @@ export function useLocalStorage<T>(
   // Hydrate from localStorage after mount (client-side only)
   useEffect(() => {
     isMounted.current = true;
-    try {
-      const item = window.localStorage.getItem(key);
-      if (item !== null) {
-        setStoredValue(JSON.parse(item));
+    const readStoredValue = () => {
+      try {
+        const item = window.localStorage.getItem(key);
+        setStoredValue(item === null ? defaultValue.current : JSON.parse(item));
+      } catch (error) {
+        console.warn(`Error reading localStorage key "${key}":`, error);
       }
-    } catch (error) {
-      console.warn(`Error reading localStorage key "${key}":`, error);
-    }
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.storageArea === window.localStorage && (event.key === key || event.key === null)) readStoredValue();
+    };
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) readStoredValue();
+    };
+
+    readStoredValue();
     setIsHydrated(true);
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('pageshow', onPageShow);
 
     return () => {
       isMounted.current = false;
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('pageshow', onPageShow);
     };
   }, [key]);
 

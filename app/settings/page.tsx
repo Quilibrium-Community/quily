@@ -11,6 +11,7 @@ import { useLocalStorage } from '@/src/hooks/useLocalStorage';
 import { useWelcomeEffects } from '@/src/hooks/useWelcomeEffects';
 import { useShowFollowUpQuestions } from '@/src/hooks/useShowFollowUpQuestions';
 import { useShowExampleQuestions } from '@/src/hooks/useShowExampleQuestions';
+import { useShowHomepageShortcuts } from '@/src/hooks/useShowHomepageShortcuts';
 import { getRecommendedModels, DEFAULT_MODEL_ID, FREE_MODE_DEFAULT_MODEL_ID, ModelMetadata } from '@/src/lib/openrouter';
 import { getProvider, getActiveProviders, getDefaultProvider } from '@/src/lib/providers';
 import { useChutesSession } from '@/src/hooks/useChutesSession';
@@ -37,11 +38,11 @@ const settingsGroups = [
 ] as const;
 const settingsSections = settingsGroups.flat();
 
-const desktopPanel = 'lg:rounded-lg lg:border lg:bg-white lg:p-6 dark:lg:bg-gray-800';
+const desktopPanel = 'lg:rounded-lg lg:border lg:border-border lg:bg-bg-elevated lg:p-6';
 const settingsPanel = `${desktopPanel} lg:border-gray-200 dark:lg:border-gray-700`;
 const appearanceChoice = 'flex min-h-11 w-full items-center gap-3 rounded-full border px-4 py-2 text-left text-base font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:justify-center lg:rounded-xl lg:px-2 lg:text-center lg:text-sm';
 const selectedChoice = 'border-accent bg-accent/10 text-text-primary';
-const unselectedChoice = 'border-border bg-bg-elevated text-text-secondary hover:bg-hover lg:border-gray-200 lg:bg-transparent dark:lg:border-gray-700';
+const unselectedChoice = 'border-border bg-bg-elevated text-text-secondary hover:bg-hover-strong lg:bg-transparent';
 
 function subscribeToHash(callback: () => void) {
   window.addEventListener('hashchange', callback);
@@ -124,6 +125,7 @@ export default function SettingsPage() {
   const [welcomeEffects, setWelcomeEffects] = useWelcomeEffects();
   const [showFollowUpQuestions, setShowFollowUpQuestions, followUpPreferenceHydrated] = useShowFollowUpQuestions();
   const [showExampleQuestions, setShowExampleQuestions, examplePreferenceHydrated] = useShowExampleQuestions();
+  const [showHomepageShortcuts, setShowHomepageShortcuts, shortcutPreferenceHydrated] = useShowHomepageShortcuts();
 
   // UI state
   const [inputValue, setInputValue] = useState('');
@@ -337,12 +339,12 @@ export default function SettingsPage() {
         {mobileIndex ? (
           <button type="button" id="open-chat-sidebar" onClick={openSidebar} aria-label="Open sidebar"
             aria-controls="chat-sidebar" aria-expanded={isOpen}
-            className="grid size-11 shrink-0 place-items-center rounded-full bg-bg-muted text-text-primary hover:bg-hover">
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-bg-muted text-text-primary hover:bg-hover-strong">
             <Icon name="menu" size={22} />
           </button>
         ) : (
           <a href="/settings" onClick={(event) => navigateSettings(event)} aria-label="Back to settings"
-            className="link-unstyled grid size-11 shrink-0 place-items-center rounded-full bg-bg-muted text-text-primary hover:bg-hover">
+            className="link-unstyled grid size-11 shrink-0 place-items-center rounded-full bg-bg-muted text-text-primary hover:bg-hover-strong">
             <Icon name="arrow-left" size={22} />
           </a>
         )}
@@ -352,7 +354,7 @@ export default function SettingsPage() {
         </h1>
         {mobileIndex && (
           <Link href="/" aria-label="Back to chat"
-            className="link-unstyled ml-auto grid size-11 shrink-0 place-items-center rounded-full bg-bg-muted text-text-primary hover:bg-hover">
+            className="link-unstyled ml-auto grid size-11 shrink-0 place-items-center rounded-full bg-bg-muted text-text-primary hover:bg-hover-strong">
             <Icon name="message-square" size={21} />
           </Link>
         )}
@@ -370,7 +372,7 @@ export default function SettingsPage() {
                   {group.map(({ id, icon, title }) => (
                     <li key={id} className="py-1">
                       <a href={`#${id}`} onClick={(event) => navigateSettings(event, id)}
-                        className="link-unstyled flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-base font-medium text-text-primary hover:bg-hover">
+                        className="link-unstyled flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-base font-medium text-text-primary hover:bg-hover-strong">
                         <Icon name={icon} size={20} className="shrink-0 text-text-secondary" />
                         {title}
                       </a>
@@ -1177,7 +1179,7 @@ export default function SettingsPage() {
                       <button
                         type="button"
                         onClick={() => setChutesModelListOpen(!chutesModelListOpen)}
-                        className="w-full flex items-center justify-between px-3 py-2.5 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+                        className="w-full flex items-center justify-between px-3 py-2.5 bg-bg-inset hover:bg-hover-strong transition-colors"
                       >
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-sm font-medium text-text-primary">
@@ -1268,7 +1270,7 @@ export default function SettingsPage() {
                         value={chutesModel}
                         onChange={(e) => setChutesModel(e.target.value)}
                         placeholder="https://your-chute.chutes.ai"
-                        className="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-accent"
+                        className="w-full px-3 py-2 text-sm rounded-lg border border-border-strong bg-bg-inset text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-accent"
                       />
                     </div>
                   )}
@@ -1325,8 +1327,8 @@ export default function SettingsPage() {
               {mounted && (
                 <div className="grid gap-2 lg:grid-cols-2" role="group" aria-label="Logo and home screen style">
                   {([
-                    { value: true, label: 'Interactive', icon: 'grid' },
-                    { value: false, label: 'Minimal', icon: 'square' },
+                    { value: true, label: 'Interactive', icon: 'lucide:sparkles' },
+                    { value: false, label: 'Minimal', icon: 'circle' },
                   ] as const).map((option) => (
                     <button
                       key={option.label}
@@ -1342,12 +1344,17 @@ export default function SettingsPage() {
                   ))}
                 </div>
               )}
-              <h3 className="mt-6 mb-2 px-1 text-base font-semibold text-text-primary lg:sr-only">Suggestions</h3>
-              <div className="grid gap-2 rounded-2xl border border-border bg-bg-elevated p-1 lg:mt-4 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
+              <h3 id="suggestions-heading" className="mt-6 mb-2 px-1 text-base font-semibold text-text-primary lg:mb-1 lg:px-0 lg:text-sm lg:font-medium">Suggestions</h3>
+              <p id="suggestions-description" className="mb-3 px-1 text-sm text-text-muted sm:text-xs lg:px-0">
+                Choose what appears on the homepage and after chat replies.
+              </p>
+              <div role="group" aria-labelledby="suggestions-heading" aria-describedby="suggestions-description"
+                className="grid gap-2 rounded-2xl border border-border bg-bg-elevated p-1 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
                 {[
-                  { label: 'Follow-up questions', checked: showFollowUpQuestions, setChecked: setShowFollowUpQuestions, hydrated: followUpPreferenceHydrated },
-                  { label: 'Example questions', checked: showExampleQuestions, setChecked: setShowExampleQuestions, hydrated: examplePreferenceHydrated },
-                ].map(({ label, checked, setChecked, hydrated }) => (
+                  { label: 'Follow-up questions', icon: 'message-circle', checked: showFollowUpQuestions, setChecked: setShowFollowUpQuestions, hydrated: followUpPreferenceHydrated },
+                  { label: 'Example questions', icon: 'lucide:lightbulb', checked: showExampleQuestions, setChecked: setShowExampleQuestions, hydrated: examplePreferenceHydrated },
+                  { label: 'Homepage shortcuts', icon: 'zap', checked: showHomepageShortcuts, setChecked: setShowHomepageShortcuts, hydrated: shortcutPreferenceHydrated },
+                ].map(({ label, icon, checked, setChecked, hydrated }) => (
                   <button
                     key={label}
                     type="button"
@@ -1355,9 +1362,14 @@ export default function SettingsPage() {
                     aria-checked={checked}
                     onClick={() => setChecked((previous) => !previous)}
                     disabled={!hydrated}
-                    className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-base font-medium text-text-primary hover:bg-hover lg:px-0 lg:text-sm"
+                    className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-base font-medium text-text-primary hover:bg-hover-strong lg:px-0 lg:text-sm"
                   >
-                    {label}
+                    <span className="flex min-w-0 items-center gap-3">
+                      <span aria-hidden="true" className="shrink-0">
+                        <Icon name={icon} size={18} />
+                      </span>
+                      <span>{label}</span>
+                    </span>
                     <span
                       aria-hidden="true"
                       className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${checked ? 'bg-accent' : 'bg-gray-500'}`}
@@ -1415,7 +1427,7 @@ export default function SettingsPage() {
             className="
               fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2
               w-full max-w-sm p-6
-              bg-white dark:bg-gray-900 border border-gray-200 dark:border-transparent
+              floating-surface
               rounded-xl shadow-xl
               animate-in fade-in-0 zoom-in-95
               z-50

@@ -177,7 +177,7 @@ export function ProviderSetup({ onConnect, freeCreditsExhausted }: ProviderSetup
           </p>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4 sm:p-6">
+        <div className="bg-bg-elevated rounded-2xl border border-border p-4 sm:p-6">
           <h2 className="text-lg font-semibold text-text-primary mb-2">
             Connect an AI Provider
           </h2>
@@ -223,7 +223,7 @@ export function ProviderSetup({ onConnect, freeCreditsExhausted }: ProviderSetup
                       </span>
                     )}
                     {provider.status === 'coming' && (
-                      <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400">
+                      <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-bg-inset text-gray-500 dark:text-gray-400">
                         Coming soon
                       </span>
                     )}
@@ -259,7 +259,7 @@ export function ProviderSetup({ onConnect, freeCreditsExhausted }: ProviderSetup
   // Provider setup view
   return (
     <div className="w-full max-w-md mx-auto p-4 sm:p-6">
-      <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4 sm:p-6">
+      <div className="bg-bg-elevated rounded-2xl border border-border p-4 sm:p-6">
         {/* Header with back button */}
         <div className="flex items-center gap-3 mb-6">
           <button
@@ -383,10 +383,10 @@ export function ProviderSetup({ onConnect, freeCreditsExhausted }: ProviderSetup
                 {/* Divider */}
                 <div className="relative">
                   <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-gray-200 dark:border-gray-700" />
+                    <div className="w-full border-t border-border" />
                   </div>
                   <div className="relative flex justify-center text-xs">
-                    <span className="px-2 bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400">or</span>
+                    <span className="px-2 bg-bg-elevated text-gray-500 dark:text-gray-400">or</span>
                   </div>
                 </div>
 
