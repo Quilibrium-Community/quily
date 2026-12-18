@@ -23,7 +23,7 @@
    SEMANTIC COLOR SYSTEM
    ============================================================================
    Three-tier architecture:
-   1. Primitives (raw values) - defined inline in semantic tokens
+   1. Shared blue-gray seed for neutral surfaces, with separate semantic accents
    2. Semantic tokens (purpose-based) - what we define here
    3. Component usage - classes use semantic tokens
 
@@ -33,32 +33,30 @@
 
 /* Light theme values (default) */
 :root {
+  --surface-seed: #1a1f2e;
   /* ==========================================================================
      BACKGROUNDS
      ========================================================================== */
-  --color-bg-base: #fcfcfc;           /* Main content area (near-white, lets white input pop) */
-  --color-bg-muted: #f3f4f6;          /* Sidebar, secondary areas (gray-100) */
-  --color-bg-subtle: #f9fafb;         /* Hover states, highlights (gray-50) */
-  --color-bg-elevated: #ffffff;       /* Modals, popovers, dropdowns */
-  --color-bg-inset: #f3f4f6;          /* Inputs, code blocks (gray-100) */
+  --color-bg-base: color-mix(in srgb, var(--surface-seed) 1.3%, white);
+  --color-bg-muted: color-mix(in srgb, var(--surface-seed) 5%, white);
+  --color-bg-subtle: color-mix(in srgb, var(--surface-seed) 2.5%, white);
+  --color-bg-elevated: white;
+  --color-bg-inset: color-mix(in srgb, var(--surface-seed) 6.5%, white);
+  --color-bg-floating: var(--color-bg-elevated);
+  --color-border-floating: var(--color-border-strong);
   --color-bg-overlay: rgba(0, 0, 0, 0.5); /* Backdrop overlay */
 
   /* ==========================================================================
      BORDERS
      ========================================================================== */
-  --color-border: #e5e7eb;            /* Default borders (gray-200) */
-  /* Floating surfaces (dropdowns, tooltips, dialogs, popovers) use
-     `border border-border dark:border-transparent`: light theme needs the edge
-     to separate them from the page, dark theme relies on elevation alone. */
-  --color-border-muted: #f3f4f6;      /* Subtle borders (gray-100) */
-  --color-border-strong: #d1d5db;     /* Emphasized borders (gray-300) */
-  --color-border-focus: #9ca3af;      /* Focus state borders (gray-400) */
+  --color-border: color-mix(in srgb, var(--surface-seed) 12%, white);
+  --color-border-muted: color-mix(in srgb, var(--surface-seed) 6.5%, white);
+  --color-border-strong: color-mix(in srgb, var(--surface-seed) 18%, white);
+  --color-border-focus: color-mix(in srgb, var(--surface-seed) 43%, white);
   --color-input-focus: #19336B; /* Input focus ring (matches button gradient) */
 
-  /* Chat input surface + elevation (light theme).
-     Page is #fcfcfc off-white, so the input is pure white + border to read as a distinct raised surface. */
-  --color-input-bg: #ffffff;          /* pure white — pops against off-white page */
-  --color-input-bg-focus: #ffffff;    /* stays white when focused (shadow + border carry the state) */
+  --color-input-bg: var(--color-bg-elevated);
+  --color-input-bg-focus: var(--color-bg-elevated);
   --shadow-input: 0 2px 8px -2px rgba(17, 24, 39, 0.08), 0 1px 3px -1px rgba(17, 24, 39, 0.05);
   --shadow-input-focus: 0 3px 10px -2px rgba(17, 24, 39, 0.10), 0 1px 4px -1px rgba(17, 24, 39, 0.06);
 
@@ -66,7 +64,7 @@
      TEXT
      ========================================================================== */
   --color-text-base: #111827;         /* Primary body text (gray-900) */
-  --color-text-muted: #6b7280;        /* Secondary text (gray-500) */
+  --color-text-muted: color-mix(in srgb, var(--surface-seed) 72%, white);
   --color-text-subtle: #9ca3af;       /* Tertiary/disabled text (gray-400) */
   --color-text-inverted: #ffffff;     /* Text on dark backgrounds */
   /* Brand text colors (for branded headings) */
@@ -76,10 +74,10 @@
   /* ==========================================================================
      INTERACTIVE / HOVER STATES
      ========================================================================== */
-  --color-hover: #f3f4f6;             /* Hover background (gray-100) */
-  --color-hover-strong: #e5e7eb;      /* Strong hover (gray-200) */
-  --color-active: #e5e7eb;            /* Active/pressed state (gray-200) */
-  --color-selected: #f3f4f6;          /* Selected item background */
+  --color-hover: color-mix(in srgb, var(--surface-seed) 8.5%, white);
+  --color-hover-strong: color-mix(in srgb, var(--surface-seed) 12.5%, white);
+  --color-active: color-mix(in srgb, var(--surface-seed) 16%, white);
+  --color-selected: color-mix(in srgb, var(--surface-seed) 10%, white);
 
   /* ==========================================================================
      ACCENT / BRAND COLORS
@@ -104,8 +102,8 @@
   /* ==========================================================================
      BUTTONS
      ========================================================================== */
-  --color-btn-secondary: #e5e7eb;       /* gray-200 */
-  --color-btn-secondary-hover: #d1d5db; /* gray-300 */
+  --color-btn-secondary: var(--color-hover-strong);
+  --color-btn-secondary-hover: var(--color-border-strong);
   --color-btn-danger: #dc2626;          /* red-600 */
   --color-btn-danger-hover: #b91c1c;    /* red-700 */
   --color-btn-disabled: #9ca3af;        /* gray-400 */
@@ -123,7 +121,7 @@
   /* ==========================================================================
      SKELETON / LOADING
      ========================================================================== */
-  --color-skeleton: #d1d5db;          /* gray-300 */
+  --color-skeleton: color-mix(in srgb, var(--surface-seed) 18%, white);
 
   /* ==========================================================================
      SCROLLBARS
@@ -165,26 +163,26 @@
   /* ==========================================================================
      BACKGROUNDS
      ========================================================================== */
-  --color-bg-base: #1a1f2e;           /* Main content area (custom blue-gray) */
-  --color-bg-muted: #12161f;          /* Sidebar, secondary areas (darker blue-gray) */
-  --color-bg-subtle: #1f2937;         /* Hover states, highlights (gray-800) */
-  --color-bg-elevated: #1f2937;       /* Modals, popovers, dropdowns (gray-800) */
-  --color-bg-inset: #111827;          /* Inputs, code blocks (gray-900) */
+  --color-bg-base: var(--surface-seed);
+  --color-bg-muted: color-mix(in srgb, var(--surface-seed) 72%, black);
+  --color-bg-subtle: color-mix(in srgb, var(--surface-seed) 95.5%, white);
+  --color-bg-elevated: color-mix(in srgb, var(--surface-seed) 91%, white);
+  --color-bg-inset: color-mix(in srgb, var(--surface-seed) 61%, black);
+  --color-bg-floating: color-mix(in srgb, var(--surface-seed) 82%, white);
+  --color-border-floating: transparent;
   --color-bg-overlay: rgba(0, 0, 0, 0.7); /* Backdrop overlay */
 
   /* ==========================================================================
      BORDERS
      ========================================================================== */
-  --color-border: #374151;            /* Default borders (gray-700) */
-  --color-border-muted: #1f2937;      /* Subtle borders (gray-800) */
-  --color-border-strong: #4b5563;     /* Emphasized borders (gray-600) */
-  --color-border-focus: #6b7280;      /* Focus state borders (gray-500) */
+  --color-border: color-mix(in srgb, var(--surface-seed) 87%, white);
+  --color-border-muted: color-mix(in srgb, var(--surface-seed) 94%, white);
+  --color-border-strong: color-mix(in srgb, var(--surface-seed) 77%, white);
+  --color-border-focus: color-mix(in srgb, var(--surface-seed) 62%, white);
   --color-input-focus: #3B5998; /* Input focus ring (matches button gradient) */
 
-  /* Chat input surface + elevation (dark theme).
-     Base is #1a1f2e, so the input goes lighter to lift off the page; deep black shadow adds depth. */
-  --color-input-bg: #262d3d;          /* clearly lighter than base */
-  --color-input-bg-focus: #2d3547;    /* brightens further when focused */
+  --color-input-bg: color-mix(in srgb, var(--surface-seed) 90.5%, white);
+  --color-input-bg-focus: color-mix(in srgb, var(--surface-seed) 87%, white);
   --shadow-input: 0 1px 4px -2px rgba(0, 0, 0, 0.12);
   --shadow-input-focus: 0 1px 5px -2px rgba(0, 0, 0, 0.14);
 
@@ -192,7 +190,7 @@
      TEXT
      ========================================================================== */
   --color-text-base: #f3f4f6;         /* Primary body text (gray-100) */
-  --color-text-muted: #9ca3af;        /* Secondary text (gray-400) */
+  --color-text-muted: color-mix(in srgb, var(--surface-seed) 30%, white);
   --color-text-subtle: #6b7280;       /* Tertiary/disabled text (gray-500) */
   --color-text-inverted: #111827;     /* Text on light backgrounds */
   /* Brand text colors (for branded headings) */
@@ -202,10 +200,10 @@
   /* ==========================================================================
      INTERACTIVE / HOVER STATES
      ========================================================================== */
-  --color-hover: #1f2937;             /* Hover background (gray-800) */
-  --color-hover-strong: #374151;      /* Strong hover (gray-700) */
-  --color-active: #374151;            /* Active/pressed state (gray-700) */
-  --color-selected: #1f2937;          /* Selected item background */
+  --color-hover: color-mix(in srgb, var(--surface-seed) 94%, white);
+  --color-hover-strong: color-mix(in srgb, var(--surface-seed) 87.5%, white);
+  --color-active: color-mix(in srgb, var(--surface-seed) 84%, white);
+  --color-selected: color-mix(in srgb, var(--surface-seed) 91%, white);
 
   /* ==========================================================================
      ACCENT / BRAND COLORS
@@ -230,8 +228,8 @@
   /* ==========================================================================
      BUTTONS
      ========================================================================== */
-  --color-btn-secondary: #374151;       /* gray-700 */
-  --color-btn-secondary-hover: #4b5563; /* gray-600 */
+  --color-btn-secondary: var(--color-hover-strong);
+  --color-btn-secondary-hover: var(--color-border-strong);
   --color-btn-danger: #7f1d1d;          /* red-900 */
   --color-btn-danger-hover: #991b1b;    /* red-800 */
   --color-btn-disabled: #4b5563;        /* gray-600 */
@@ -249,7 +247,7 @@
   /* ==========================================================================
      SKELETON / LOADING
      ========================================================================== */
-  --color-skeleton: #374151;          /* gray-700 */
+  --color-skeleton: color-mix(in srgb, var(--surface-seed) 81%, white);
 
   /* ==========================================================================
      SCROLLBARS
@@ -284,6 +282,11 @@
   --color-callout-warning-bg: rgba(120, 53, 15, 0.10);
   --color-callout-warning-border: rgba(252, 211, 77, 0.20);
   --color-callout-warning-text: #d4a83a; /* muted amber */
+}
+
+@utility floating-surface {
+  background-color: var(--color-bg-floating);
+  border: 1px solid var(--color-border-floating);
 }
 
 /* Register semantic colors with Tailwind */
@@ -655,6 +658,52 @@ a.link-muted:hover {
   background-color: color-mix(in srgb, var(--color-input-bg) 97%, var(--color-input-focus));
 }
 
+@media (width < 64rem) {
+  .chat-panel {
+    --chat-panel-bg: var(--color-bg-muted);
+    background-color: var(--chat-panel-bg);
+  }
+
+  .dark .chat-panel {
+    --chat-panel-bg: var(--color-bg-subtle);
+  }
+
+  .chat-panel .chat-transcript {
+    margin-bottom: calc(-1 * var(--composer-height, 0px));
+  }
+
+  .chat-panel .chat-transcript-scroll {
+    background-color: transparent;
+    padding-bottom: calc(var(--composer-height, 0px) + 2rem);
+    scroll-padding-bottom: calc(var(--composer-height, 0px) + 2rem);
+  }
+
+  .chat-panel .chat-jump {
+    bottom: calc(var(--composer-height, 0px) + 0.5rem);
+  }
+
+  .chat-panel .chat-composer {
+    position: relative;
+    z-index: 10;
+    pointer-events: none;
+    background-color: transparent;
+  }
+
+  .chat-panel .chat-composer::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -2rem 0 0;
+    background: linear-gradient(to bottom, transparent,
+      color-mix(in srgb, var(--chat-panel-bg) 75%, transparent) 2rem,
+      var(--chat-panel-bg));
+  }
+
+  .chat-panel .chat-composer form {
+    pointer-events: auto;
+  }
+}
+
 @media (pointer: coarse) {
   .chat-composer {
     --covered-bottom: max(0px, 100dvh - var(--app-height, 100dvh) - var(--app-top, 0px));
@@ -697,6 +746,14 @@ a.link-muted:hover {
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
+  --welcome-glow-alpha: 0.16;
+  background:
+    radial-gradient(ellipse 52% 72% at 38% 50%, rgb(255 110 30 / var(--welcome-glow-alpha)), transparent),
+    radial-gradient(ellipse 52% 72% at 62% 50%, rgb(150 100 235 / var(--welcome-glow-alpha)), transparent);
+}
+
+:root:not(.dark) .welcome-bg {
+  --welcome-glow-alpha: 0.2;
 }
 
 .welcome-network {
@@ -704,31 +761,5 @@ a.link-muted:hover {
   inset: 0;
   width: 100%;
   height: 100%;
-  /* Fade the grid out toward the edges */
-  mask-image: radial-gradient(ellipse at center, black 35%, transparent 85%);
-  -webkit-mask-image: radial-gradient(ellipse at center, black 35%, transparent 85%);
-}
-
-/* Soft warm/violet hue centered behind the logo + input block. Attached to
-   that block (not the screen) so it stays centered on it at any size. */
-.welcome-glow {
-  position: relative;
-}
-
-.welcome-glow::before {
-  content: '';
-  position: absolute;
-  inset: -70% -45%;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(closest-side at 38% 50%, rgba(255, 110, 30, 0.16), transparent),
-    radial-gradient(closest-side at 62% 50%, rgba(150, 100, 235, 0.16), transparent);
-}
-
-/* Light backgrounds wash out low-alpha color, so the hue needs more strength */
-:root:not(.dark) .welcome-glow::before {
-  background:
-    radial-gradient(closest-side at 38% 50%, rgba(255, 110, 30, 0.2), transparent),
-    radial-gradient(closest-side at 62% 50%, rgba(150, 100, 235, 0.2), transparent);
+  mask-image: radial-gradient(ellipse at center, black 40%, transparent 100%);
 }

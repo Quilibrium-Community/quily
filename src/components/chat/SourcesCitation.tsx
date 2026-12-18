@@ -122,6 +122,7 @@ export function SourcesCitation({ sources }: SourcesCitationProps) {
     <div className="text-base sm:text-sm">
       <button
         type="button"
+        aria-expanded={expanded}
         onClick={() => setExpanded(!expanded)}
         className="text-accent hover:text-accent-hover font-medium flex items-center gap-2 sm:gap-1 cursor-pointer py-2 sm:py-0 min-h-11 sm:min-h-0"
       >
@@ -143,7 +144,7 @@ export function SourcesCitation({ sources }: SourcesCitationProps) {
       </button>
 
       {expanded && (
-        <ul className="mt-1 space-y-0 pl-1">
+        <ul className="pl-1">
           {groupedSources.map(({ indices, source }) => {
             const parsed = parseSourceTitle(source.title);
             const sourceLabel = getSourceLabel(source.url, parsed.docType, parsed.publishedDate);
@@ -154,6 +155,21 @@ export function SourcesCitation({ sources }: SourcesCitationProps) {
             const displayTitle = parsed.docType === 'livestream_transcript'
               ? 'Livestream'
               : parsed.title;
+            const details = (
+              <>
+                <span className="w-12 shrink-0 wrap-anywhere text-right tabular-nums text-text-muted sm:w-11">[{idxStr}]</span>
+                <span className="flex min-w-0 flex-col sm:pointer-fine:flex-row sm:pointer-fine:items-baseline sm:pointer-fine:gap-1">
+                  <span className="line-clamp-2 wrap-anywhere sm:pointer-fine:line-clamp-1 sm:pointer-fine:max-w-md">
+                    {displayTitle}
+                  </span>
+                  {sourceLabel && (
+                    <span className="text-sm italic text-text-muted sm:text-xs sm:pointer-fine:shrink-0">
+                      ({sourceLabel})
+                    </span>
+                  )}
+                </span>
+              </>
+            );
 
             return (
               <li key={source.sourceId}>
@@ -162,21 +178,12 @@ export function SourcesCitation({ sources }: SourcesCitationProps) {
                     href={source.url!}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="link-unstyled text-text-secondary hover:text-accent flex items-center gap-2 sm:gap-1 py-2.5 sm:py-1 min-h-11 sm:min-h-0"
+                    className="link-unstyled flex min-h-11 items-baseline gap-2 py-1 text-text-secondary hover:text-accent sm:gap-1 sm:py-0.5 sm:pointer-fine:min-h-0"
                   >
-                    <span className="text-gray-400 dark:text-gray-500 shrink-0">
-                      [{idxStr}]
-                    </span>
-                    <span className="truncate max-w-md">
-                      {displayTitle}
-                    </span>
-                    {sourceLabel && (
-                      <span className="text-sm sm:text-xs text-gray-400 dark:text-gray-500 italic shrink-0">
-                        ({sourceLabel})
-                      </span>
-                    )}
+                    {details}
                     <svg
-                      className="w-4 h-4 sm:w-3 sm:h-3 shrink-0"
+                      aria-hidden="true"
+                      className="mt-1 size-4 shrink-0 self-start sm:mt-0 sm:size-3 sm:self-center"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -190,18 +197,8 @@ export function SourcesCitation({ sources }: SourcesCitationProps) {
                     </svg>
                   </a>
                 ) : (
-                  <span className="text-gray-500 dark:text-gray-400 flex items-center gap-2 sm:gap-1 py-2.5 sm:py-1 min-h-11 sm:min-h-0">
-                    <span className="text-gray-400 dark:text-gray-500 shrink-0">
-                      [{idxStr}]
-                    </span>
-                    <span className="truncate max-w-md">
-                      {displayTitle}
-                    </span>
-                    {sourceLabel && (
-                      <span className="text-sm sm:text-xs text-gray-400 dark:text-gray-500 italic">
-                        ({sourceLabel})
-                      </span>
-                    )}
+                  <span className="flex items-baseline gap-2 py-1 text-text-muted sm:gap-1 sm:py-0.5">
+                    {details}
                   </span>
                 )}
               </li>

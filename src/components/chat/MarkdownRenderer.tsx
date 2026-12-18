@@ -31,13 +31,7 @@ const CodeBlock = memo(function CodeBlock({
   isDark: boolean;
 }) {
   return (
-    <div className="group relative my-4 rounded-lg border border-border overflow-hidden">
-      <CopyButton
-        text={code}
-        size="sm"
-        variant="ghost"
-        className="absolute right-2 top-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity"
-      />
+    <div className="group relative my-4 overflow-hidden rounded-lg border border-border">
       <SyntaxHighlighter
         style={isDark ? oneDark : oneLight}
         language={language}
@@ -64,6 +58,7 @@ const CodeBlock = memo(function CodeBlock({
       >
         {code}
       </SyntaxHighlighter>
+      <CopyButton text={code} size="sm" variant="ghost" className="right-2 top-2 z-10 shadow-sm" />
     </div>
   );
 });
@@ -73,7 +68,7 @@ const CodeBlock = memo(function CodeBlock({
  *
  * Features:
  * - GitHub Flavored Markdown support (tables, strikethrough, etc.)
- * - Syntax highlighting for code blocks with hover-reveal copy button
+ * - Syntax highlighting for code blocks with a copy button
  * - Inline code with gray background
  * - Styled headings, lists, links, paragraphs
  * - Debounced rendering during streaming for better performance
@@ -218,7 +213,7 @@ export const MarkdownRenderer = memo(function MarkdownRenderer({
 
       th({ children }) {
         return (
-          <th className="border border-border px-4 py-2 bg-bg-subtle font-semibold text-left">
+          <th className="border border-border px-4 py-2 bg-bg-elevated font-semibold text-left">
             {children}
           </th>
         );

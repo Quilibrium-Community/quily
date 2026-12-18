@@ -184,6 +184,7 @@ test('the Free Mode composer keeps image bytes and drafts private across chat ch
     localStorage: window.localStorage,
     HTMLElement: window.HTMLElement,
     Node: window.Node,
+    CustomEvent: window.CustomEvent,
     MutationObserver: window.MutationObserver,
     getComputedStyle: window.getComputedStyle.bind(window),
     IntersectionObserver: class {
@@ -297,12 +298,15 @@ test('the Free Mode composer keeps image bytes and drafts private across chat ch
     assert.equal(bodies[0].model, undefined, 'Free Mode image requests use the server model');
     assert.equal(useConversationStore.getState().getActiveConversation()?.messages[0].hadImage, true);
     assert.ok(!JSON.stringify(Object.values(window.localStorage)).includes(jpeg));
+    assert.equal(element.querySelector('.chat-composer img'), null, 'Sending clears the composer preview');
+    assert.ok(element.querySelector('[data-chat-message] img[alt="Attached image"]'));
 
     await submit('Where are the logs?');
     assert.match(JSON.stringify(bodies[1].messages), /data:image\/jpeg;base64/);
-    assert.ok(element.querySelector('img[alt="Image attached to follow-up questions"]'));
+    assert.equal(element.querySelector('.chat-composer img'), null, 'Follow-ups do not restore the preview');
     const clear = button('Remove image from follow-up questions');
     assert.ok(clear);
+    assert.ok(clear.closest('[data-chat-message]'));
     await act(async () => clear.click());
     await submit('Where is the documentation?');
     assert.ok(!JSON.stringify(bodies[2].messages).includes(jpeg));
@@ -332,6 +336,38 @@ test('the Free Mode composer keeps image bytes and drafts private across chat ch
     assert.doesNotMatch(element.textContent ?? '', /What is Quilibrium\?/);
     assert.match(element.textContent ?? '', /Help.*Examples.*Sources/);
     window.localStorage.removeItem('show-example-questions');
+    const { default: SettingsPage } = await import('@/app/settings/page');
+    const { SidebarProvider } = await import('@/src/contexts/SidebarContext');
+    const renderSettings = () => act(async () => root.render(createElement(SidebarProvider, null, createElement(SettingsPage))));
+    const shortcutsSwitch = () => Array.from(element.querySelectorAll<HTMLButtonElement>('[role="switch"]'))
+      .find((candidate) => candidate.textContent?.trim() === 'Homepage shortcuts');
+    await renderSettings();
+    assert.equal(shortcutsSwitch()?.getAttribute('aria-checked'), 'true');
+    await act(async () => shortcutsSwitch()?.click());
+    assert.equal(shortcutsSwitch()?.getAttribute('aria-checked'), 'false');
+    await renderChat(null);
+    assert.ok(button('Show more example questions'));
+    for (const label of ['Help', 'Examples', 'Sources']) {
+      assert.ok(!Array.from(element.querySelectorAll('button')).some((candidate) => candidate.textContent === label));
+    }
+    await renderSettings();
+    assert.equal(shortcutsSwitch()?.getAttribute('aria-checked'), 'false');
+    await act(async () => shortcutsSwitch()?.click());
+    await renderChat(null);
+    const hasShortcut = (label: string) => Array.from(element.querySelectorAll('button'))
+      .some((candidate) => candidate.textContent === label);
+    const shortcutLabels = ['Help', 'Examples', 'Sources'];
+    assert.ok(shortcutLabels.every(hasShortcut));
+    window.localStorage.setItem('show-homepage-shortcuts', 'false');
+    await act(async () => window.dispatchEvent(new window.PageTransitionEvent('pageshow', { persisted: true })));
+    assert.ok(!shortcutLabels.some(hasShortcut));
+    assert.ok(button('Show more example questions'));
+    window.localStorage.removeItem('show-homepage-shortcuts');
+    await act(async () => window.dispatchEvent(new window.StorageEvent('storage', {
+      key: 'show-homepage-shortcuts',
+      storageArea: window.localStorage,
+    })));
+    assert.ok(shortcutLabels.every(hasShortcut));
     await renderChat(original);
     assert.equal(element.querySelector('textarea')?.value, 'Draft for the image chat');
     assert.ok(!JSON.stringify(Object.values(window.localStorage)).includes('Draft for'));

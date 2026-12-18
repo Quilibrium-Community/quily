@@ -124,6 +124,12 @@ All interactive elements must have a minimum touch target of **44×44px** on mob
 <a className="py-3">Nav item</a>
 ```
 
+## Surface Colors
+
+- Use the semantic surface and interaction tokens in `app/globals.css`. Derive neutral surfaces from the shared blue-gray seed. Use purpose-specific colors for brand and feedback states.
+- Check adjacent surfaces in both themes at mobile and desktop widths. Verify resting, hovered, focused, selected, and open states on their actual surrounding backgrounds. When surfaces need a visible edge, use a distinct tone, a border, or both.
+- Use `floating-surface` for dropdowns, tooltips, and dialogs. Light theme uses a subtle border where the fill needs an edge. Dark theme generally uses a lighter raised surface and a shadow without a visible border. Preserve visible keyboard focus in both themes.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
@@ -133,3 +139,5 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+*Last updated: 2026-12-18*

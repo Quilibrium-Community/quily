@@ -3,10 +3,10 @@
 import { useChatFontSize, type ChatFontSize } from '@/src/hooks/useChatFontSize';
 import { Icon } from '@/src/components/ui/Icon';
 
-const OPTIONS: { value: ChatFontSize; label: string }[] = [
-  { value: 'small', label: 'Smaller' },
-  { value: 'medium', label: 'Follow device' },
-  { value: 'large', label: 'Larger' },
+const OPTIONS: { value: ChatFontSize; label: string; iconSize: number }[] = [
+  { value: 'small', label: 'Smaller', iconSize: 14 },
+  { value: 'medium', label: 'Follow device', iconSize: 18 },
+  { value: 'large', label: 'Larger', iconSize: 22 },
 ];
 
 export function ChatFontSizeSettings() {
@@ -26,9 +26,12 @@ export function ChatFontSizeSettings() {
             onClick={() => setSize(option.value)}
             className={`flex min-h-11 min-w-11 items-center gap-3 rounded-full border px-4 py-2 text-left text-base font-medium
               focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:justify-center lg:rounded-lg lg:px-3 lg:py-3 lg:text-center lg:text-sm
-              ${size === option.value ? 'border-accent bg-accent/10 text-text-primary' : 'border-border bg-bg-elevated text-text-secondary hover:bg-hover lg:bg-transparent'}`}
+              ${size === option.value ? 'border-accent bg-accent/10 text-text-primary' : 'border-border bg-bg-elevated text-text-secondary hover:bg-hover-strong lg:bg-transparent'}`}
           >
-            {option.label}
+            <span aria-hidden="true" className="grid w-6 shrink-0 place-items-center">
+              <Icon name="type" size={option.iconSize} />
+            </span>
+            <span>{option.label}</span>
             {size === option.value && <Icon name="check" size={18} className="ml-auto shrink-0 text-accent lg:hidden" />}
           </button>
         ))}

@@ -76,7 +76,7 @@ export function ApiKeyModal({ children }: ApiKeyModalProps) {
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/70 z-50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
-        <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md border border-border dark:border-transparent bg-white dark:bg-gray-800 rounded-xl p-6 z-50 shadow-xl focus:outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95">
+        <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md floating-surface rounded-xl p-6 z-50 shadow-xl focus:outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95">
 
           <Dialog.Title className="text-lg font-semibold text-gray-900 dark:text-white">
             OpenRouter API Key
@@ -111,7 +111,7 @@ export function ApiKeyModal({ children }: ApiKeyModalProps) {
                 }}
                 placeholder="sk-or-..."
                 className={`w-full px-3 py-2 text-sm rounded-lg border
-                  bg-gray-50 dark:bg-gray-700
+                  bg-bg-inset
                   text-gray-900 dark:text-gray-100
                   placeholder-gray-400 dark:placeholder-gray-500
                   focus:outline-none focus:ring-2 focus:ring-accent
@@ -157,7 +157,7 @@ export function ApiKeyModal({ children }: ApiKeyModalProps) {
                 <button
                   onClick={handleClear}
                   className="px-4 py-2 text-sm font-medium rounded-lg cursor-pointer
-                    bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600
+                    bg-btn-secondary hover:bg-btn-secondary-hover
                     text-gray-700 dark:text-gray-300 transition-colors
                     focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2
                     dark:focus:ring-offset-gray-800"
@@ -186,7 +186,7 @@ export function ApiKeyModal({ children }: ApiKeyModalProps) {
           {/* Close button */}
           <Dialog.Close asChild>
             <button
-              className="absolute top-4 right-4 p-1 rounded cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+              className="absolute top-4 right-4 p-1 rounded cursor-pointer hover:bg-hover-strong transition-colors"
               aria-label="Close"
             >
               <svg className="w-5 h-5 text-gray-500 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">

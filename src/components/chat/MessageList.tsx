@@ -1,10 +1,10 @@
 'use client';
 
 import { useId, useLayoutEffect, useRef, useState } from 'react';
-import { NetworkBackground } from './NetworkBackground';
 import { useWelcomeEffects } from '@/src/hooks/useWelcomeEffects';
 import { useShowFollowUpQuestions } from '@/src/hooks/useShowFollowUpQuestions';
 import { useShowExampleQuestions } from '@/src/hooks/useShowExampleQuestions';
+import { useShowHomepageShortcuts } from '@/src/hooks/useShowHomepageShortcuts';
 import { MessageBubble } from './MessageBubble';
 import { ThinkingProcess, ThinkingStep } from './ThinkingProcess';
 import { useScrollAnchor } from '@/src/hooks/useScrollAnchor';
@@ -32,6 +32,8 @@ interface MessageListProps {
   onQuickAction?: (command: string) => void;
   thinkingSteps?: ThinkingStep[];
   followUpQuestions?: string[];
+  followUpImageMessageId?: string;
+  onClearFollowUpImage?: () => void;
   /** URL of auto-created GitHub issue from a correction */
   correctionIssueUrl?: string | null;
   /** RAG quality signal for confidence callout */
@@ -59,7 +61,7 @@ const exampleButtonClass = 'min-h-11 rounded-xl border border-border bg-bg-eleva
  * - Empty state for new conversations
  * - Resumes reading at the last visible message in each conversation
  */
-export function MessageList({ conversationId, quickActionsDisabled, messages, status, error, streamError, rateLimitError, onQuickAction, thinkingSteps = [], followUpQuestions = [], correctionIssueUrl, ragQuality }: MessageListProps) {
+export function MessageList({ conversationId, quickActionsDisabled, messages, status, error, streamError, rateLimitError, onQuickAction, thinkingSteps = [], followUpQuestions = [], followUpImageMessageId, onClearFollowUpImage, correctionIssueUrl, ragQuality }: MessageListProps) {
   const [exampleGroup, setExampleGroup] = useState(0);
   const exampleListId = useId();
   const { scrollRef, showJump, jumpToLatest, onWheel, onTouchStart, onTouchMove } =
@@ -71,6 +73,7 @@ export function MessageList({ conversationId, quickActionsDisabled, messages, st
   const showEffects = welcomeEffectsHydrated && welcomeEffects;
   const [showFollowUpQuestions, , followUpPreferenceHydrated] = useShowFollowUpQuestions();
   const [showExampleQuestions, , examplePreferenceHydrated] = useShowExampleQuestions();
+  const [showHomepageShortcuts, , shortcutPreferenceHydrated] = useShowHomepageShortcuts();
   const examplesVisible = examplePreferenceHydrated && showExampleQuestions;
 
   const isStreaming = status === 'streaming' || status === 'submitted';
@@ -97,17 +100,11 @@ export function MessageList({ conversationId, quickActionsDisabled, messages, st
   if (messages.length === 0 && !isStreaming) {
     return (
       <div
-        className="relative isolate flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden overscroll-contain bg-bg-base p-3 chat-scrollbar sm:p-6"
+        className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden overscroll-contain bg-bg-base p-3 chat-scrollbar sm:p-6 in-[.chat-panel]:max-lg:bg-transparent in-[.welcome-screen]:bg-transparent"
       >
-        {/* Decorative dot grid that links up near the pointer (Settings > Appearance > Home screen) */}
-        {showEffects && (
-          <div className="welcome-bg" aria-hidden="true">
-            <NetworkBackground />
-          </div>
-        )}
         {/* Centered content area */}
         <div className="relative mx-auto my-auto w-full max-w-xl py-4">
-          <div className={`${showEffects ? 'welcome-glow ' : ''}text-center text-text-muted`}>
+          <div className="text-center text-text-muted">
             <div className="flex items-start justify-center gap-1 mb-2">
               <Logo height={56} animated={showEffects} />
             </div>
@@ -134,7 +131,7 @@ export function MessageList({ conversationId, quickActionsDisabled, messages, st
                 })}
               </div>
             )}
-            {onQuickAction && (
+            {onQuickAction && shortcutPreferenceHydrated && showHomepageShortcuts && (
               <div className="mb-4 mt-4 flex flex-wrap justify-center gap-2">
                 {QUICK_ACTIONS.map((action) => (
                     <button
@@ -142,7 +139,7 @@ export function MessageList({ conversationId, quickActionsDisabled, messages, st
                       type="button"
                       disabled={quickActionsDisabled}
                       onClick={() => onQuickAction(action.command)}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 py-2 text-base text-text-secondary transition-colors enabled:hover:bg-white enabled:hover:text-text-primary enabled:hover:shadow-sm dark:enabled:hover:shadow-none dark:enabled:hover:bg-hover-strong disabled:opacity-60 sm:text-sm"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 py-2 text-base text-text-secondary transition-colors enabled:hover:bg-bg-elevated enabled:hover:text-text-primary enabled:hover:shadow-sm dark:enabled:hover:shadow-none dark:enabled:hover:bg-hover-strong disabled:opacity-60 sm:text-sm"
                     >
                       <span aria-hidden="true" className="text-accent">
                         <Icon name={action.icon} size={16} />
@@ -160,7 +157,7 @@ export function MessageList({ conversationId, quickActionsDisabled, messages, st
   }
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col">
+    <div className="chat-transcript relative flex min-h-0 flex-1 flex-col">
       <div
         ref={scrollRef}
         onWheel={onWheel}
@@ -169,7 +166,7 @@ export function MessageList({ conversationId, quickActionsDisabled, messages, st
         tabIndex={0}
         role="region"
         aria-label="Conversation messages"
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-bg-base px-4 py-5 chat-scrollbar sm:px-6 sm:py-7 [overflow-anchor:none]"
+        className="chat-transcript-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain bg-bg-base px-4 py-5 chat-scrollbar sm:px-6 sm:py-7 [overflow-anchor:none]"
       >
         <div className="mx-auto max-w-3xl">
           {messages.map((message, index) => {
@@ -188,6 +185,7 @@ export function MessageList({ conversationId, quickActionsDisabled, messages, st
                   questionMessage={message.role === 'assistant' && messages[index - 1]?.role === 'user' ? messages[index - 1] : undefined}
                   isStreaming={isCurrentlyStreaming}
                   followUpQuestions={showFollowUps ? followUpQuestions : undefined}
+                  onClearFollowUpImage={!isStreaming && message.id === followUpImageMessageId ? onClearFollowUpImage : undefined}
                   onFollowUpSelect={showFollowUps && !quickActionsDisabled ? onQuickAction : undefined}
                   correctionIssueUrl={showCorrectionIssue ? correctionIssueUrl : undefined}
                   ragQuality={showRagQuality ? ragQuality : undefined}
@@ -261,7 +259,7 @@ export function MessageList({ conversationId, quickActionsDisabled, messages, st
           jumpToLatest();
           scrollRef.current?.focus({ preventScroll: true });
         }}
-          className="absolute bottom-2 left-1/2 grid size-11 -translate-x-1/2 place-items-center rounded-full border border-border bg-bg-elevated text-text-primary shadow-md hover:bg-hover-strong">
+          className="chat-jump absolute bottom-2 left-1/2 z-20 grid size-11 -translate-x-1/2 place-items-center rounded-full border border-border bg-bg-elevated text-text-primary shadow-md hover:bg-active">
           <Icon name="arrow-down" size={20} />
         </button>
       )}

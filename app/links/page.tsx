@@ -92,7 +92,7 @@ export default function LinksPage() {
                   className="
                     link-unstyled
                     flex items-center gap-4 p-4
-                    bg-white dark:bg-gray-800
+                    bg-bg-elevated
                     border border-gray-200 dark:border-gray-700
                     rounded-lg
                     hover:border-accent/50 hover:bg-accent/5
@@ -138,7 +138,7 @@ export default function LinksPage() {
                   className="
                     link-unstyled
                     flex items-center gap-4 p-4
-                    bg-white dark:bg-gray-800
+                    bg-bg-elevated
                     border border-gray-200 dark:border-gray-700
                     rounded-lg
                     hover:border-accent/50 hover:bg-accent/5

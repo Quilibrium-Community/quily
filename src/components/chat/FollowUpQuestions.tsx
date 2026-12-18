@@ -55,7 +55,7 @@ export const FollowUpQuestions = memo(function FollowUpQuestions({
                     ? 'bg-accent/10 border-accent text-accent cursor-default'
                     : isDisabled
                     ? 'border-border text-text-muted opacity-50 cursor-not-allowed'
-                    : 'border-border hover:bg-hover hover:border-border-strong text-text-muted cursor-pointer'
+                    : 'border-border hover:bg-hover-strong hover:border-border-strong text-text-muted cursor-pointer'
                 }
               `}
             >

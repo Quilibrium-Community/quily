@@ -6,7 +6,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { Icon } from '@/src/components/ui/Icon';
 import { useConversationStore, type Conversation } from '@/src/stores/conversationStore';
 
-const menuItem = 'flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 text-base lg:min-h-8 lg:gap-2.5 lg:px-2.5 outline-none data-[highlighted]:bg-text-primary/10 lg:text-sm';
+const menuItem = 'flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 text-base lg:min-h-8 lg:gap-2.5 lg:px-2.5 outline-none data-[highlighted]:bg-hover-strong dark:data-[highlighted]:bg-bg-base/50 lg:text-sm';
 
 export function ConversationActions({ conversation, inHeader, onStartSelection, children }: {
   conversation: Conversation;
@@ -68,12 +68,18 @@ export function ConversationActions({ conversation, inHeader, onStartSelection, 
                 ref={triggerRef}
                 type="button"
                 aria-label={`Chat options for ${conversation.title}`}
-                className={`grid size-11 shrink-0 place-items-center hover:text-text-primary
+                className={`group grid size-11 shrink-0 place-items-center hover:text-text-primary
                   ${inHeader
                     ? 'rounded-full text-text-primary hover:bg-hover focus-visible:bg-hover data-[state=open]:bg-hover'
-                    : 'rounded-lg text-text-muted lg:size-7 lg:rounded-md hover:bg-text-primary/15 focus-visible:bg-text-primary/15 data-[state=open]:bg-text-primary/15 data-[state=open]:text-text-primary'}`}
+                    : 'rounded-md text-text-muted lg:size-7 data-[state=open]:text-text-primary'}`}
               >
-                <Icon name={inHeader ? 'more-vertical' : 'more-horizontal'} size={inHeader ? 22 : 18} />
+                {inHeader ? (
+                  <Icon name="more-vertical" size={22} />
+                ) : (
+                  <span className="grid size-7 place-items-center rounded-md group-hover:bg-hover-strong group-focus-visible:bg-hover-strong group-data-[state=open]:bg-hover-strong">
+                    <Icon name="more-horizontal" size={18} />
+                  </span>
+                )}
               </button>
             </DropdownMenu.Trigger>
             <DropdownMenu.Portal>
@@ -85,7 +91,7 @@ export function ConversationActions({ conversation, inHeader, onStartSelection, 
                 onCloseAutoFocus={(event) => {
                   if (!triggerRef.current?.isConnected) event.preventDefault();
                 }}
-                className="z-[65] min-w-44 rounded-xl border border-border dark:border-transparent bg-bg-elevated p-1 text-text-primary shadow-xl"
+                className="z-[65] min-w-44 rounded-xl floating-surface p-1 text-text-primary shadow-xl"
               >
                 <DropdownMenu.Item className={menuItem} onSelect={() => togglePinned(conversation.id)}>
                   <Icon name={conversation.pinned ? 'lucide:pin-off' : 'lucide:pin'} size={18} />
@@ -99,7 +105,7 @@ export function ConversationActions({ conversation, inHeader, onStartSelection, 
                     <Icon name="check-square" size={18} /> Select chats
                   </DropdownMenu.Item>
                 )}
-                <DropdownMenu.Item className={`${menuItem} text-error`} onSelect={() => setDeleteOpen(true)}>
+                <DropdownMenu.Item className={`${menuItem} text-red-700 dark:text-red-300`} onSelect={() => setDeleteOpen(true)}>
                   <Icon name="trash-2" size={18} /> Delete
                 </DropdownMenu.Item>
               </DropdownMenu.Content>
@@ -113,7 +119,7 @@ export function ConversationActions({ conversation, inHeader, onStartSelection, 
           <Dialog.Content onCloseAutoFocus={(event) => {
             event.preventDefault();
             triggerRef.current?.focus();
-          }} className="fixed left-1/2 top-[calc(var(--app-top,0px)+var(--app-height,100dvh)/2)] z-[70] max-h-[calc(var(--app-height,100dvh)-1rem)] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-border dark:border-transparent bg-bg-elevated p-5 shadow-xl">
+          }} className="fixed left-1/2 top-[calc(var(--app-top,0px)+var(--app-height,100dvh)/2)] z-[70] max-h-[calc(var(--app-height,100dvh)-1rem)] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl floating-surface p-5 shadow-xl">
             <Dialog.Title className="text-lg font-semibold">Delete chat?</Dialog.Title>
             <Dialog.Description className="mt-2 wrap-anywhere text-base text-text-muted sm:text-sm">
               This will permanently delete &quot;{conversation.title}&quot;.

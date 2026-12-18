@@ -41,7 +41,7 @@ export function ThemeToggle() {
       className="
         p-2 rounded-lg
         text-gray-600 dark:text-gray-400
-        hover:bg-gray-200 dark:hover:bg-gray-700
+        hover:bg-hover-strong
         hover:text-gray-900 dark:hover:text-gray-100
         transition-colors
       "

@@ -20,6 +20,7 @@ interface MessageBubbleProps {
   isStreaming?: boolean;
   followUpQuestions?: string[];
   onFollowUpSelect?: (question: string) => void;
+  onClearFollowUpImage?: () => void;
   /** URL of auto-created GitHub issue from a correction */
   correctionIssueUrl?: string;
   /** RAG quality signal for confidence callout */
@@ -136,6 +137,7 @@ export const MessageBubble = memo(function MessageBubble({
   isStreaming = false,
   followUpQuestions,
   onFollowUpSelect,
+  onClearFollowUpImage,
   correctionIssueUrl,
   ragQuality,
 }: MessageBubbleProps) {
@@ -157,13 +159,19 @@ export const MessageBubble = memo(function MessageBubble({
     const image = message.parts.find(part => part.type === 'file');
     return (
       <div className="flex justify-end mb-6">
-        <div className="min-w-0 max-w-[85%] rounded-3xl rounded-br-md bg-bg-inset px-4 py-3 text-text-primary dark:bg-bg-elevated sm:max-w-[70%]">
+        <div className="min-w-0 max-w-[85%] rounded-3xl rounded-br-md bg-hover-strong px-4 py-3 text-text-primary sm:max-w-[70%] lg:bg-bg-inset lg:dark:bg-bg-elevated">
           {image ? (
             <img src={image.url} alt="Attached image" className="mb-2 max-h-56 max-w-full rounded-lg object-contain" />
           ) : hasImageAttachment(message) && (
             <p className="mb-2 text-sm text-text-subtle sm:text-xs">Image no longer available for follow-ups</p>
           )}
           <p className="whitespace-pre-wrap wrap-anywhere leading-relaxed" style={{ fontSize: 'calc(0.9375rem * var(--chat-font-scale, 1))' }}>{textContent}</p>
+          {image && onClearFollowUpImage && (
+            <button type="button" aria-label="Remove image from follow-up questions" onClick={onClearFollowUpImage}
+              className="min-h-11 rounded-md text-left text-sm text-text-primary underline decoration-current/40 underline-offset-2 hover:decoration-current focus-visible:outline-2 focus-visible:outline-input-focus sm:text-xs">
+              Remove image from follow-up questions
+            </button>
+          )}
         </div>
       </div>
     );
@@ -188,7 +196,7 @@ export const MessageBubble = memo(function MessageBubble({
 
       {/* Sources - show above footer */}
       {!isStreaming && sources.length > 0 && (
-        <div className="mt-4">
+        <div className="mt-2">
           <SourcesCitation sources={sources} />
         </div>
       )}
