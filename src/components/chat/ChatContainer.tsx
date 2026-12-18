@@ -8,10 +8,11 @@ import { MessageList } from './MessageList';
 import { ChatInput } from './ChatInput';
 import { ProviderSetup } from './ProviderSetup';
 import { ChatSkeleton } from '@/src/components/ui/Skeleton';
-import { useConversationStore, Message } from '@/src/stores/conversationStore';
+import { useConversationStore } from '@/src/stores/conversationStore';
 import { useChutesSession } from '@/src/hooks/useChutesSession';
 import { useLocalStorage } from '@/src/hooks/useLocalStorage';
 import { getChutesExternalApiKey } from '@/src/lib/chutesApiKey';
+import { persistMessage, restoreMessage } from './messagePersistence';
 import {
   hasImageAttachment,
   hasImageBytes,
@@ -75,31 +76,6 @@ function extractPriorityDocIds(messages: UIMessage[]): number[] {
   return [...new Set(docIds)];
 }
 
-function restoreMessages(stored: Message[]): UIMessage[] {
-  return stored.map((msg) => {
-    const parts: UIMessage['parts'] = [{ type: 'text', text: msg.content }];
-
-    // Reconstruct source-url parts if sources were saved
-    if (msg.sources && msg.sources.length > 0) {
-      for (const source of msg.sources) {
-        parts.push({
-          type: 'source-url',
-          sourceId: source.sourceId,
-          url: source.url,
-          title: source.title,
-        } as UIMessage['parts'][number]);
-      }
-    }
-
-    return {
-      id: msg.id,
-      role: msg.role,
-      metadata: msg.hadImage ? { hadImage: true } : undefined,
-      parts,
-    };
-  });
-}
-
 /**
  * Main chat container orchestrating useChat hook with UI components.
  *
@@ -126,7 +102,7 @@ export function ChatContainer({
   const [storedConversation] = useState(() =>
     useConversationStore.getState().conversations.find((conversation) => conversation.id === conversationId)
   );
-  const [initialMessages] = useState(() => restoreMessages(storedConversation?.messages ?? []));
+  const [initialMessages] = useState(() => (storedConversation?.messages ?? []).map(restoreMessage));
 
   // Effective conversation id. Seeded from the prop, but when the user sends the
   // first message from the empty state (prop is null) we create the conversation
@@ -457,38 +433,7 @@ export function ChatContainer({
 
     const doUpdate = () => {
       if (!useConversationStore.getState().conversations.some(({ id }) => id === persistId)) return;
-      // Convert UIMessage to store Message format
-      const storeMessages: Message[] = messages.map((msg) => {
-        // Extract text from parts
-        const textContent =
-          msg.parts
-            ?.filter(
-              (part): part is { type: 'text'; text: string } =>
-                part.type === 'text'
-            )
-            .map((part) => part.text)
-            .join('') || '';
-
-        // Extract sources from parts
-        const sources = msg.parts
-          ?.filter(
-            (part): part is { type: 'source-url'; sourceId: string; url: string; title?: string } =>
-              part.type === 'source-url'
-          )
-          .map((part) => ({
-            sourceId: part.sourceId,
-            url: part.url,
-            title: part.title,
-          }));
-
-        return {
-          id: msg.id,
-          role: msg.role as 'user' | 'assistant',
-          content: textContent,
-          hadImage: hasImageAttachment(msg) || undefined,
-          sources: sources && sources.length > 0 ? sources : undefined,
-        };
-      });
+      const storeMessages = messages.map(persistMessage);
 
       // Attach ragQuality to the last assistant message so it persists across sessions
       if (ragQuality) {

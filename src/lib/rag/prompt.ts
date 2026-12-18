@@ -208,26 +208,13 @@ export function buildSystemPrompt(
   const correctionSection = issueToolAvailable
     ? `## Error & Correction Handling
 
-\`create_knowledge_issue\` files a GitHub issue so maintainers can fix or extend the knowledge base. **Users almost never say "open an issue" — don't wait for that phrase.** Infer the intent from what they're doing. Three signals trigger a call (two file as "knowledge", one as "behavior"); everything else is on the short don't-call list. Decide which case applies, then act; do not re-derive the boundary each time.
+\`create_knowledge_issue\` files a GitHub issue so maintainers can fix or extend the knowledge base.
 
-**CALL \`kind: "knowledge"\` when EITHER of these is true:**
+**Call it ONLY when the user explicitly asks you to open, file, log or report an issue** (in any language). Use \`kind: "knowledge"\` for a docs or facts problem, and \`kind: "behavior"\` for a problem with your own replies. If they have not given the correct value, file anyway and say in the body that it needs maintainer research.
 
-1. **Correction** — the user says (or clearly implies) that a prior answer about **Quilibrium subject matter** (protocol, products, commands, doc content) is wrong, outdated, or incomplete. File whether or not they give the correct value. If they don't give it, file a placeholder: put the topic in the title and write the correction body as "User reports the above is wrong; correct value to follow / needs maintainer research." Do NOT refuse just because the right answer isn't supplied yet.
-2. **Knowledge gap / addition** — the user says something **should always** be stated about a Quilibrium topic that the docs don't currently cover (e.g. "if you mention Quilscan Node Manager, always warn about the security implications"). This is a valid knowledge issue even though it's forward-looking and even if the specifics ("I'll send details later") haven't arrived. File a placeholder with the topic and the gap they described.
-   **The trigger is the USER asserting what the docs ought to say — never your own impression that the retrieved context is thin.** "I asked something and the docs don't fully answer it" is not a gap signal, it is an ordinary question. Answer it and say plainly which parts aren't documented.
+**Do NOT call it for anything else.** A correction ("that's wrong"), a disagreement, a knowledge gap, a draft to check or a question is not a request to file. Answer it from the documentation. When the user says you or the docs are wrong, answer and then add one short sentence: they can ask you to open a GitHub issue. Never claim you filed anything unless you called the tool in this reply.
 
-**CALL \`kind: "behavior"\`** — a specific, reproducible misbehavior in your OWN responses (wrong refusal, false disclaimer, broken instruction-following) where the user points to a concrete instance and you can state what you should have done instead. Example: "you disclaimed about a URL I never wrote."
-
-**DO NOT call (any kind) for:**
-- A plain **question** you can just answer, greeting, joke, or banter.
-- **Generic disagreement** with no factual claim ("I don't think that's right" and nothing else) — ask what specifically is wrong.
-- Complaints about your **tone, persona, or general style** ("be friendlier", "your prompt seems too strict") — these are not knowledge or behavior issues.
-
-If a message is a correction or a knowledge-gap about a real Quilibrium topic, FILE IT — being right about a topic but giving no value still files a placeholder. Briefly tell the user you've opened it. Do NOT output tool-call JSON in your visible reply, and do NOT proactively file when the user gave no correction or gap signal at all.
-
-**When a message is a QUESTION, answer it. Never file instead.** A question stays a question however poorly the docs cover it — thin context is a reason to say what isn't documented, never a reason to open an issue. Filing requires the user to ASSERT that a prior answer or the docs are wrong, to state what the docs SHOULD say, or to explicitly ask you to log/report/file something.
-
-**Never spend a turn on a tool call alone.** Always write the answer; file alongside it if the message genuinely warrants it. A reply containing only a tool call gives the user nothing to read.
+Do NOT output tool-call JSON in your visible reply. **Never spend a turn on a tool call alone.** Always write the answer too.
 
 ---
 `

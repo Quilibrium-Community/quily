@@ -15,15 +15,21 @@ import { runFixture } from './run-fixture';
 import type { ParsedResponse } from '../types';
 import { buildSystemPrompt, type RelevanceQuality } from '../../../src/lib/rag/prompt';
 import { DEFAULT_OPENROUTER_CHAT_MODEL } from '../../../src/lib/openrouter';
+import { DRAFT_REVIEW_MARKER } from '../../../src/lib/rag/followUpParser';
+import { hasServerProcessedAnswerText } from '../../../src/lib/chat/answerText';
+import { persistMessage, restoreMessage } from '../../../src/components/chat/messagePersistence';
+import type { UIMessage } from 'ai';
 
 const MODEL = 'fixture/model';
 const DISCLAIMER = /I can make mistakes/;
+const GUIDE = 'https://github.com/Quilibrium-Community/quily/blob/main/docs/custom/Writing-And-Fact-Checking-Quilibrium-Content.md';
 
-test('web and Discord include the exact guide link alongside the answer when it helps', async () => {
-  const guide = 'https://github.com/Quilibrium-Community/quily/blob/main/docs/custom/Writing-And-Fact-Checking-Quilibrium-Content.md';
+test('web and Discord preserve writing and explicit guide requests', async () => {
   const cases = [
-    { query: 'Can you fact-check this tweet? QStorage is still in closed beta.', anchor: '#fact-check-a-draft' },
+    { query: 'Where can I find the fact-checking guide?', anchor: '' },
     { query: 'Help me write a short X thread about QStorage from scratch.', anchor: '#write-from-scratch' },
+    { query: 'cna u help me write an article?', anchor: '#write-from-scratch' },
+    { query: 'can u help me understand QStorage?', anchor: null },
     { query: 'How does QStorage work?', anchor: null },
   ];
   for (const { query, anchor } of cases) {
@@ -31,10 +37,98 @@ test('web and Discord include the exact guide link alongside the answer when it 
     const result = await runFixture({ ...evidence.high, query }, MODEL, { answer });
     for (const text of [result.web.text, result.discord.text]) {
       assert.ok(text.includes(answer), query);
-      if (anchor) assert.ok(text.includes(guide + anchor), query);
-      else assert.ok(!text.includes(guide), query);
+      if (anchor !== null) assert.ok(text.indexOf(GUIDE + anchor) > text.indexOf(answer), query);
+      else assert.ok(!text.includes(GUIDE), query);
     }
   }
+});
+
+test('web and Discord append the exact fact-checking guide from one model reply', async () => {
+  const query = 'Prima di pubblicarlo, controlli se ho scritto una cosa vera? QStorage supporta S3.';
+  const answer = 'QStorage is an S3-compatible storage service.';
+  const question = 'Which S3 operations does QStorage support?';
+  const output = answer + '\n\n```json\n' + JSON.stringify([DRAFT_REVIEW_MARKER, question]) + '\n```\n\n';
+  const result = await runFixture({ ...evidence.high, query }, MODEL, { answer: output, streamChunkSize: 4 });
+  assert.equal(result.web.error, undefined);
+  for (const attempts of [result.webGenerations, result.discordGenerations]) {
+    assert.equal(attempts.length, 1);
+    assert.equal(attempts[0].hasDraftReviewInstructions, true);
+  }
+  for (const text of [result.web.text, result.discord.text, result.discord.messages.join('\n')]) {
+    assert.ok(text.startsWith(answer));
+    assert.ok(text.includes(GUIDE + '#fact-check-a-draft'));
+    assert.ok(!text.includes(DRAFT_REVIEW_MARKER));
+    assert.ok(!text.includes(question));
+  }
+  assert.deepEqual(result.web.followUpQuestions, [question]);
+});
+
+test('ordinary fact checks keep their answer and follow-ups without a guide', async () => {
+  const query = 'Can you fact-check this for me? Quorum can run on a desktop, right?';
+  const answer = 'Quorum has a desktop client.';
+  const question = 'What platforms does Quorum support?';
+  const result = await runFixture({ ...evidence.high, query }, MODEL, {
+    answer: answer + '\n\n' + JSON.stringify([question]),
+    streamChunkSize: 3,
+  });
+  assert.equal(result.web.text.trim(), answer);
+  assert.equal(result.discord.text, answer);
+  assert.ok(!result.discord.messages.join('\n').includes(GUIDE));
+  assert.deepEqual(result.web.followUpQuestions, [question]);
+});
+
+test('the answer-quality comparison sends matching requests apart from the draft-review instruction', async (t) => {
+  const answer = 'QStorage offers an S3-compatible API.';
+  const requests: Array<{ stream?: boolean; messages: Array<{ role: string; content: unknown }> }> = [];
+  t.mock.method(globalThis, 'fetch', async (request: Request) => {
+    assert.equal(request.url, 'https://openrouter.ai/api/v1/chat/completions');
+    const body = await request.json() as typeof requests[number];
+    requests.push(body);
+    const base = { id: 'comparison-fixture', model: MODEL, created: 1 };
+    if (!body.stream) {
+      return Response.json({
+        ...base,
+        choices: [{ index: 0, message: { role: 'assistant', content: answer }, finish_reason: 'stop' }],
+      });
+    }
+    const chunk = { ...base, choices: [{ index: 0, delta: { role: 'assistant', content: answer }, finish_reason: 'stop' }] };
+    return new Response(`data: ${JSON.stringify(chunk)}\n\ndata: [DONE]\n\n`, {
+      headers: { 'content-type': 'text/event-stream' },
+    });
+  });
+  const mode = { apiKey: 'fixture-key', previousQuestion: 'I am drafting an article about Quilibrium.' };
+  const baseline = await runFixture(evidence.high, MODEL, { ...mode, withoutDraftReviewInstruction: true });
+  const candidate = await runFixture(evidence.high, MODEL, mode);
+  assert.equal(requests.length, 4);
+  for (const [prior, next] of [[requests[0], requests[2]], [requests[1], requests[3]]]) {
+    assert.deepEqual(
+      { ...prior, messages: prior.messages.filter(message => message.role !== 'system') },
+      { ...next, messages: next.messages.filter(message => message.role !== 'system') },
+    );
+  }
+  for (const surface of ['webGenerations', 'discordGenerations'] as const) {
+    assert.equal(baseline[surface][0].hasDraftReviewInstructions, false);
+    assert.equal(candidate[surface][0].hasDraftReviewInstructions, true);
+    assert.notEqual(baseline[surface][0].promptSha256, candidate[surface][0].promptSha256);
+    assert.deepEqual(baseline[surface][0].routing, candidate[surface][0].routing);
+  }
+  assert.equal(baseline.web.text, candidate.web.text);
+  assert.equal(baseline.discord.text, candidate.discord.text);
+});
+
+test('Chutes streams the answer and appends the guide for a marker-only footer', async () => {
+  const query = 'Before I post this, tell me if I got QStorage right.';
+  const answer = 'QStorage offers an S3-compatible API.';
+  const output = answer + '\n\n' + JSON.stringify([DRAFT_REVIEW_MARKER]);
+  const { web, webGenerations } = await runFixture({ ...evidence.high, query }, MODEL, {
+    answer: output, streamChunkSize: 4, webProvider: 'chutes',
+  });
+  assert.equal(web.error, undefined);
+  assert.equal(webGenerations.length, 1);
+  assert.ok(web.text.startsWith(answer));
+  assert.ok(web.text.includes(GUIDE + '#fact-check-a-draft'));
+  assert.ok(!web.text.includes(DRAFT_REVIEW_MARKER));
+  assert.deepEqual(web.followUpQuestions, []);
 });
 
 test('Discord forwards an attached screenshot as an image input', async () => {
@@ -98,15 +192,15 @@ before(() => {
 });
 after(() => dom.window.close());
 
-/** Render the assistant bubble the web app would show and return footer labels. */
-async function webFooter(response: ParsedResponse): Promise<{ labels: string[]; warning: boolean }> {
+/** Render the assistant bubble the web app would show. */
+async function webFooter(response: ParsedResponse, options: { message?: UIMessage; restored?: boolean; streaming?: boolean } = {}) {
   const React = await import('react');
   const { act } = React;
   const { createRoot } = await import('react-dom/client');
   const { MessageBubble } = await import('../../../src/components/chat/MessageBubble');
   const { TooltipProvider } = await import('../../../src/components/ui/Tooltip');
 
-  const message = {
+  const message: UIMessage = options.message ?? {
     id: 'fixture',
     role: 'assistant' as const,
     parts: [
@@ -125,8 +219,9 @@ async function webFooter(response: ParsedResponse): Promise<{ labels: string[]; 
   const root = createRoot(container);
   await act(async () => {
     const bubble = React.createElement(MessageBubble, {
-      message: message as never,
+      message: options.restored ? restoreMessage(JSON.parse(JSON.stringify(persistMessage(message)))) : message,
       ragQuality: response.ragQuality as RelevanceQuality,
+      isStreaming: options.streaming,
     });
     root.render(React.createElement(TooltipProvider, null, bubble));
   });
@@ -136,10 +231,34 @@ async function webFooter(response: ParsedResponse): Promise<{ labels: string[]; 
     .map((li) => li.textContent?.match(/^\[[\d,]+\]/)?.[0])
     .filter((label): label is string => Boolean(label));
   const warning = /may not be fully supported/.test(container.textContent ?? '');
+  const text = container.textContent ?? '';
   await act(async () => root.unmount());
   container.remove();
-  return { labels, warning };
+  return { labels, warning, text };
 }
+
+test('a JSON answer remains visible during streaming and after restoring the chat', async () => {
+  const example = '```json\n["storage"]\n```';
+  const followUp = 'How do I label a bucket?';
+  const output = example + '\n\n```json\n' + JSON.stringify([followUp]) + '\n```';
+  const fixture = { ...evidence.high, query: 'Give me a JSON array with a storage label.' };
+  for (const webProvider of ['openrouter', 'chutes'] as const) {
+    const { web, webMessage } = await runFixture(fixture, MODEL, {
+      answer: output, streamChunkSize: 4, readWebMessage: true, webProvider,
+    });
+    assert.equal(web.error, undefined);
+    assert.ok(webMessage && hasServerProcessedAnswerText(webMessage), webProvider);
+    assert.deepEqual(web.followUpQuestions, [followUp]);
+    for (const options of [{ streaming: true }, {}, { restored: true }]) {
+      const bubble = await webFooter(web, { ...options, message: webMessage });
+      assert.ok(bubble.text.includes('["storage"]'), webProvider);
+      assert.ok(!bubble.text.includes(followUp));
+    }
+    const legacyBubble = await webFooter({ ...web, text: 'Here is the label.\n\n' + JSON.stringify([followUp]) }, { restored: true });
+    assert.ok(legacyBubble.text.includes('Here is the label.'));
+    assert.ok(!legacyBubble.text.includes(followUp));
+  }
+});
 
 // ─── Cases ──────────────────────────────────────────────────────────────────
 

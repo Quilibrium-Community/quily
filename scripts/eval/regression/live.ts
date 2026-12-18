@@ -10,9 +10,10 @@
  *
  * Usage:
  *   python D:/scripts/skill-run.py --env OPENROUTER_API_KEY -- \
- *     yarn test:live --model <openrouter-model-id> [--runs 2]
+ *     yarn test:live --model <openrouter-model-id> [--runs 2] [--compare-draft-prompt]
  * The system prompt is whatever the working tree contains, so run this on the
- * branch that changes the prompt. Exit code 1 means the candidate regressed.
+ * branch that changes the prompt. The comparison also runs and grades answers
+ * with the draft-review instruction removed.
  */
 import { generateObject } from 'ai';
 import { createOpenRouter } from '@openrouter/ai-sdk-provider';
@@ -71,9 +72,18 @@ Pass only if the answer meets the expected behavior and every claim attached to 
   return object;
 }
 
+async function grade(apiKey: string, fixture: EvidenceFixture, answer: string) {
+  if (!answer.trim()) return { problems: ['empty answer'], reasoning: '' };
+  const problems = citationProblems(fixture, answer);
+  const verdict = await judge(apiKey, fixture, answer);
+  if (!verdict.passed) problems.push(`judge: ${verdict.reasoning}`);
+  return { problems, reasoning: verdict.reasoning };
+}
+
 async function main() {
   const model = arg('model');
   const runs = Number(arg('runs') ?? 1);
+  const compareDraftPrompt = process.argv.includes('--compare-draft-prompt');
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (!model || model.startsWith('--')) throw new Error('Pass --model <openrouter-model-id>');
   // A typo here must not turn into "0 answers checked, all passed".
@@ -81,11 +91,18 @@ async function main() {
   if (!apiKey) throw new Error('OPENROUTER_API_KEY is not set');
 
   let failures = 0;
+  let paired = 0;
+  let baselineFailures = 0;
+  let regressions = 0;
   for (let run = 1; run <= runs; run++) {
     for (const fixture of Object.values(evidence)) {
       let result;
+      let baseline;
       try {
         result = await runFixture(fixture, model, { apiKey });
+        if (compareDraftPrompt) {
+          baseline = await runFixture(fixture, model, { apiKey, withoutDraftReviewInstruction: true });
+        }
       } catch (error) {
         // Count it and keep going, so one 429 doesn't hide the other fixtures.
         failures += 2;
@@ -93,19 +110,31 @@ async function main() {
         continue;
       }
       const served = result.webGenerations.at(-1);
-      const answers = { web: result.web.text, discord: result.discord.text };
-      for (const [surface, text] of Object.entries(answers)) {
-        const problems = text.trim() ? citationProblems(fixture, text) : ['empty answer'];
-        const verdict = text.trim() ? await judge(apiKey, fixture, text) : { passed: false, reasoning: 'empty answer' };
-        if (!verdict.passed) problems.push(`judge: ${verdict.reasoning}`);
+      for (const surface of ['web', 'discord'] as const) {
+        const text = result[surface].text;
+        const { problems, reasoning } = await grade(apiKey, fixture, text);
         failures += problems.length ? 1 : 0;
         const label = `${problems.length ? 'FAIL' : 'PASS'} run ${run} ${fixture.quality.padEnd(4)} ${surface.padEnd(7)}`;
-        console.log(`${label} ${problems.join('; ') || verdict.reasoning}`);
+        console.log(`${label} ${problems.join('; ') || reasoning}`);
         if (problems.length) console.log(`  answer: ${text.replace(/\s+/g, ' ').slice(0, 400)}`);
+        if (baseline) {
+          const generations = surface === 'web' ? 'webGenerations' : 'discordGenerations';
+          if (baseline[generations].at(-1)?.servedModel !== result[generations].at(-1)?.servedModel) {
+            failures++;
+            console.log('  INCONCLUSIVE: serving model changed between the baseline and candidate');
+            continue;
+          }
+          const prior = await grade(apiKey, fixture, baseline[surface].text);
+          paired++;
+          if (prior.problems.length) baselineFailures++;
+          if (!prior.problems.length && problems.length) regressions++;
+          console.log(`  baseline: ${prior.problems.join('; ') || 'passed'}`);
+        }
       }
       console.log(`  served by ${served?.servedModel}, system prompt sha256 ${served?.promptSha256.slice(0, 12)}`);
     }
   }
+  if (compareDraftPrompt) console.log(JSON.stringify({ paired, baselineFailures, regressions }));
   console.log(failures ? `\n${failures} answer(s) failed for ${model}` : `\nAll answers passed for ${model}`);
   process.exit(failures ? 1 : 0);
 }

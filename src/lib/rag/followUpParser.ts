@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+export const DRAFT_REVIEW_MARKER = '__QUILY_FACT_CHECK_DRAFT__';
+
 /**
  * Zod schema for validating follow-up questions
  * - Array of 1-5 strings
@@ -15,6 +17,8 @@ export interface FollowUpParseResult {
   cleanText: string;
   /** Extracted follow-up questions, or null if none found/valid */
   questions: string[] | null;
+  /** The model identified a request to fact-check a draft for publication. */
+  draftReview: boolean;
 }
 
 /**
@@ -22,13 +26,13 @@ export interface FollowUpParseResult {
  * Matches: ```json\n["q1", "q2"]\n```
  * Non-greedy, looks for array content
  */
-const JSON_CODE_FENCE_REGEX = /```json\s*\n?\s*(\[[\s\S]*?\])\s*\n?```\s*$/;
+const JSON_CODE_FENCE_REGEX = /(?:^|\n)[ \t]*```json\s*(\[(?:(?!```)[\s\S])*?\])\s*(?:`{1,3}\s*)?$/i;
 
 /**
  * Fallback regex for when the LLM omits code fences.
  * Matches: json\n["q1", "q2"] or just a bare JSON array at end of response.
  */
-const BARE_JSON_REGEX = /\n\s*(?:json\s*\n\s*)?(\["\s*[\s\S]*?"\s*\])\s*$/;
+const BARE_JSON_REGEX = /(?:^|\n)\s*(?:json\s*\n\s*)?(\[\s*"(?:[^"\\]|\\[\s\S])*"(?:[^"\[\]]|"(?:[^"\\]|\\[\s\S])*")*\])\s*$/i;
 
 /**
  * Catch "Follow-Up:" / "Follow Up:" markdown sections the LLM sometimes produces
@@ -39,6 +43,24 @@ const BARE_JSON_REGEX = /\n\s*(?:json\s*\n\s*)?(\["\s*[\s\S]*?"\s*\])\s*$/;
  *   Follow Up:\n1. Q1\n2. Q2
  */
 const FOLLOWUP_SECTION_REGEX = /\n*\s*\*{0,2}Follow[- ]?Up:?\*{0,2}\s*\n[\s\S]*$/i;
+
+/** Strip the reserved marker even when a model echoes it as prose. */
+export function stripDraftReviewMarker(text: string): string {
+  return text.replaceAll(DRAFT_REVIEW_MARKER, '');
+}
+
+// A truncated footer may have an incomplete marker and no closing bracket.
+const TRUNCATED_DRAFT_FOOTER = /(?:^|\n)\s*(?:(?:```)?json\s*)?\[\s*"__QUILY_[\s\S]*$/i;
+const PARTIAL_FIRST_ENTRY = /(?:^|\n)\s*(?:(?:```)?json\s*)?\[\s*"([^"\r\n]*)$/i;
+const PARTIAL_FENCED_ARRAY = /(?:^|\n)[ \t]*```json[ \t]*\r?\n\s*\[\s*(?:"(?:(?!```)[\s\S])*)?$/i;
+
+function matchFollowUpArray(text: string): RegExpMatchArray | null {
+  return text.match(JSON_CODE_FENCE_REGEX) || text.match(BARE_JSON_REGEX);
+}
+
+export function hasCompleteFollowUpFooter(text: string): boolean {
+  return matchFollowUpArray(text) !== null || FOLLOWUP_SECTION_REGEX.test(text);
+}
 
 /**
  * Parse follow-up questions from LLM response.
@@ -62,44 +84,54 @@ const FOLLOWUP_SECTION_REGEX = /\n*\s*\*{0,2}Follow[- ]?Up:?\*{0,2}\s*\n[\s\S]*$
  */
 export function parseFollowUpQuestions(text: string): FollowUpParseResult {
   // Try fenced format first, then fall back to bare JSON array
-  const match = text.match(JSON_CODE_FENCE_REGEX) || text.match(BARE_JSON_REGEX);
+  const match = matchFollowUpArray(text);
 
   if (!match) {
     // Last resort: strip "Follow-Up:" markdown sections entirely.
     // These don't contain parseable JSON, so we just remove the block.
-    const sectionMatch = text.match(FOLLOWUP_SECTION_REGEX);
-    if (sectionMatch) {
-      return { cleanText: text.replace(sectionMatch[0], '').trimEnd(), questions: null };
-    }
-    return { cleanText: text, questions: null };
+    const body = text.replace(FOLLOWUP_SECTION_REGEX, '')
+      .replace(TRUNCATED_DRAFT_FOOTER, '')
+      .replace(PARTIAL_FENCED_ARRAY, '');
+    const partialEntry = body.match(PARTIAL_FIRST_ENTRY);
+    const cleanText = partialEntry && DRAFT_REVIEW_MARKER.startsWith(partialEntry[1])
+      ? body.slice(0, partialEntry.index)
+      : body;
+    return { cleanText: stripDraftReviewMarker(cleanText), questions: null, draftReview: false };
   }
 
   const jsonString = match[1];
-  const cleanText = text.replace(match[0], '').trimEnd();
+  const cleanText = stripDraftReviewMarker(text.replace(match[0], '')).trimEnd();
 
   try {
-    const parsed = JSON.parse(jsonString);
-    const validated = FollowUpSchema.safeParse(parsed);
+    const parsed: unknown = JSON.parse(jsonString);
+    const draftReview = Array.isArray(parsed) && parsed[0] === DRAFT_REVIEW_MARKER;
+    const entries = Array.isArray(parsed)
+      ? parsed.filter((q: unknown) => typeof q !== 'string' || !q.includes(DRAFT_REVIEW_MARKER))
+      : parsed;
+    if (Array.isArray(entries) && entries.length === 0) {
+      return { cleanText, questions: null, draftReview };
+    }
+    const validated = FollowUpSchema.safeParse(entries);
 
     if (!validated.success) {
       // Log validation failure for monitoring
       console.warn('[FollowUpParser] Validation failed:', validated.error.message);
-      return { cleanText, questions: null };
+      return { cleanText, questions: null, draftReview };
     }
 
     // Additional sanitization: strip any HTML-like characters for XSS protection
-    const sanitized = validated.data.map((q) =>
-      q.replace(/[<>]/g, '').trim()
-    ).filter((q) => q.length > 0);
+    const sanitized = validated.data
+      .map((q) => q.replace(/[<>]/g, '').trim())
+      .filter(Boolean);
 
-    if (sanitized.length === 0) {
-      return { cleanText, questions: null };
-    }
-
-    return { cleanText, questions: sanitized };
+    return {
+      cleanText,
+      questions: sanitized.length > 0 ? sanitized : null,
+      draftReview,
+    };
   } catch (error) {
     // JSON parse failed - log and return null questions
     console.warn('[FollowUpParser] JSON parse failed:', error instanceof Error ? error.message : 'Unknown error');
-    return { cleanText, questions: null };
+    return { cleanText, questions: null, draftReview: false };
   }
 }

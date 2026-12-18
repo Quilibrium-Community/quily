@@ -12,6 +12,7 @@ import { AnswerFeedback } from './AnswerFeedback';
 import { CopyButton } from '@/src/components/ui/CopyButton';
 import { Icon } from '@/src/components/ui/Icon';
 import { hasImageAttachment } from '@/src/lib/chat/imageAttachment';
+import { hasServerProcessedAnswerText } from '@/src/lib/chat/answerText';
 import type { UIMessage } from '@ai-sdk/react';
 
 interface MessageBubbleProps {
@@ -58,12 +59,7 @@ const PARTIAL_TOOL_CALL_REGEX = /[^\n]*create_knowledge_issue[^\n]*$/;
 /**
  * Extract text content from UIMessage parts array.
  * UIMessage in AI SDK v6 uses parts[] instead of content string.
- * Also strips follow-up JSON block if present (complete or partial during streaming).
- *
- * For completed messages, delegates to parseFollowUpQuestions() which uses Zod
- * validation — only strips content that is actually a valid follow-up array.
- * This is safe regardless of whether followUpQuestions prop is populated
- * (e.g., when restoring chat history from sidebar).
+ * Older replies could embed a follow-up JSON block in their text.
  */
 function getTextContent(message: UIMessage, isStreaming: boolean = false): string {
   if (!message.parts) return '';
@@ -73,6 +69,13 @@ function getTextContent(message: UIMessage, isStreaming: boolean = false): strin
     .map((part) => part.text);
 
   const fullText = textParts.join('');
+
+  if (hasServerProcessedAnswerText(message)) {
+    const text = expandLinkPlaceholders(fullText);
+    return (isStreaming ? text.replace(PARTIAL_PLACEHOLDER_REGEX, '') : text)
+      .replace(TOOL_CALL_TEXT_REGEX, '')
+      .trimEnd();
+  }
 
   // Strip follow-up JSON block and raw tool call text from display
   // During streaming, also strip partial blocks that are being typed
@@ -85,9 +88,7 @@ function getTextContent(message: UIMessage, isStreaming: boolean = false): strin
       .trimEnd();
   }
 
-  // For completed messages, use the parser to safely strip follow-ups.
-  // parseFollowUpQuestions validates with Zod before stripping, so
-  // legitimate JSON output won't be removed.
+  // Completed replies from older servers can still carry a text footer.
   const { cleanText } = parseFollowUpQuestions(expandLinkPlaceholders(fullText));
   return cleanText.replace(TOOL_CALL_TEXT_REGEX, '').trimEnd();
 }
@@ -144,7 +145,7 @@ export const MessageBubble = memo(function MessageBubble({
   const isUser = message.role === 'user';
 
   // Memoize text extraction to avoid recalculating on every render
-  const textContent = useMemo(() => getTextContent(message, isStreaming), [message.parts, isStreaming]);
+  const textContent = useMemo(() => getTextContent(message, isStreaming), [message, isStreaming]);
   const question = useMemo(() => questionMessage?.parts
     ?.map((part) => part.type === 'text' ? part.text : '')
     .join(''), [questionMessage]);
