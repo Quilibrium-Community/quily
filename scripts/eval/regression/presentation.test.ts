@@ -19,6 +19,24 @@ import { DEFAULT_OPENROUTER_CHAT_MODEL } from '../../../src/lib/openrouter';
 const MODEL = 'fixture/model';
 const DISCLAIMER = /I can make mistakes/;
 
+test('web and Discord include the exact guide link alongside the answer when it helps', async () => {
+  const guide = 'https://github.com/Quilibrium-Community/quily/blob/main/docs/custom/Writing-And-Fact-Checking-Quilibrium-Content.md';
+  const cases = [
+    { query: 'Can you fact-check this tweet? QStorage is still in closed beta.', anchor: '#fact-check-a-draft' },
+    { query: 'Help me write a short X thread about QStorage from scratch.', anchor: '#write-from-scratch' },
+    { query: 'How does QStorage work?', anchor: null },
+  ];
+  for (const { query, anchor } of cases) {
+    const answer = 'QStorage is an S3-compatible storage service.';
+    const result = await runFixture({ ...evidence.high, query }, MODEL, { answer });
+    for (const text of [result.web.text, result.discord.text]) {
+      assert.ok(text.includes(answer), query);
+      if (anchor) assert.ok(text.includes(guide + anchor), query);
+      else assert.ok(!text.includes(guide), query);
+    }
+  }
+});
+
 test('Discord forwards an attached screenshot as an image input', async () => {
   const { discord } = await runFixture(evidence.high, DEFAULT_OPENROUTER_CHAT_MODEL, {
     answer: 'The screenshot shows a deployment error.',

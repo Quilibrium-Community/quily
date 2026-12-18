@@ -5,6 +5,7 @@ import { createChutes } from '@chutes-ai/ai-sdk-provider';
 import { retrieveWithReranking } from './retriever';
 import { buildContextBlock, buildSystemPrompt, formatSourcesForClient } from './prompt';
 import { buildLinksBlock, expandLinkPlaceholders, stripUnverifiedLinks } from './officialLinks';
+import { getWritingGuideSuggestion } from './writingGuide';
 import { normalizeQuery } from './queryNormalizer';
 import { parseFollowUpQuestions } from './followUpParser';
 import { ANSWER_ONLY_INSTRUCTION, hasDraftingLeak, stripIssueMemoryNotes } from './visibleText';
@@ -164,6 +165,7 @@ export async function processQuery(
 ): Promise<ProcessQueryResult> {
   const imageUrls = options.imageUrls ?? [];
   const hasImages = imageUrls.length > 0;
+  const writingGuide = getWritingGuideSuggestion(options.query);
   const issueToolAvailable = !hasImages && (options.issueToolAvailable ?? true);
   const previousQuestion = options.conversationHistory.slice().reverse().find(message => message.role === 'user')?.content;
   const verified = hasImages ? null
@@ -171,6 +173,7 @@ export async function processQuery(
   if (verified) {
     return {
       ...verified, followUpQuestions: null, toolCalls: [],
+      text: writingGuide ? `${writingGuide}\n\n${verified.text}` : verified.text,
       ragQuality: verified.sources.length > 0 ? 'high' : 'none',
       finishReason: 'stop', attempts: 0, model: 'verified-status',
     };
@@ -296,7 +299,7 @@ export async function processQuery(
       }
 
       const out: ProcessQueryResult = {
-        text: gen.cleanText,
+        text: writingGuide && gen.cleanText.trim() ? `${writingGuide}\n\n${gen.cleanText}` : gen.cleanText,
         sources: prepared.sources,
         followUpQuestions: gen.questions,
         toolCalls: gen.toolCalls,

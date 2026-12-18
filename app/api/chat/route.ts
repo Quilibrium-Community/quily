@@ -9,6 +9,7 @@ import {
 import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 import { createChutes } from '@chutes-ai/ai-sdk-provider';
 import { prepareQuery } from '@/src/lib/rag/service';
+import { getWritingGuideSuggestion } from '@/src/lib/rag/writingGuide';
 import { computeStats, formatWebStats } from '@/src/lib/networkStats';
 import { resolveVerifiedStatus } from '@/src/lib/status/resolve';
 import { ragTools } from '@/src/lib/rag/tools';
@@ -656,6 +657,7 @@ async function handleChat(
 
     // Normalize query for RAG retrieval (handles "Q" → "Quilibrium", misspellings, etc.)
     const userQuery = normalizeQuery(rawUserQuery);
+    const writingGuide = getWritingGuideSuggestion(rawUserQuery);
 
     // Per-phase timing: one `[chat] timing ...` line logged at first token (visible in Vercel
     // runtime logs). No user text, only milliseconds. Helps spot which stage regresses in prod.
@@ -688,7 +690,7 @@ async function handleChat(
         execute: ({ writer }) => {
           const textId = 'verified-status-response';
           writer.write({ type: 'text-start', id: textId });
-          writer.write({ type: 'text-delta', id: textId, delta: text });
+          writer.write({ type: 'text-delta', id: textId, delta: writingGuide ? writingGuide + '\n\n' + text : text });
           writer.write({ type: 'text-end', id: textId });
           for (const source of verified.sources) {
             writer.write({
@@ -880,6 +882,13 @@ async function handleChat(
 
     const stream = createUIMessageStream({
       execute: async ({ writer }) => {
+        if (writingGuide) {
+          const id = 'writing-guide-suggestion';
+          writer.write({ type: 'text-start', id });
+          writer.write({ type: 'text-delta', id, delta: writingGuide + '\n\n' });
+          writer.write({ type: 'text-end', id });
+        }
+
         // Debug snapshot: env + request shape, before any work
         writeDebug({
           phase: 'request',
