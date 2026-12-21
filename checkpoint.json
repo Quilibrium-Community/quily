@@ -27,7 +27,7 @@
     "coppice-client": {
       "id": 1474093658,
       "branch": "master",
-      "head": "af46f04547471926586cda20706bb0f470243fc6",
+      "head": "d26be6f1afd5a7af7481944aa139d56d29eb9b80",
       "public": true,
       "releases": []
     },
@@ -41,7 +41,7 @@
     "klearu": {
       "id": 1170830028,
       "branch": "master",
-      "head": "11cfacd78a7d3f971b8ef9ed35c54ae854242c2b",
+      "head": "32eed5e3788660690520c0be6ed187f6520b2671",
       "public": true,
       "releases": []
     },
