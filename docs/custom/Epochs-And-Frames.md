@@ -171,6 +171,14 @@ Term by term:
 
 The practical takeaway: reward per prover falls as the network's stored state grows, and ring position dominates through the exponential penalty term.
 
+### Why rewards sit far below the emission curve
+
+> **As of 2.1.0.25 and the 2.1.0.26 branch builds (December 2026).** The formula below is under discussion; no change is planned before .27.
+
+Rewards are paid per physical shard, and the `√(dataShards)` term makes them shrink as more data leaves sit under the same shard. The published emission curve is only reached when shards are fully divided, one logical shard (data object) per physical shard. Today many logical shards are grouped under each physical shard, so measured issuance is a small fraction of the curve. Cassie described this gap as a bug against the curve, not a target, and said a formula change would come in .27 at the earliest and should be agreed by builders rather than decided by one person (Discord, 2026-12-18 to 2026-12-20).
+
+The design constraint any fix must keep: grouping several logical shards under one physical shard must pay more than one shard but **less than their sum**. If four logical shards worth 2 QUIL/day each paid 8 QUIL/day when grouped, the network would have no incentive to subdivide. The square-root term already meets this constraint; the open question is how strongly it should scale. Measurements and proposals are in [monorepo issue #1537](https://github.com/QuilibriumNetwork/monorepo/issues/1537).
+
 ---
 
 ## Shards and Bundles
@@ -212,4 +220,4 @@ State these as unknown rather than guessing:
 
 ---
 
-*Last updated: 2026-09-08*
+*Last updated: 2026-12-21*

@@ -79,6 +79,7 @@ The December 2026 update described the network as being in a **stabilisation pha
 **Temporary emergency halt.** According to the [maintainer report](https://github.com/Quilibrium-Community/quily/issues/188), Cassie said she has a temporary “panic button” to halt mainnet in a security emergency while the network stabilizes. See [Asset Freezing and Sovereignty](Asset-Freezing-And-Sovereignty.md) for the protocol's rules on freezing individual QUIL funds.
 
 **Archive nodes and decentralization.** Mainnet remains partly centralized because it depends on archive nodes for normal operation. If too few archive nodes are available, the network can stop producing frames. According to the same maintainer report, this dependency is expected to last until v2.1.1. The [February 1 livestream](../transcriptions/2026-02-01_qconsole-qkms-quark-launch.md) describes a resolved incident that exposed the risk to frame production when too few archive nodes were available. The [November 21 livestream](../transcriptions/2026-11-21_quilibrium-mainnet-roadmap-news.md) describes the archive nodes' role in retaining network data for recovery.
+**Why recursive STARKs remove the archive dependency.** Each global frame has a size overhead that limits how many shard proofs can land in it. Recursive STARKs fold many proofs into one, which removes that limit and makes frame verification much faster. Without them, a node that is not an archive would have to repeat the archive's work on top of its own, so a network without archive nodes is not possible until they ship (Cassie, Discord, 2026-12-15 and 2026-12-17). The work is targeted at the 2.1.0.26 line; as of 2026-12-21 the signed release manifest still lists 2.1.0.25.
 
 ## What happened, in order
 
@@ -159,4 +160,4 @@ The Network Health Snapshot in the knowledge base carries the latest figures; on
 
 ---
 
-*Last updated: 2026-12-15*
+*Last updated: 2026-12-21*

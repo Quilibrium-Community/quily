@@ -381,6 +381,14 @@ db:
     - "/mnt/ssd2/worker-store/1"
 ```
 
+### Worker Store Disk Growth (2.1.0.26.3)
+
+> **Scope:** 2.1.0.26.3 branch build, not in the signed release manifest as of 2026-12-21. Figures come from a short core-team sample; recheck after the next .26 subpatch.
+
+Each worker store grows by about **0.1 to 0.13 GB per day**, so total growth scales with the number of workers. A node with 191 workers grows about 19 to 25 GB per day. This rate is expected on 2.1.0.26.3 and is not a fault (Black Swan, Discord, 2026-12-19).
+
+Workers already prune superseded tree versions and old shard frames. To confirm pruning is running, look for the hourly `retained-version pruning summary` line in the node log. What remains is growth of retained state, which the core team is still measuring. Plan disk space by worker count, and use `workerPaths` (above) to move stores to a larger partition.
+
 ### Storage Proof Label Cache on Linux
 
 On Quilibrium 2.1 nodes that use a persistent storage proof label cache, keep the cache on a disk-backed filesystem if it needs to survive a reboot or remount. Linux `tmpfs` keeps files in virtual memory and discards them when unmounted. If the cache is lost, regenerating the labels can add to sealing time. The impact depends on the node's storage profile and hardware. Recheck this guidance when upgrading to a release that changes the cache or sealing behavior.
@@ -851,4 +859,4 @@ qclient node prover status
 
 This shows worker statuses, shard assignments, and storage availability for each worker.
 
-*Last updated: 2026-12-11*
+*Last updated: 2026-12-21*
