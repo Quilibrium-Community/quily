@@ -1,7 +1,7 @@
 ---
-title: "Quilibrium Network Health Snapshot — December 23, 2026"
+title: "Quilibrium Network Health Snapshot — December 24, 2026"
 source: Quilibrium Explorer API (automated daily)
-date: 2026-12-23
+date: 2026-12-24
 type: network_status
 topics:
   - network health
@@ -17,8 +17,8 @@ topics:
 
 # Quilibrium Network Health Snapshot
 
-**Date:** December 23, 2026
-**Data source:** Quilibrium Explorer API (live data as of 2026-12-23)
+**Date:** December 24, 2026
+**Data source:** Quilibrium Explorer API (live data as of 2026-12-24)
 
 ## Overview
 
@@ -26,8 +26,8 @@ topics:
 |---|---|
 | World Size | 81.51 GB |
 | Total Shards | 165 |
-| Peers | 110 |
-| Total Workers | 3,194 |
+| Peers | 118 |
+| Total Workers | 4,092 |
 
 ## Shard Health
 
@@ -45,22 +45,22 @@ A shard is considered "healthy" when it has 6 or more active provers. Explorer c
 | Ring | Provers per Shard | Shards |
 |---|---|---|
 | Ring 0 | 1–7 | 0 |
-| Ring 1 | 8–15 | 20 |
-| Ring 2 | 16–23 | 131 |
-| Ring 3+ | 24+ | 14 |
+| Ring 1 | 8–15 | 27 |
+| Ring 2 | 16–23 | 128 |
+| Ring 3+ | 24+ | 10 |
 | Unassigned | 0 | 0 |
 
 ## Worker Activity
 
 | Status | Count |
 |---|---|
-| Active | 3,141 |
-| Joining | 53 |
-| Leaving | 53 |
+| Active | 3,035 |
+| Joining | 1,057 |
+| Leaving | 39 |
 | Rejected | 0 |
 
 ## Summary
 
-As of December 23, 2026, the Quilibrium network has 165 total shards. Of these, 165 (100.0%) are healthy, 0 (0.0%) need more coverage, and 0 (0.0%) are at halt risk. The network has 110 peers and 3,194 total workers.
+As of December 24, 2026, the Quilibrium network has 165 total shards. Of these, 165 (100.0%) are healthy, 0 (0.0%) need more coverage, and 0 (0.0%) are at halt risk. The network has 118 peers and 4,092 total workers.
 
 This snapshot is updated daily from the Quilibrium Explorer API.
