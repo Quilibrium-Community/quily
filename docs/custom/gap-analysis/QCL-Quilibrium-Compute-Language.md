@@ -117,7 +117,7 @@ These intrinsics exist because certain algorithms are very expensive to compute 
 
 ## Intrinsics Are Proving Work, Not Mining
 
-Why intrinsics are the network's real work, and why "mining" is the wrong word: Cassandra Heart describes intrinsics as Quilibrium's equivalent of a CPU instruction set: specialized cryptographic operations that everything in the protocol decomposes into. Examples include the lattice operations behind tokens, the garbled circuits behind compute, the private set operations of the hypergraph, and the linear algebra operations planned for Klearu. New intrinsics are added when a use case needs them, and useful combinations of existing ones can enable new applications. An intrinsic is worthwhile when it is expensive to prove and cheap to verify, because the expense of proving is the meaningful work nodes perform. For this reason she says "mining" was never a good word for Quilibrium's model. (Discord, #general, December 21, 2026: https://discord.com/channels/1212446221395042335/1212446222367985726/1584700295613784226)
+Why proving intrinsics is the work nodes perform, and why "mining" is the wrong word: see [Intrinsics and Proving Work](../Intrinsics-Proving-Work-Not-Mining.md).
 
 ## Deploying QCL Applications
 
