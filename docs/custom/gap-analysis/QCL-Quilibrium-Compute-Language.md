@@ -115,6 +115,8 @@ QCL provides pre-optimized primitives called "intrinsics" for operations that wo
 
 These intrinsics exist because certain algorithms are very expensive to compute inside MPC garbled circuits. As Cassandra Heart explained: "Specific algorithms can be really expensive to do in MPC if you're just defaulting to garbled circuits. One of those is without a doubt signature verification." Intrinsics solve this by providing optimized implementations outside the circuit evaluation.
 
+**Why intrinsics are the network's real work.** Cassandra Heart describes intrinsics as Quilibrium's equivalent of a CPU instruction set: specialized cryptographic operations that everything in the protocol decomposes into. Examples include the lattice operations behind tokens, the garbled circuits behind compute, the private set operations of the hypergraph, and the linear algebra operations planned for Klearu. New intrinsics are added when a use case needs them, and useful combinations of existing ones can enable new applications. An intrinsic is worthwhile when it is expensive to prove and cheap to verify, because the expense of proving is the meaningful work nodes perform. For this reason she says "mining" was never a good word for Quilibrium's model. (Discord, #general, December 21, 2026: https://discord.com/channels/1212446221395042335/1212446222367985726/1584700295613784226)
+
 ## Deploying QCL Applications
 
 To deploy a QCL application to the Quilibrium network:
@@ -219,4 +221,4 @@ QCL computation runs as garbled circuit evaluation, which has different performa
 ---
 
 *Sources: Quilibrium official documentation (build/applications), qclient command reference, livestream transcripts (2024-06 through 2026-02)*
-*Last updated: 2026-12-15*
+*Last updated: 2026-12-28*

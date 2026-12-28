@@ -389,6 +389,14 @@ Each worker store grows by about **0.1 to 0.13 GB per day**, so total growth sca
 
 Workers already prune superseded tree versions and old shard frames. To confirm pruning is running, look for the hourly `retained-version pruning summary` line in the node log. What remains is growth of retained state, which the core team is still measuring. Plan disk space by worker count, and use `workerPaths` (above) to move stores to a larger partition.
 
+### Measuring Disk Writes and Drive Wear
+
+> **Scope:** Linux nodes on 2.1.0.26 builds that include the disk-write log line (added November 2026). Write figures come from one 15-worker team mainnet node around 2.1.0.26.5; recheck after each release that changes storage writes.
+
+Nodes write a lot to disk, which wears SSDs over time. Builds of 2.1.0.26 that include the feature log one line per epoch (about every 3 hours) containing `disk writes this epoch`. If the log has no such line, the build is older. In that line, `gb_per_day` is what the node process writes per day, and `device_gb_per_day` is everything written to the disks holding the node's stores. Divide the drive's TBW (terabytes written) rating by `device_gb_per_day` to estimate its lifetime. The measurement reads Linux `/proc` counters. To see how much the drive has absorbed so far, run `sudo smartctl -a /dev/nvme0` and read `Data Units Written` and `Percentage Used`.
+
+Lowering `dataWorkerCount` under `engine` in `config.yml` (then restarting) reduces writes only a little. On that 15-worker node, workers caused about 16% of writes, and fewer workers also mean fewer rewards. Extra workers leave their shards gradually. On the same node, writes fell from about 285 GB/day before 2.1.0.26.5 to about 190 GB/day after it; at that rate a 600 TBW drive lasts about 8.5 years. Further reductions are ongoing work. (Black Swan, Discord #nodes-general, December 25, 2026: https://discord.com/channels/1212446221395042335/1212804347759427654/1585952173680889867)
+
 ### Storage Proof Label Cache on Linux
 
 On Quilibrium 2.1 nodes that use a persistent storage proof label cache, keep the cache on a disk-backed filesystem if it needs to survive a reboot or remount. Linux `tmpfs` keeps files in virtual memory and discards them when unmounted. If the cache is lost, regenerating the labels can add to sealing time. The impact depends on the node's storage profile and hardware. Recheck this guidance when upgrading to a release that changes the cache or sealing behavior.
@@ -859,4 +867,4 @@ qclient node prover status
 
 This shows worker statuses, shard assignments, and storage availability for each worker.
 
-*Last updated: 2026-12-21*
+*Last updated: 2026-12-28*
