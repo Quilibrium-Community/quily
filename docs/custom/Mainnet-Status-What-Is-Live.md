@@ -1,7 +1,7 @@
 ---
 title: "Quilibrium Network Status: Mainnet Is Live, What Is Open and What Is Still Coming"
 source: Discord announcements and recaps (October to November 2026), livestream transcripts, maintainer confirmation
-date: 2026-12-15
+date: 2026-12-28
 type: technical_reference
 topics:
   - network status
@@ -55,11 +55,11 @@ topics:
 
 ## The short answer
 
-**Mainnet is live across multiple shards.** The QUIL token shard-out finished in October 2026, enabling native QUIL transfers and prover rewards. For questions about full decentralization, permissionless third-party app deployment is a separate milestone. The December 1, 2026 status update still listed it as pending and gave no firm date.
+**Mainnet is live across multiple shards.** The QUIL token shard-out finished in October 2026, enabling native QUIL transfers and prover rewards. For questions about full decentralization, permissionless third-party app deployment is a separate milestone. As of December 28, 2026, permissionless third-party app deployment is still pending.
 
-Quorum, the Q Console services and QNS have been usable for months. Klearu and MetaVM are released as open-source toolkits; they come to the network itself in v2.1.1. MegaRPC runs internally but, as of December 1, 2026, was not yet publicly available.
+Quorum, the Q Console services and QNS have been usable for months. Klearu and MetaVM are released as open-source toolkits; they come to the network itself in v2.1.1. MegaRPC runs internally but, as of December 28, 2026, was not yet publicly available.
 
-The December 2026 update described the network as being in a **stabilisation phase**. See the [official release server](https://releases.quilibrium.com/release) for the published node version. The next steps in that update were **re-opening the bridge**, **opening the token to applications**, and **applications from other developers**.
+As of December 28, 2026, the network remains in a **stabilisation phase**. See the [official release server](https://releases.quilibrium.com/release) for the published node version. The next steps in that update were **re-opening the bridge**, **opening the token to applications**, and **applications from other developers**.
 
 | ✅ Live today | ⏳ Still to come |
 |---|---|
