@@ -55,11 +55,11 @@ topics:
 
 ## The short answer
 
-**Mainnet is live across multiple shards.** The QUIL token shard-out finished in October 2026, enabling native QUIL transfers and prover rewards. For questions about full decentralization, permissionless third-party app deployment is a separate milestone. The December 1, 2026 status update still listed it as pending and gave no firm date.
+**Mainnet is live across multiple shards.** The QUIL token shard-out finished in October 2026, enabling native QUIL transfers and prover rewards. As of December 28, 2026, outside developers could not deploy their own QCL apps on mainnet. Cassandra Heart confirmed that QClient and its interaction with the network still needed additional support.
 
 Quorum, the Q Console services and QNS have been usable for months. Klearu and MetaVM are released as open-source toolkits; they come to the network itself in v2.1.1. MegaRPC runs internally but, as of December 1, 2026, was not yet publicly available.
 
-The December 2026 update described the network as being in a **stabilisation phase**. See the [official release server](https://releases.quilibrium.com/release) for the published node version. The next steps in that update were **re-opening the bridge**, **opening the token to applications**, and **applications from other developers**.
+The December 2026 update described the network as being in a **stabilisation phase**. See the [official release server](https://releases.quilibrium.com/release) for the published node version. That update discussed reopening the bridge, opening the token to applications, and enabling outside developers to deploy apps.
 
 | ✅ Live today | ⏳ Still to come |
 |---|---|
@@ -120,14 +120,14 @@ This matters because older material in the knowledge base (written before late O
 
 ## Still to come
 
-The core team's own order of work is: all app shards operational, keep them operational as nodes come and go, then optimise frame intervals. Only then do the following open.
+The core team's own order of work is: all app shards operational, keep them operational as nodes come and go, then optimise frame intervals. Those steps describe network stabilisation. Outside developers also need QClient and network support for app deployment.
 
 | Capability | Status |
 |---|---|
 | **The Bridge (QUIL and wQUIL)** | **Not open yet.** Expected to return after the network has settled. It will support **two-way transfers from the start**, between Ethereum and Quilibrium. The page at `quilibrium.com/bridge` was not published as of 2026-11-02. See [Bridge](gap-analysis/Bridge-QUIL-wQUIL-Cross-Chain.md) |
 | **Third-party stablecoin bridging (USDC and USDT)** | Planned and unavailable as of December 13, 2026. The design would let users bridge existing supported tokens without new issuer approval. A source-chain freeze during the wait for finality can stop the transfer. See the [December 5 community recap](../discord/general-recap/2026-12-05.md). |
 | **Token applications** | The team described "approaching re-trying the token app" in late October. Not released as of 2026-11-02 |
-| **Apps from external developers** | Permissionless third-party deployment on the network follows the stabilisation work. Quilibrium Inc. services run on an alt-fee basis in the meantime |
+| **QCL apps from external developers** | Unavailable as of December 28, 2026. Outside developers need additional support in QClient and its interaction with mainnet. |
 
 Bridging instructions in the documentation describe how the bridge works once it is running; it is not open today.
 
@@ -152,7 +152,7 @@ The Network Health Snapshot in the knowledge base carries the latest figures; on
 ## In short
 
 - Mainnet is live, rewards are being issued and QUIL moves on the network.
-- Still to come: the bridge, the token app and apps from external developers.
+- The bridge and token app are separate rollout items. Third-party QCL app deployment still needed QClient and network support as of December 28, 2026.
 - Mainnet has launched and the shard-out finished in October 2026. Material saying otherwise predates that.
 - The bridge is not open.
 - Detailed technical documentation describes a design. Whether a feature is live depends on a dated status source.

@@ -1,7 +1,7 @@
 ---
 title: "QUIL Token — Usage, Fees, and Where Tokens Go"
 source: Community Contribution (Issue #102)
-date: 2026-08-11
+date: 2026-12-30
 type: technical_reference
 topics:
   - QUIL
@@ -30,7 +30,7 @@ topics:
 
 > **Status (2026-11-02).** The network has launched: the token shard-out is complete,
 > **mining rewards are being issued and QUIL transfers work**. Still to come are the
-> **bridge** (not open yet; two-way from the start), token applications and apps from other developers.
+> **bridge** (not open yet; two-way from the start) and token applications. As of December 28, 2026, outside developers still could not deploy their own QCL apps on mainnet.
 > This document describes what QUIL is *for* and how the fee mechanics are designed; some of that
 > utility (paying for services in QUIL, third-party apps) arrives with those later steps.
 > See [Mainnet Status](Mainnet-Status-What-Is-Live.md).
@@ -161,4 +161,4 @@ wQUIL.
 
 ---
 
-*Last updated: 2026-11-05*
+*Last updated: 2026-12-30*

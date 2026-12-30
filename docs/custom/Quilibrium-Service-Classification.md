@@ -35,7 +35,7 @@ topics:
 >
 > **Shipped and usable today:** Quorum (mobile and desktop), the Q Console services (QStorage, QKMS, Identity and Authorization, QQ, QPing), QNS, MegaRPC, Klearu and MetaVM. Quilibrium Inc. has shipped a great deal that does not depend on the token layer.
 >
-> **Mainnet is live** (as of 2026-11-02): the token shard-out is complete, mining rewards are being issued and QUIL transfers work. **Still to come:** re-opening **the Bridge**, token applications, and permissionless app deployment by external developers.
+> **Mainnet is live** (as of 2026-11-02): the token shard-out is complete, mining rewards are being issued and QUIL transfers work. **Still to come:** re-opening **the Bridge**, token applications. Outside developers still could not deploy their own QCL apps on mainnet as of December 28, 2026. See [Mainnet Status](Mainnet-Status-What-Is-Live.md).
 >
 > Being listed in this document is not evidence that a thing is running, and is not evidence that it is broken either. For status, see **[Quilibrium Network Status](Mainnet-Status-What-Is-Live.md)**.
 
