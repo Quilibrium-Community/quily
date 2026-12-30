@@ -55,11 +55,11 @@ topics:
 
 ## The short answer
 
-**Mainnet is live across multiple shards.** The QUIL token shard-out finished in October 2026, enabling native QUIL transfers and prover rewards. As of December 28, 2026, outside developers could not deploy their own QCL apps on mainnet. Cassandra Heart confirmed that QClient and its interaction with the network still needed additional support.
+**Mainnet is live across multiple shards.** The QUIL token shard-out finished in October 2026, enabling native QUIL transfers and prover rewards. Permissionless app deployment is a separate milestone for decentralization. As of December 28, 2026, outside developers could not deploy their own QCL apps on mainnet. Cassandra Heart confirmed that QClient and its interaction with the network still needed additional support.
 
-Quorum, the Q Console services and QNS have been usable for months. Klearu and MetaVM are released as open-source toolkits; they come to the network itself in v2.1.1. MegaRPC runs internally but, as of December 1, 2026, was not yet publicly available.
+Quorum, the Q Console services and QNS have been usable for months. Klearu and MetaVM are released as open-source toolkits; they come to the network itself in v2.1.1. As of December 28, 2026, MegaRPC was running internally and its public release was still pending.
 
-The December 2026 update described the network as being in a **stabilisation phase**. See the [official release server](https://releases.quilibrium.com/release) for the published node version. That update discussed reopening the bridge, opening the token to applications, and enabling outside developers to deploy apps.
+As of December 28, 2026, the network remained in a **stabilisation phase**. See the [official release server](https://releases.quilibrium.com/release) for the published node version. The December status update discussed reopening the bridge, opening the token to applications, and enabling outside developers to deploy apps.
 
 | ✅ Live today | ⏳ Still to come |
 |---|---|
@@ -104,7 +104,7 @@ This matters because older material in the knowledge base (written before late O
 | **Quorum** | Live. The E2EE group messenger, free, no phone number. Mobile app released; desktop/web at app.quorummessenger.com. Flagship consumer product and should get real prominence in any "what has shipped" answer |
 | **Q Console services** | Live: QStorage, QKMS, Identity and Authorization, QQ, QPing, and F(x) (Lambda-like serverless functions, deployed by December 7, 2026). Quark and managed Hypersnap hosting are listed as coming soon. The December 1 dev preview showed Relational (SQL databases, MySQL first) and QClient connected to devnet. [December 7 community recap](https://github.com/Quilibrium-Community/quily/blob/264fbcabc7d44bb26a40751699dc98d429a7d9b3/docs/discord/general-recap/2026-12-07.md) |
 | **QNS** | Live at names.quilibrium.com. Register `@name` handles and the `.q` namespace. No mainstream browser resolves `.q` domains natively yet, so pointing a `.q` name at a server is not possible today |
-| **MegaRPC** | ORAM-based private RPC, used internally by Quorum Mobile's wallet and the QNS backend. As of December 1, 2026, it was not yet publicly available for wallets and developers, and was expected within days. The QUIL/wQUIL bridge depends on its release |
+| **MegaRPC** | ORAM-based private RPC, used internally by Quorum Mobile's wallet and the QNS backend. Public access was still pending as of December 28, 2026. The QUIL/wQUIL bridge depends on its release. See the [December 26 community recap](../discord/general-recap/2026-12-26.md). |
 | **Klearu** | Shipped and open source as a toolkit. Private LLM inference and training runtime over two-party computation. Network integration is planned for v2.1.1 |
 | **MetaVM** | Shipped as tooling. Prover and verifier across RISC-V, EVM and Solana BPF. Network integration is planned for v2.1.1, together with Klearu and Balance (Equinox and Event Horizon are no longer on the release roadmap; see [Release Roadmap](Quilibrium-Release-Roadmap.md)) |
 | **Mainnet and proving** | Running, with rewards flowing. Post-quantum since v2.1.0.25: signatures, identity, transport, state and storage proofs and confidential transfers all use post-quantum cryptography. See [Post-Quantum Cryptography Migration](Post-Quantum-Cryptography-Migration.md) |
