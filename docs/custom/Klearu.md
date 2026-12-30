@@ -2,7 +2,7 @@
 title: "Klearu: E2EE ML Primitives and Runtime"
 source: github_readme + discord
 author: Cassandra Heart
-date: 2026-11-27
+date: 2026-12-30
 type: technical_reference
 topics:
   - Klearu
@@ -40,6 +40,8 @@ The public diffusion code includes FLUX and HiDream image generation. The Octobe
 
 The November 15 update adds a `token_similarity` CLI and library support for comparing cosine similarity between a model's input embeddings. It accepts text or token IDs, loads embeddings from local safetensors and averages the vectors when an input contains multiple tokens. This measures similarity in the model's input embedding table. [Token similarity implementation and tests](https://github.com/QuilibriumNetwork/klearu/commit/11cfacd)
 
+The acceleration crate now includes CUDA kernels for NVIDIA GPUs and HIP kernels for AMD GPUs. The workspace also includes `klearu-audio` with audio evaluation and synthesis tools, along with JEPA (Joint-Embedding Predictive Architecture) tools for audio and vision experiments. These are capabilities of the standalone Rust toolkit. [GPU kernel changes](https://github.com/QuilibriumNetwork/klearu/compare/11cfacd78a7d3f971b8ef9ed35c54ae854242c2b...32eed5e3788660690520c0be6ed187f6520b2671) [Audio, vision, and training changes](https://github.com/QuilibriumNetwork/klearu/compare/32eed5e3788660690520c0be6ed187f6520b2671...a0de17d8270ed744723d4823581e444ac6a9362d)
+
 ## Training and private inference
 
 Klearu includes SLIDE sparse-network training and an experimental image-transformer training and sampling toolkit in `klearu-image`. Its data-parallel trainer runs worker threads on one machine. The module also describes a multi-machine design. Quilibrium reported training and experimenting with an internal image model in November. General LLM training as a service and distributed private image training on mainnet remain outside the demonstrated public capabilities.
@@ -48,7 +50,7 @@ Klearu's private LLM inference crate implements a client-server two-party comput
 
 ## Building and licensing
 
-The Cargo workspace manifest lists 17 members, including the Tauri app. Major components include `klearu-llm` for text inference, `klearu-vision` for vision models, `klearu-diffusion` for media generation, `klearu-image` for image-transformer training, `klearu-private` and `klearu-mpc` for private computation, and desktop, server and WebAssembly components. Klearu uses AGPL-3.0 with additional terms, including a restriction on commercial use outside Quilibrium mainnet. [Klearu repository and build instructions](https://github.com/QuilibriumNetwork/klearu)
+The Cargo workspace manifest lists 18 members, including the Tauri app and `klearu-audio`. Major components include `klearu-llm` for text inference, `klearu-vision` for vision models, `klearu-diffusion` for media generation, `klearu-image` for image-transformer training, `klearu-private` and `klearu-mpc` for private computation, and desktop, server and WebAssembly components. Klearu uses AGPL-3.0 with additional terms, including a restriction on commercial use outside Quilibrium mainnet. [Workspace manifest](https://github.com/QuilibriumNetwork/klearu/blob/a0de17d8270ed744723d4823581e444ac6a9362d/Cargo.toml) [Klearu repository and build instructions](https://github.com/QuilibriumNetwork/klearu)
 
 To run the macOS desktop app from source, install Xcode, Rust and Node.js with npm. Clone `QuilibriumNetwork/klearu` and `QuilibriumNetwork/monorepo` as sibling directories so Cargo can resolve the Ferret dependency. From the Klearu checkout, run:
 
@@ -60,4 +62,4 @@ npm run tauri:dev
 
 The desktop script starts Tauri in release mode. Download the weights and other files required by the model you want to run.
 
-*Last updated: 2026-11-27*
+*Last updated: 2026-12-30*

@@ -1,7 +1,7 @@
 ---
 title: "QUIL Token — Quick Reference"
 source: official
-date: 2026-08-12
+date: 2026-12-30
 type: technical_reference
 topics:
   - QUIL
@@ -30,7 +30,7 @@ $QUIL is a utility token. It is not intended for speculation, investment, or fin
 >
 > **Live:** native **QUIL** is earned by provers (mining rewards are being issued), and QUIL transfers work on the Quilibrium network, including confidential "shielded" coins. Legacy 2.0-era coins are moved into the new format with `qclient token shield-all`. **wQUIL** on Ethereum is also live and tradeable; the contract, DEX and CEX listings and market trackers below are accurate.
 >
-> **Still to come:** the **bridge** between native QUIL and wQUIL is not open yet (it will support transfers in both directions from the start), and token applications and apps from other developers follow after network stabilisation. Native QUIL cannot yet be bridged out to Ethereum.
+> **Still to come:** the **bridge** between native QUIL and wQUIL is not open yet (it will support transfers in both directions from the start). Token applications are also pending. As of December 28, 2026, QCL app deployment by outside developers still needed additional QClient and network support. Native QUIL cannot yet be bridged out to Ethereum.
 >
 > See [Mainnet Status](Mainnet-Status-What-Is-Live.md).
 
@@ -66,4 +66,4 @@ is stale by the time it is read; the live number is on the
 
 ---
 
-*Last updated: 2026-11-05*
+*Last updated: 2026-12-30*

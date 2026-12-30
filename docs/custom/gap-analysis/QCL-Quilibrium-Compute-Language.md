@@ -1,7 +1,7 @@
 ---
 title: QCL (Q Compute Language) — Quilibrium's Application Programming Language
 source: official_docs_and_transcripts
-date: 2026-12-15
+date: 2026-12-30
 type: technical_reference
 ---
 
@@ -193,15 +193,15 @@ QCL is specifically designed for privacy-preserving on-chain computation. It is 
 - **No filesystem access**: QCL cannot read or write files. Data persistence is exclusively through the hypergraph.
 - **No long-running processes**: A QCL application evaluates once and terminates. It is a function, not a server.
 
-## QCL vs f(x) (Q Lambda)
+## QCL vs F(x) (Q Lambda)
 
 Quilibrium is building two distinct compute systems that serve different purposes:
 
 **QCL** is for privacy-preserving computation using garbled circuits. It runs on-chain, provides input privacy through MPC, and stores data on the encrypted hypergraph. Use QCL when you need cryptographic privacy guarantees — when parties should not see each other's data during computation.
 
-**f(x)** (also called Q Lambda) is Quilibrium's planned AWS Lambda-equivalent serverless compute platform. It will provide traditional server-side functionality: HTTP request handling, outbound API calls, environment variables, streaming responses, and general-purpose Node.js/runtime execution. Use f(x) when you need a traditional backend — API routes, database connections, external service integrations.
+**F(x)** (also called Q Lambda) is Quilibrium's Lambda-like serverless service in QConsole. It is intended for traditional server-side functionality such as HTTP request handling, outbound API calls, environment variables, streaming responses, and general-purpose Node.js/runtime execution. Use F(x) when you need a traditional backend — API routes, database connections, external service integrations.
 
-They are complementary: a web application might use f(x) for its API backend while using QCL for specific privacy-sensitive operations like anonymous voting or blind auctions. As of early 2026, f(x) had not yet launched. As of December 1, 2026, f(x) (also called FFX) still has not launched publicly. It is in the QConsole dev preview, running on MetaVM, with a release planned for the week of December 1, 2026. Cassandra Heart said MetaVM is competitive with QEMU and at times faster. QCL is part of the combined Milestone 4/5 testnet release.
+They are complementary. A web application might use F(x) for its API backend and QCL for privacy-sensitive operations such as anonymous voting or blind auctions. F(x) runs on MetaVM. Cassie reported F(x) deployed by December 7, 2026, and the community reported testing it, as recorded in the [December 7 community recap](https://github.com/Quilibrium-Community/quily/blob/264fbcabc7d44bb26a40751699dc98d429a7d9b3/docs/discord/general-recap/2026-12-07.md). QCL is part of the combined Milestone 4/5 testnet release.
 
 ## Performance Considerations
 
@@ -223,4 +223,5 @@ QCL computation runs as garbled circuit evaluation, which has different performa
 ---
 
 *Sources: Quilibrium official documentation (build/applications), qclient command reference, livestream transcripts (2024-06 through 2026-02)*
-*Last updated: 2026-12-28*
+
+*Last updated: 2026-12-30*

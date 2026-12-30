@@ -2,7 +2,7 @@
 title: "Coppice Client: Post-Quantum End-to-End Encrypted Messaging SDK"
 source: github
 source_url: https://github.com/QuilibriumNetwork/coppice-client/tree/af46f04547471926586cda20706bb0f470243fc6
-date: 2026-12-01
+date: 2026-12-30
 type: technical_reference
 topics:
   - Coppice
@@ -50,6 +50,8 @@ The native `coppice-mobile` library exposes a C ABI with Swift and Kotlin/JNI bi
 
 The full browser client runs the SDK in a dedicated WebAssembly worker. It uses origin-private files for SQLite and a vault wrapped by a non-extractable WebCrypto key stored in IndexedDB. One tab owns the store at a time. The repository also includes a smaller verifier for public statements, child-group bindings and group documents. The full client has reported Chromium and Node test results. Firefox, Safari and Electron qualification remain open.
 
+The native SDK adds controls for purging local SQLite message history through a cursor, enrolling a secondary device without entering the account seed on that device, and managing prepared sends. A host can cancel a prepared send before upload and use explicit retry authorization. These are SDK capabilities for integrators. [Coppice Client upstream changes](https://github.com/QuilibriumNetwork/coppice-client/compare/af46f04547471926586cda20706bb0f470243fc6...d26be6f1afd5a7af7481944aa139d56d29eb9b80)
+
 ## Coppice security and Quorum deployment status
 
 Coppice uses NTRU-HPS-2048-677, Falcon-padded-512, SHAKE256 and ChaCha20-Poly1305. The research wire format and complete protocol composition lack a published audit or security proof in this source snapshot. End-to-end content encryption also leaves transport anonymity as a separate deployment concern. Browser storage has a different trust boundary from native keystores. Code running in the origin can use the browser key, and restoring the entire origin storage together can evade rollback detection. [Browser security differences](https://github.com/QuilibriumNetwork/coppice-client/blob/af46f04547471926586cda20706bb0f470243fc6/docs/browser-sdk.md#security-differences-from-the-native-apps)
@@ -83,4 +85,4 @@ As of December 1, 2026, Cassandra Heart said Coppice signs messages with Falcon-
 
 As of December 1, 2026, Cassandra Heart said Quorum and other Hypersnap-based applications share the same namespace, so a seed phrase taken to another Hypersnap app keeps the user's groups and messages. In Quorum a chat can be a plain group chat, a space (similar to a Discord server) or a fully public chat. A fully public space loses many privacy features by choice. Quorum embeds the SDK and adds application layers on top: spaces, posts, edits, reactions and receipts if enabled. Delivery can use Noise or the network's onion routing, which gives greater defense in depth. Cassandra Heart said that using the broader network directly could let someone running many nodes de-anonymize users from traffic, and that onion routing through the Quorum proxy removes that concern.
 
-*Last updated: 2026-12-01*
+*Last updated: 2026-12-30*

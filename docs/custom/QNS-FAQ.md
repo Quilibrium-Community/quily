@@ -2,7 +2,7 @@
 title: "QNS (Quilibrium Name Service) FAQ"
 source: discord
 author: Community (compiled by lamat1111)
-date: 2026-11-22
+date: 2026-12-30
 type: community_faq
 topics:
   - QNS
@@ -43,6 +43,10 @@ No. One-time payment, no renewals. Once purchased, it's yours permanently.
 **Where can I buy QNS names?**
 
 https://names.quilibrium.com/
+
+**Why might a QNS name fail to display in Quorum?**
+
+On December 20, 2026, Cassandra Heart said QNS name resolution was working and that the reported display issue needed a Quorum client update. The existing way of setting a name to resolve in Quorum still worked. This discussion addressed name resolution and display. The status of the separately reported minting contract issue remains unverified. [December 20 Discord discussion](https://discord.com/channels/1212446221395042335/1212446222367985726/1584137564913279157) [Name resolution follow-up](https://discord.com/channels/1212446221395042335/1212446222367985726/1584137779225301064)
 
 ## Working with Subdomains
 
@@ -205,3 +209,5 @@ Check official QNS documentation for transfer capabilities.
 **Will QNS support traditional domains (.com, .io)?**
 
 QNS is being designed to resolve traditional domains with privacy-preserving queries. Implementation details and availability timeline are not yet documented. Check official channels for updates.
+
+*Last updated: 2026-12-30*

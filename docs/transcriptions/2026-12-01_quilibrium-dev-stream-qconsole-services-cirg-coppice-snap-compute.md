@@ -29,15 +29,15 @@ As of December 1, 2026, mainnet is unfrozen and everything is starting to fire o
 
 As of December 1, 2026, the network has 364 unique provers and 165 unique shards. The Quilibrium team is finally getting past a lot of the annoying bugs that came up on the way through the 2.x upgrade process.
 
-## FFX: Serverless Functions on QConsole
+## F(x): Serverless Functions on QConsole
 
-Cassie showed a dev preview of QConsole, which now lists quite a few more services. The first one was FFX. Anyone who has used AWS Lambda will feel very much at home with FFX. As with all of its services, the Quilibrium team strives to provide the closest API compatibility possible, and FFX is no different: it lets you deploy serverless functions.
+Cassie showed a dev preview of QConsole, which now lists quite a few more services. The first one was F(x). Anyone who has used AWS Lambda will feel very much at home with F(x). As with all of its services, the Quilibrium team strives to provide the closest API compatibility possible, and F(x) is no different: it lets you deploy serverless functions.
 
-FFX takes advantage of MetaVM. Cassie said she has now got MetaVM performance very good: it is competitive with QEMU and is actually faster at times. FFX supports a Python 3.12 runtime, a Node.js 24 runtime, and custom Linux images if you want to load your own. These all run on the RISC-V architecture, so if you have been building for other architectures you will need to retarget. It is full RISC-V (Cassie recalled the target string as something like RISC-V 64 IMAC).
+F(x) takes advantage of MetaVM. Cassie said she has now got MetaVM performance very good: it is competitive with QEMU and is actually faster at times. F(x) supports a Python 3.12 runtime, a Node.js 24 runtime, and custom Linux images if you want to load your own. These all run on the RISC-V architecture, so if you have been building for other architectures you will need to retarget. It is full RISC-V (Cassie recalled the target string as something like RISC-V 64 IMAC).
 
 In the demo, Cassie created a basic "test hello" function. You can upload the JavaScript directly for the Node.js bundle, upload a Python script or a custom image, or use the built-in code editor, which has the basic handler that any Lambda handler would have. The description is optional. You can set environment variables, which feed into the runtime. You can also set which outbound hosts are allowed, which gives decent control over arbitrary requests; an asterisk allows the function to reach the broader web.
 
-The way FFX works is similar to Lambda: instances are spawned, and they stay hot as long as they are getting recurring calls. When invoked, the runtime spawns relatively quickly and returns the first invocation. Cassie pointed out that this is a VM inside a VM inside the overall network itself. The response contains the "hello from FFX" output, the event details passed in the body, and the resulting status code, so it can be fed into a larger composition of services.
+The way F(x) works is similar to Lambda: instances are spawned, and they stay hot as long as they are getting recurring calls. When invoked, the runtime spawns relatively quickly and returns the first invocation. Cassie pointed out that this is a VM inside a VM inside the overall network itself. The response contains the "hello from FFX" output, the event details passed in the body, and the resulting status code, so it can be fed into a larger composition of services.
 
 ## Relational: SQL Databases on QConsole
 
@@ -191,8 +191,10 @@ In summary, Snap Compute lets people author software and share it in an interact
 
 ## Q&A: Release Timing
 
-Asked when these features will be live on QConsole, Cassie said it is dangerous for her to answer "when", but committed to this: as of December 1, 2026, FFX and MegaRPC were coming that week. Relational may take a little longer because she wants to smooth out a few edge cases. QClient in QConsole should also land that week. She was willing to commit to that because those features are in a good state.
+On December 1, 2026, Cassie expected F(x), MegaRPC and QClient to reach QConsole that week, with Relational later. Cassie reported F(x) deployed by December 7, 2026, and the community reported testing it. [December 7 community recap](https://github.com/Quilibrium-Community/quily/blob/264fbcabc7d44bb26a40751699dc98d429a7d9b3/docs/discord/general-recap/2026-12-07.md)
 
 ## Contact
 
 Cassie can be reached as @cass_on_mars on Twitter, via @QuilibriumInc on Twitter, as @cassie on Hypersnap, and on the Quilibrium Discord. She is also on Telegram, but gets a lot of spam there and does not tend to answer messages.
+
+*Last updated: 2026-12-30*
