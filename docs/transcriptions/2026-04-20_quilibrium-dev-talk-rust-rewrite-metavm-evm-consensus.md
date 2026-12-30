@@ -105,11 +105,11 @@ This is also useful in the general context for social media so that you can hand
 
 The LLM model has also been expanded to support multimodal modes, so you can submit an image to an LLM and ask it questions about the content of the image.
 
-## MetaVM: FFX (Lambda Equivalent) and EVM-to-Consensus Proofs
+## MetaVM: F(x) (Lambda Equivalent) and EVM-to-Consensus Proofs
 
-> **Update (2026-12-01):** FFX was still in the QConsole dev preview as of 2026-12-01 and was planned for release the week of 2026-12-01, per the 2026-12-01 livestream.
+In the December 1, 2026 livestream, Cassie showed F(x) in the QConsole dev preview. Cassie reported F(x) deployed by December 7, 2026, and the community reported testing it. [December 7 community recap](https://github.com/Quilibrium-Community/quily/blob/264fbcabc7d44bb26a40751699dc98d429a7d9b3/docs/discord/general-recap/2026-12-07.md)
 
-MetaVM has gone through a few smaller updates. This week we're going to be launching public access to FFX, which is our equivalent to AWS Lambda. It will support being able to run Node.js applications. The next update will support full EVM-to-consensus proofs.
+In the April 20, 2026 talk, Cassie discussed smaller MetaVM updates and said she expected public access to the Lambda-like F(x) service that week, including support for Node.js applications. She said the next update would support full EVM-to-consensus proofs.
 
 Currently at layer one, we support execution proofs. The next update is going to take it all the way up to the consensus layer where you can actually have a full proof of finality, where the overall economic security is factored in.
 
@@ -137,7 +137,7 @@ There have been a few releases. Added support for running nightly builds, expand
 
 Over the past week, Vercel was attacked and had a global account compromised. They're currently trying to play damage control about the level of access. Currently on the dark web, people are trying to broker account information for all the users of Vercel: credentials, API keys. It was one of the worst-case scenarios.
 
-The verdict is that this all could have been prevented with whole-account isolation, which is why FFX is exciting to get out there. We support Node.js applications and don't have the same kinds of problems around egress fees or even the account separation problem that struck Vercel.
+The verdict is that this all could have been prevented with whole-account isolation, which is why F(x) is exciting to get out there. We support Node.js applications and don't have the same kinds of problems around egress fees or even the account separation problem that struck Vercel.
 
 ### eth.limo DNS Hijack via EasyDNS
 
@@ -195,4 +195,4 @@ BD calls are happening constantly. Wallet teams, distributed app builders, Farca
 
 ---
 
-*Last updated: 2026-04-20*
+*Last updated: 2026-12-30*

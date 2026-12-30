@@ -1,7 +1,7 @@
 ---
 title: "Quilibrium Network Status: Mainnet Is Live, What Is Open and What Is Still Coming"
 source: Discord announcements and recaps (October to November 2026), livestream transcripts, maintainer confirmation
-date: 2026-12-15
+date: 2026-12-30
 type: technical_reference
 topics:
   - network status
@@ -102,7 +102,7 @@ This matters because older material in the knowledge base (written before late O
 | Product | Status |
 |---|---|
 | **Quorum** | Live. The E2EE group messenger, free, no phone number. Mobile app released; desktop/web at app.quorummessenger.com. Flagship consumer product and should get real prominence in any "what has shipped" answer |
-| **Q Console services** | Live: QStorage (S3-compatible), QKMS (key management), Identity and Authorization, QQ (SQS-compatible), QPing (notifications). Quark, and managed hosting for a Hypersnap node, are listed as coming soon. As of December 1, 2026, a Q Console dev preview showed FFX (serverless functions), Relational (SQL databases, MySQL first) and QClient inside Q Console (devnet only); these were not live yet. FFX and QClient were planned for the week of December 1, 2026, Relational somewhat later |
+| **Q Console services** | Live: QStorage, QKMS, Identity and Authorization, QQ, QPing, and F(x) (Lambda-like serverless functions, deployed by December 7, 2026). Quark and managed Hypersnap hosting are listed as coming soon. The December 1 dev preview showed Relational (SQL databases, MySQL first) and QClient connected to devnet. [December 7 community recap](https://github.com/Quilibrium-Community/quily/blob/264fbcabc7d44bb26a40751699dc98d429a7d9b3/docs/discord/general-recap/2026-12-07.md) |
 | **QNS** | Live at names.quilibrium.com. Register `@name` handles and the `.q` namespace. No mainstream browser resolves `.q` domains natively yet, so pointing a `.q` name at a server is not possible today |
 | **MegaRPC** | ORAM-based private RPC, used internally by Quorum Mobile's wallet and the QNS backend. As of December 1, 2026, it was not yet publicly available for wallets and developers, and was expected within days. The QUIL/wQUIL bridge depends on its release |
 | **Klearu** | Shipped and open source as a toolkit. Private LLM inference and training runtime over two-party computation. Network integration is planned for v2.1.1 |
@@ -160,4 +160,4 @@ The Network Health Snapshot in the knowledge base carries the latest figures; on
 
 ---
 
-*Last updated: 2026-12-21*
+*Last updated: 2026-12-30*

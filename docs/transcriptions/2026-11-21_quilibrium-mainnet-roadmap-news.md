@@ -201,15 +201,15 @@ Cassie answered that there are always trade-offs depending on the type of model.
 
 > **Note (Review Required):** This roadmap information was accurate as of 2026-11-21. Verify current status in the official documentation.
 
-MetaVM is Quilibrium's zero-knowledge and MPC-based virtualization library. The primary targets have been RISC-V, EVM, and the Solana runtime (eBPF, or SVM). The purpose of MetaVM is to provide generalized, confidential and verifiable compute, and it is what will enable the release of FFX on the QWeb services side. The team has been running MetaVM for RISC-V purposes for a while, and it is very stable. Cassie said it is also really cool to be able to run multi-party Doom as a demo, but the goal is to turn it into practical usage and bring it to the network. Klearu and MetaVM are both targeted for the 2.1.1 release.
+MetaVM is Quilibrium's zero-knowledge and MPC-based virtualization library. The primary targets have been RISC-V, EVM, and the Solana runtime (eBPF, or SVM). The purpose of MetaVM is to provide generalized, confidential and verifiable compute, and Cassie described it on November 21, 2026 as the basis for the planned F(x) service. The team has been running MetaVM for RISC-V purposes for a while, and it is very stable. Cassie said it is also really cool to be able to run multi-party Doom as a demo, but the goal is to turn it into practical usage and bring it to the network. Klearu and MetaVM are both targeted for the 2.1.1 release.
 
 ## Roadmap: QConsole, Relational and Quorum Mobile
 
-> **Update (2026-12-01):** As of 2026-12-01, the QConsole dev preview shows FFX, Relational (MySQL first, with Postgres and Amazon Keyspaces, Apache Cassandra and ScyllaDB to follow) and QClient (connected to devnet only). FFX, MegaRPC and QClient in QConsole were planned for the week of 2026-12-01, and Relational was expected somewhat later, per the 2026-12-01 livestream.
+In the December 1, 2026 livestream, the QConsole dev preview showed F(x), Relational (MySQL first, with more database types planned), and QClient (connected to devnet). Cassie expected F(x), MegaRPC and QClient that week, with Relational later. Cassie reported F(x) deployed by December 7, 2026, and the community reported testing it. [December 7 community recap](https://github.com/Quilibrium-Community/quily/blob/264fbcabc7d44bb26a40751699dc98d429a7d9b3/docs/discord/general-recap/2026-12-07.md)
 
 > **Note (Review Required):** This roadmap information was accurate as of 2026-11-21. Verify current status in the official documentation.
 
-For the future QConsole and QWeb services, MetaVM is going to be required for FFX. Relational will come out alongside it. Relational provides RDS-style and Keyspaces-style shims that interact with the hypergraph. It gives the ability to perform normal queries, but in a way that keeps the data private and the queries private to the querier.
+On November 21, 2026, Cassie expected MetaVM to power F(x) and planned to release Relational alongside it. Relational provides RDS-style and Keyspaces-style shims that interact with the hypergraph. It gives the ability to perform normal queries, but in a way that keeps the data private and the queries private to the querier.
 
 MegaRPC will be embedded in QConsole. Most importantly (and this was announced as the topic of the next stream) there will be integration for QClient: things like launching tokens or putting raw data on the network directly. Any interaction that would be done through the QClient command-line tool will be operational inside QConsole itself, which makes it easier to manage things without opening a terminal.
 
@@ -234,3 +234,5 @@ In the month before the stream there was a huge upsurge in things being built in
 ## Closing
 
 Cassie closed by saying the next part would come later that week, with the exact time to be posted. It would dive into QClient and more of the roadmap items being built, and show how to use them.
+
+*Last updated: 2026-12-30*
