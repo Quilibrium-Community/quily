@@ -1,7 +1,7 @@
 ---
 title: "Quilibrium Release Roadmap (current): v2.1.1 brings MetaVM, Klearu and Balance; Equinox and Event Horizon retired"
 source: Cassandra Heart, relayed by the Quily maintainer (2026-12-15); December 1, 2026 livestream
-date: 2026-12-15
+date: 2026-12-30
 type: technical_reference
 topics:
   - roadmap
@@ -47,7 +47,7 @@ Separately, mainnet's dependence on archive nodes for normal operation is expect
 ## What this does not change
 
 - **Post-quantum cryptography is not waiting for any future release.** It shipped in v2.1.0.25. See [Post-Quantum Cryptography Migration](Post-Quantum-Cryptography-Migration.md).
-- **The bridge re-opening, the token app and apps from external developers** are tracked in [Mainnet Status](Mainnet-Status-What-Is-Live.md). The 2026-12-15 statement did not assign them to a release.
-- **f(x) (FFX) serverless functions** are built on MetaVM. They appeared in a Q Console dev preview on December 1, 2026; no public release date has been given.
+- **The bridge re-opening and token app** are tracked in [Mainnet Status](Mainnet-Status-What-Is-Live.md). The December 15 statement did not assign them to a release. **Third-party QCL app deployment** still needed additional QClient and network support as of December 28, 2026.
+- **F(x) serverless functions** run on MetaVM. Cassie showed F(x) in the December 1, 2026 Q Console dev preview. Cassie reported F(x) deployed by December 7, 2026, and the community reported testing it. [December 7 community recap](https://github.com/Quilibrium-Community/quily/blob/264fbcabc7d44bb26a40751699dc98d429a7d9b3/docs/discord/general-recap/2026-12-07.md)
 
-*Last updated: 2026-12-15*
+*Last updated: 2026-12-30*

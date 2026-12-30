@@ -1,8 +1,8 @@
 {
-  "observedAt": "2026-12-28T15:05:53.626Z",
+  "observedAt": "2026-12-29T14:13:07.476Z",
   "totalShards": 165,
-  "peers": 118,
-  "totalWorkers": 3357,
+  "peers": 122,
+  "totalWorkers": 4458,
   "healthy": 165,
   "warning": 0,
   "haltRisk": 0,

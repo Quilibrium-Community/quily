@@ -1,7 +1,7 @@
 ---
 title: "Quilibrium Service Classification — Protocol vs Q Console vs Ecosystem"
 source: Community Contribution (Issues #109, #113) + Q Console service registry + Tech Tree + quilibrium.com/ecosystem
-date: 2026-12-15
+date: 2026-12-30
 type: technical_reference
 topics:
   - Q services
@@ -35,7 +35,7 @@ topics:
 >
 > **Shipped and usable today:** Quorum (mobile and desktop), the Q Console services (QStorage, QKMS, Identity and Authorization, QQ, QPing), QNS, MegaRPC, Klearu and MetaVM. Quilibrium Inc. has shipped a great deal that does not depend on the token layer.
 >
-> **Mainnet is live** (as of 2026-11-02): the token shard-out is complete, mining rewards are being issued and QUIL transfers work. **Still to come:** re-opening **the Bridge**, token applications, and permissionless app deployment by external developers.
+> **Mainnet is live** (as of 2026-11-02): the token shard-out is complete, mining rewards are being issued and QUIL transfers work. **Still to come:** re-opening **the Bridge**, token applications. Outside developers still could not deploy their own QCL apps on mainnet as of December 28, 2026. See [Mainnet Status](Mainnet-Status-What-Is-Live.md).
 >
 > Being listed in this document is not evidence that a thing is running, and is not evidence that it is broken either. For status, see **[Quilibrium Network Status](Mainnet-Status-What-Is-Live.md)**.
 
@@ -64,6 +64,7 @@ These, and only these, appear under **Services** in Q Console.
 | **Identity and Authorization** (IAM) | Identity and access management | IAM | Active |
 | **QQ** | SQS-compatible message queuing | SQS | Active |
 | **QPing** | SNS-compatible notifications | SNS (partial) | Active |
+| **F(x)** | Serverless functions on MetaVM | Lambda | Deployed by December 7, 2026. [December 7 community recap](https://github.com/Quilibrium-Community/quily/blob/264fbcabc7d44bb26a40751699dc98d429a7d9b3/docs/discord/general-recap/2026-12-07.md) |
 | **Hypersnap node hosting** | Managed hosting for a Hypersnap node. **Hosting only** — see the caveat below | (none) | Coming soon |
 | **Quark** | 3D asset library and SDK | (none) | Coming soon |
 
@@ -77,7 +78,6 @@ These, and only these, appear under **Services** in Q Console.
 
 | Service | AWS equivalent | Status |
 |---|---|---|
-| **f(x)** ("F of X") | Lambda | In development. Depends on MetaVM network integration, planned for v2.1.1. As of December 1, 2026, it is in the QConsole dev preview as FFX and not yet publicly released (see the dev preview section below) |
 | **Relational** | RDS / Keyspaces / DynamoDB / Redis | In development. As of December 1, 2026, it is in the QConsole dev preview with MySQL first and not yet publicly released (see the dev preview section below) |
 | **QName** | Route 53 | Tracked as shipped in the Tech Tree. See the QNS note below |
 | API Gateway, ElastiCache, and ~200 further entries | various | Planned, mostly under internal codenames |
@@ -86,11 +86,11 @@ These, and only these, appear under **Services** in Q Console.
 
 ## QConsole dev preview (December 1, 2026 livestream)
 
-As of December 1, 2026, Cassandra Heart showed a dev preview of QConsole listing more services than the active list above. The items below are dev preview or planned, not generally released.
+As of December 1, 2026, Cassandra Heart showed a dev preview of QConsole listing more services than the active list above. This section describes what was shown in that preview.
 
-**FFX (the Lambda-like service, called f(x) in older material).** It follows the closest API compatibility to AWS Lambda that the team can provide, and it runs on MetaVM. The dev preview supports a Python 3.12 runtime, a Node.js 24 runtime and custom Linux images. Functions run on RISC-V (via MetaVM), so developers building for other architectures need to retarget. A function can be created by uploading JavaScript, a Python script or a custom image, or with the built-in code editor. It supports environment variables, an allowlist of outbound hosts (an asterisk allows the broader web) and warm instances that stay hot while they keep receiving calls. As of December 1, 2026, the release was planned for the week of December 1, 2026.
+**F(x) (the Lambda-like service).** Cassie reported F(x) deployed by December 7, 2026, and the community reported testing it, as recorded in the [December 7 community recap](https://github.com/Quilibrium-Community/quily/blob/264fbcabc7d44bb26a40751699dc98d429a7d9b3/docs/discord/general-recap/2026-12-07.md). It follows the closest API compatibility to AWS Lambda that the team can provide, and it runs on MetaVM. The dev preview supports a Python 3.12 runtime, a Node.js 24 runtime and custom Linux images. Functions run on RISC-V (via MetaVM), so developers building for other architectures need to retarget. A function can be created by uploading JavaScript, a Python script or a custom image, or with the built-in code editor. It supports environment variables, an allowlist of outbound hosts (an asterisk allows the broader web) and warm instances that stay hot while they keep receiving calls.
 
-**Relational.** It is the SQL database service. As of December 1, 2026, the dev preview supported MySQL first, with Postgres and Amazon Keyspaces, Apache Cassandra and ScyllaDB support to follow. It is a shim over the hypergraph rather than a real SQL instance: creating a database means naming it and choosing an instance size, and the database is available immediately. As of December 1, 2026, Cassandra Heart expected the release to come somewhat later than FFX because she wanted to smooth out a few edge cases.
+**Relational.** It is the SQL database service. As of December 1, 2026, the dev preview supported MySQL first, with Postgres and Amazon Keyspaces, Apache Cassandra and ScyllaDB support to follow. It is a shim over the hypergraph rather than a real SQL instance: creating a database means naming it and choosing an instance size, and the database is available immediately. As of December 1, 2026, Cassandra Heart expected the release to come somewhat later than F(x) because she wanted to smooth out a few edge cases.
 
 **QClient and MegaRPC in QConsole.** QClient is coming into QConsole, with a wallet, reward claims, prover allocations, keys and aliases, hypergraph deploy and compute options, messaging and a node RPC setting. As of December 1, 2026, QClient in QConsole was connected to devnet only. MegaRPC is also coming into QConsole. QClient in QConsole and MegaRPC were planned for the week of December 1, 2026.
 
@@ -104,7 +104,7 @@ These are **not** Q Console services. They are part of the network, and the offi
 
 | Component | What it is | Status |
 |---|---|---|
-| **MetaVM** | Zero-knowledge proof system for VM execution, covering RISC-V, EVM and Solana BPF. The foundation that f(x) and raw compute workloads will be built on. | In development. Prover and verifier work today, network integration is planned for v2.1.1 |
+| **MetaVM** | Zero-knowledge proof system for VM execution, covering RISC-V, EVM and Solana BPF. The foundation for F(x) and planned raw compute workloads. | In development. Prover and verifier work today, network integration is planned for v2.1.1 |
 | **Klearu** | End-to-end encrypted ML inference via two-party computation. Open source, runs today as a library and a browser demo. | In development for mainnet. Native network integration planned for a future protocol upgrade |
 | **Bridge** | QUIL to wQUIL cross-chain bridging with Ethereum, using an in-network Ethereum execution node plus an MPC signer. | **Not open yet.** It was up previously and was taken down; it is expected back after the network has stabilised, with transfers in both directions from the start. The bridge page at `quilibrium.com/bridge` had not been published as of 2026-11-02. See [Mainnet Status](Mainnet-Status-What-Is-Live.md) |
 | **Dispatch Queue** | Ordered message dispatch between participants. The primitive QPing and QQ are built on. | Shipped |
@@ -138,10 +138,10 @@ These apps and tools have their own sites. For a broader community directory cov
 
 | Thing | Is it a Q Console managed service? | What it actually is |
 |---|---|---|
-| QStorage, QKMS, QQ, QPing, Identity/Authorization | **Yes**, active | Managed services |
+| QStorage, QKMS, QQ, QPing, Identity/Authorization, F(x) | **Yes**, active | Managed services |
 | **Quark** | **Yes**, listed as coming soon | An SDK surfaced as a console service |
 | **Hypersnap** | **No** — and it is not a Quilibrium product at all | An independent open-source protocol (~15 contributors, one from Q) running as a shard on Quilibrium. Q Console will offer *managed hosting* for a Hypersnap node, which is a Q service; the protocol is not Q's. Never list it as a Quilibrium product or service |
-| **MetaVM** | **No** | Protocol layer. Foundation for f(x) |
+| **MetaVM** | **No** | Protocol layer. Foundation for F(x) |
 | **Klearu** | **No** | Protocol layer. Available on the network as a library, not a managed service |
 | **Bridge** | **No** | Protocol layer. Used at quilibrium.com/bridge or via `qclient` |
 | **MegaRPC** | **No** | Quilibrium-operated service, not yet publicly released as of December 1, 2026, accessed outside Q Console |
@@ -169,4 +169,4 @@ And the reverse also holds: **appearing in Q Console does not make something a Q
 
 ---
 
-*Last updated: 2026-12-15*
+*Last updated: 2026-12-30*

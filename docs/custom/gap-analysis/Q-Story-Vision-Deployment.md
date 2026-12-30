@@ -1,7 +1,7 @@
 ---
 title: "Quilibrium Story, Vision & Application Deployment Guide"
 source: official_docs_synthesis
-date: 2026-12-15
+date: 2026-12-30
 type: technical_reference
 topics:
   - Q story
@@ -47,7 +47,7 @@ Quilibrium's development has followed a deliberate progression from concept to m
 
 **Ethereum Bridge (May 2024):** First version of the bridge allowing early node runners to claim tokens as wrapped $QUIL ($wQUIL).
 
-**Midnight / Mainnet:** The [published roadmap](https://docs.quilibrium.com/docs/discover/q-story/) listed multi-shard operation and permissionless application deployment together under Q1 2026. The QUIL token shard-out was completed in October 2026. Mainnet is operating across shards, with native QUIL transfers and prover rewards. Permissionless deployment for outside developers is a separate rollout step. The [Mainnet Status](../Mainnet-Status-What-Is-Live.md) reference tracks its availability.
+**Midnight / Mainnet:** The [published roadmap](https://docs.quilibrium.com/docs/discover/q-story/) listed multi-shard operation and permissionless application deployment together under Q1 2026. The QUIL token shard-out was completed in October 2026. Mainnet is operating across shards, with native QUIL transfers and prover rewards. Outside developers could not deploy their own QCL apps on mainnet as of December 28, 2026. QClient and its interaction with the network still needed additional support. The [Mainnet Status](../Mainnet-Status-What-Is-Live.md) reference tracks its availability.
 
 ## Future Roadmap: Numbered Releases
 
@@ -143,10 +143,10 @@ Before deploying, test circuit evaluation locally using Bedlam. Note that local 
 
 ### Step 4: Deploy to the Network
 
-The protocol's deployment command is shown below for reference. Public third-party deployment was still pending in the December 2026 [Mainnet Status](../Mainnet-Status-What-Is-Live.md) update. Where deployment is enabled, the qclient CLI publishes the schema, compiles the QCL code and pays the fee.
+The [QClient deploy command reference](https://docs.quilibrium.com/docs/run-node/qclient/commands/deploy/) documents the intended workflow below. Outside developers could not use it to deploy their own QCL apps on mainnet as of December 28, 2026. Where deployment is enabled, QClient publishes the schema, compiles the QCL code and pays the fee.
 
 ```
-qclient deploy application.qcl
+qclient deploy compute application.qcl
 ```
 
 This compiles the application, deploys it to the network, and submits the corresponding RDF schema to the schema repository for relational data on the hypergraph.
@@ -154,7 +154,7 @@ This compiles the application, deploys it to the network, and submits the corres
 To estimate deployment cost before committing (useful given the dynamic fee market):
 
 ```
-qclient deploy application.qcl --dry-run
+qclient deploy compute application.qcl --dry-run
 ```
 
 If the default key on your account does not have sufficient funds, the deployment command will fail.
@@ -181,8 +181,8 @@ The complete development workflow for building on Quilibrium follows this sequen
 2. **Generate QCL types** — Use `qclient schema qclgen` to produce boilerplate code from schemas
 3. **Implement application logic** — Write your QCL `main` function with appropriate 2PC or MPC signatures
 4. **Test locally** — Use Bedlam to evaluate circuits without network deployment
-5. **Estimate costs** — Run `qclient deploy --dry-run` to check deployment fees
-6. **Deploy when available** — Check [Mainnet Status](../Mainnet-Status-What-Is-Live.md) for third-party deployment availability. The protocol provides `qclient deploy` to publish the schema, compile circuits and deploy.
+5. **Estimate costs** — Run `qclient deploy compute application.qcl --dry-run` to check deployment fees
+6. **Deploy when available** — Check [Mainnet Status](../Mainnet-Status-What-Is-Live.md) for third-party deployment availability. The documented workflow uses `qclient deploy compute` to publish the schema, compile circuits and deploy.
 7. **Integrate** — Users interact with your application via packed messages, rendezvous requests, or continuous connections
 
 ## FAQ
@@ -197,7 +197,7 @@ No. Quilibrium leverages hardware security modules (HSMs) built into modern phon
 Quilibrium is not a blockchain. It uses a timechain architecture with VDF-based sequencing, KZG commitments for storage, and garbled circuits for computation. Privacy is built in at every layer rather than added as an afterthought. Finance is just one possible application rather than the primary purpose.
 
 **What is the cost to deploy an application?**
-Costs are determined by a dynamic fee market. Use `qclient deploy application.qcl --dry-run` to estimate the cost before deploying.
+Costs are determined by a dynamic fee market. Use `qclient deploy compute application.qcl --dry-run` to estimate the cost before deploying.
 
 **What was The Ceremony?**
 A global entropy gathering event in 2023 that ensured the security of the network's cryptographic proofs. Participants from nearly all non-embargoed countries contributed, with roughly double the contributions Ethereum received for their ceremony.
@@ -219,4 +219,4 @@ As of Q1 2026, the following Q APIs are available via QConsole:
 **What is QNS?**
 QNS (Quilibrium Names Service) is a naming system launched in Q1 2026 that provides human-readable names on the Quilibrium network, similar to how DNS maps domain names to IP addresses.
 
-*Last updated: 2026-12-15*
+*Last updated: 2026-12-30*
