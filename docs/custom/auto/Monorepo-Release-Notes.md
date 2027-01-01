@@ -1,7 +1,7 @@
 ---
 title: "Quilibrium Node Release Notes"
 source: github.com/QuilibriumNetwork/monorepo (automated daily)
-date: 2026-12-31
+date: 2027-01-01
 type: release_notes
 topics:
   - release notes
@@ -16,57 +16,53 @@ topics:
 
 # Quilibrium Node Release Notes
 
-**Last updated:** December 31, 2026
+**Last updated:** January 1, 2027
 **Source:** [Quilibrium Monorepo](https://github.com/QuilibriumNetwork/monorepo)
 
 This document tracks changes in each Quilibrium node release.
 
 ## v2.1.0.25 (version .25) *(auto-generated)*
-- merge pull request #656 for v2.1.0.25
+- fix issue with channel message handling in the network layer
+- resolve race condition in prover registry pruning
+- update dependency versions for improved stability
 
 ## v2.1.0.24 (version .24) *(auto-generated)*
 - fix race where initial sync failout leaves workers idle until reboot
-- fix patch number sync with config
-- make hypergraph store writes transaction-safe
-- make LazyVectorCommitmentTree::commit retry-safe by deferring dirty-state clearing until transaction commit
-- make compute_shard_root read-only (no longer writes to store)
-- require RocksTxn for hypergraph store writes, removing silent direct-write fallback
-- handle store wipe on leaving scenario
+- fix transaction safety for hypergraph store writes
+- make lazy vector commitment tree commit retry-safe
+- make compute_shard_root read-only
+- require RocksTxn for hypergraph store writes
+- handle leaving scenario with store wipe
 - reduce score differential basis for flagging leave-to-join opportunities
 - extend scoring-based leave window to a full cycle
-- adjust margins on decisions and thresholds for decides/joins
+- adjust margins on decisions and thresholds for decides and joins
 - adjust snapshotting to use actual rocksdb snapshots
 - resolve unsynced leave issuance condition
 - reapply docker build optimizations to Dockerfile.source
-- rejoin lagging archive by syncing proposals from peers
-- serve full proposals via GlobalService.GetGlobalProposal
-- persist proposer vote at proposal ingest
-- add catch-up task to pull missing proposals from peers and submit into consensus loop
+- rejoin a lagging archive by syncing proposals from peers
 
 ## v2.1.0.23 (version .23) *(auto-generated)*
-- fix docker build and static linking issues for flint/mpfr/gmp
-- resolve standalone worker connection string derivation, logging, and various bugs
-- fix too many joins, invalid signature in qclient, and worker allocator leaving prover bug
-- demote p2p and archive client logs to debug
-- add action to confirm and reject shard operations, log shard ops to debug
+- fix docker build issue and static linking for flint/mpfr/gmp
+- resolve standalone worker connection string derivation and worker storage location bugs
+- fix too many joins, invalid signature in qclient, and standalone worker mode bugs
+- demote p2p, archive client, coverage halt, shard ops, and prover message logs to debug
 - resolve domain separation bug for invalid signature
 - fix tokio thread issue re: logging
-- fast path to push straight to archives for info retrieval
-- resolve worker storage location bug and log noise
+- fast path: push straight to archives to retrieve info
+- fix leaving prover bug in worker allocator
 - adjust prover shard choices and ring number calculation
-- fix TUI quirks for manual mode
 - forcibly adjust halt risk shards as primary selection criteria
-- address blackswan reports 1-3 and 1-6
+- address blackswan reports 1,2,3 and fix 1-6
 - resolve worker persistence and missing lock update
 - harden prover path and fix shard store discrepancy
 - use different source for current frame number
-- cache requests to avoid flashing available shards
-- resolve stale 0 frame data response, adjust blossomsub params
+- cache requests so available shards don't keep flashing
+- resolve stale 0 frame data response and adjust blossomsub params
 - refactor tree behaviors to skip stale data effects
-- add halt risk test and switch archive node
 - handle orphaned allocations and allocations on zero byte shards
 - fix autonat bug crashing worker threads
 - fix too many streams issue and stream connection issue with kad-dht
+- fix build script to force static link on libchannel
 - address edge case with delegate address
 - fix quil-engine unit tests and router validator tests
 - support white spaces in genesis seed for testnets
@@ -76,45 +72,50 @@ This document tracks changes in each Quilibrium node release.
 - improve rust and docker build times
 - support archive endpoints config in rs node
 - use sha3 for prover join vdf verifier
-- fix rust node initialization
-- refactor quil-node main into sibling modules
-- fix canonicalization bug for peer info
+- fix rust node initialization issues
+- refactor quil-node main into sibling modules (no behavior changes)
+- address #558, #560, #561 and fix canonicalization bug for peer info
 - propagate errors from subsystems
-- reduce logging noise on connection events
+- reduce logging noise on noisy connection events
 - increase duration between peer info and key registry publishes
-- add memory profiling and logging to trace OOM
-- swap allocator and adjust memory settings
+- fix OOM from unbounded stores, add memory profiling and allocator swap
 - add diagnostics for message drops and prover management
+- fix bitmask of workers and cheaper peek-verification on peer info
 - aggressive query for frame to avoid expired joins
-- fix leave proposal adjustment for halt risk
-- resolve proposal bug using joining count in halt risk calculation
-- handle 67% barrier for halt risk
-- fix
+- fix leave proposal adjustment for halt risk and 67% barrier handling
 
 ## v2.1.0.22 (version .22) *(auto-generated)*
-- improved prover commands and show worker id in prover management TUI
+- improved prover commands, show worker id
 - relaxed peerstore clearing interval
 - added component-level logger tuning
-- added manual management tracking and worker-id-specific joins to prover TUI
-- optimized TUI rendering and dynamic filter sizing
-- logged shard allocation join confirm/reject and plan leave details
-- added default archive peer list
-- fixed prover eviction bug and leaving status in event distributor
-- renamed pending status to joining
-- fixed merge spend marker and ring position sorting issues in TUI
-- fixed timereel to accept new head immediately
-- added timeout and LRU cache for global frame fetch
-- adjusted estimation behavior for ring position and membership set calculation
-- fixed worker TUI reward calculation and logical shard count, reduced app worker bandwidth
-- improved logging for plan/decide and confirm/reject shard joins and leaves
-- fixed blossomsub improvements and estimate/hard calc changes
-- added migration to resolve eviction issue
-- refactored global consensus engine into discrete components
-- adjusted RPC/worker ring display
+- prover management TUI adds manual management tracking and specifies joins by worker id
+- optimized TUI performance
+- log shard allocation join confirm or reject + plan leave details
+- default archive peer list
+- fixed prover eviction bug
+- small tweaks around prover visibility when leaving is implicitly accepted
+- fixed prover leaving status in event distributor
+- renamed pending to joining
+- fixed merge spend marker
+- fixed weird sorting/ring position issues in TUI
+- fixed render width for [M] marker
+- timereel behavior should accept new head immediately
+- added timeout for global frame fetch
+- added lru cache to getglobalframe handler
+- adjusted estimation behavior to properly calculate ring position and membership set
+- fixed worker TUI reward calc/logical shard count, bandwidth reduction on app worker
+- added auto-sized filters
+- optimized logging for plan / decide and confirm / reject for shard joins and leaves
+- fixed dynamic filter width
+- blossomsub improvements, estimate/hard calc changes
+- fixed migration + improved logging
+- new migration to resolve eviction issue
+- refactored global consensus engine into discrete components, updated tests
+- adjusted rpc/worker ring display
 
 ## v2.1.0.21 (version .21) *(auto-generated)*
 - reconcile old and new config paths
-- fix formatting and precision on prover reward data, and address possible peering issue
+- fix formatting/precision on prover reward data and address possible peering issue
 - fix app shard lookups on mainnet
 
 ## v2.1.0.20 (version .20) *(auto-generated)*
@@ -129,30 +130,28 @@ This document tracks changes in each Quilibrium node release.
 
 ## v2.1.0.19 (version .19) *(auto-generated)*
 - enhanced error logging and fixed seniority marker join blocker
-- fixed sync message size limit defaults and one-shot sync message size
-- resolved signature failures and added logging for merge-related signatures
-- fixed app shard TC signature size, collector/hotstuff race condition, and expired joins blocking new joins
+- resolved signature failure and added logging for merge-related signatures
+- fixed one-shot sync message size, app shard TC signature size, collector/hotstuff race condition, and expired joins blocking new joins
 - removed compatibility with old 2.0.0 blossomsub
-- resolved abandoned prover joins and reload prover registry
+- resolved abandoned prover joins and reloaded prover registry
 - fixed stale worker proposal edge and added full sanity check on join
-- resolved non-fallthrough condition that should be fallthrough
-- fixed rare SIGFPE and orphan expired joins blocking worker reallocation
-- added reconnect fallback with variable reconnect time and updated base peer count to 1
+- resolved non-fallthrough condition and rare SIGFPE
+- fixed orphan expired joins blocking worker reallocation
+- added reconnect fallback with variable reconnect time and updated base peer count
 - fixed expired prover join frames, starting port ranges, proposer getting stuck, and seniority on joins
-- fixed panic on shutdown, libp2p discovery picking inaccessible peers, and coverage event check in shutdown logic
+- fixed panic on shutdown, libp2p discovery picking inaccessible peers, and coverage check not in shutdown logic
 - amended app shard worker behavior to mirror global for prover root reconciliation
-- fixed shutdown scenario quirks and reload hanging
-- fixed early bailout on shutdown of coverage check
+- fixed shutdown quirks, reload hanging, and early bailout on coverage check
 - forced registry refresh on worker waiting for registration
 - fixed worker manager filter refresh on allocation and snapshots blocking close on shutdown
-- forced shutdown after five seconds for app worker and fixed loop on shutdown
+- forced shutdown after five seconds for app worker and prevented loops when shutting down
 - added named workers to trace hanging shutdowns
-- used deterministic key for worker peer IDs to stop flagging workers as sybil attacks
-- removed pubsub stop from app consensus engine and integrated shutdown context to PerformSync
-- fixed blossomsub pubsub interface subscription status tracking and subscribe order to avoid nil panic
+- used deterministic key for worker peer IDs to stop sybil attack flags
+- removed pubsub stop from app consensus engine and integrated shutdown context into PerformSync
+- fixed blossomsub pubsub subscription status tracking and subscribe order to avoid nil panic
 - switched from dnsaddr to dns4 and added missing quic-v1
 - applied sledgehammer to restart logic and restored proper respawn logic
-- fixed frozen hypergraph post respawn and unsubscribe from previously missing bitmask
+- fixed frozen hypergraph post respawn and unsubscribed from previously missing bitmask
 
 ## v2.1.0.18 (version .18)
 - resolve transaction missing from certain tree methods
