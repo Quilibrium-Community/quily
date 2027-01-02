@@ -1,10 +1,10 @@
 {
-  "observedAt": "2027-01-01T14:10:39.085Z",
+  "observedAt": "2027-01-02T12:47:45.867Z",
   "totalShards": 314,
-  "peers": 139,
-  "totalWorkers": 6193,
-  "healthy": 314,
+  "peers": 138,
+  "totalWorkers": 6412,
+  "healthy": 313,
   "warning": 0,
-  "haltRisk": 0,
+  "haltRisk": 1,
   "unassigned": 0
 }
